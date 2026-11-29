@@ -24,7 +24,7 @@
 <tr><td>SR</td><td>&gt;1</td><td>&gt;1</td><td>n bit</td><td>逐帧确认，缓存乱序，只重传出错帧</td></tr>
 </tbody>
 </table></div>
-<p>核心约束：<mark class="exam-key"><code>W_T + W_R ≤ 2^n</code></mark>。不同协议只是在这个约束下取不同的窗口。</p>
+<p>核心约束：<mark class="exam-key">$W_T+W_R\le 2^n$</mark>。不同协议只是在这个约束下取不同的窗口。</p>
 
 <h2 id="arq-stop">二、停止等待</h2>
 <p><strong>窗口：</strong><code>W_T=1，W_R=1</code>。发送方发一帧后必须停下，等收到 ACK 才能发下一帧；接收方一次只收一帧。</p>
@@ -38,7 +38,7 @@
 
 <h2 id="arq-gbn">三、后退 N 帧（GBN）</h2>
 <p><strong>窗口：</strong><code>W_R=1，W_T&gt;1</code>。发送方可以连续发送窗口内的多个帧；接收方只按序接收，乱序帧直接丢弃。</p>
-<p><strong>编号：</strong>n bit 序号，<mark class="exam-key"><code>W_T ≤ 2^n − 1</code></mark>。留一个序号不用，接收方才能区分“新帧”和“重传的旧帧”。</p>
+<p><strong>编号：</strong>n bit 序号，<mark class="exam-key">$W_T\le 2^n-1$</mark>。留一个序号不用，接收方才能区分“新帧”和“重传的旧帧”。</p>
 <ul>
 <li>发送窗口内的帧可以连续发送，不必每帧都停；</li>
 <li>接收方只按序收，收到乱序帧就丢弃；</li>
@@ -54,7 +54,7 @@
 <p><strong>编号与约束：</strong></p>
 <ul>
 <li>n bit 序号；</li>
-<li><mark class="exam-key"><code>W_T + W_R ≤ 2^n</code></mark>，且 <code>W_R ≤ W_T</code>；</li>
+<li><mark class="exam-key">$W_T+W_R\le 2^n$</mark>，且 $W_R\le W_T$；</li>
 <li>常取 <code>W_T = W_R = 2^(n−1)</code>，两边各占序号空间一半。</li>
 </ul>
 <ul>
@@ -73,7 +73,7 @@
 <li><strong>T_A</strong>：发送确认帧的时间。很多题目忽略 T_A，或把它并入 RTT。</li>
 </ul>
 <p>一个周期为 <code>T = T_D + RTT + T_A</code>，真正用来发送有效数据的时间是 T_D，所以：</p>
-<p><mark class="exam-key"><code>U = T_D / (T_D + RTT + T_A) = (L/C) / T</code></mark></p>
+<p><mark class="exam-key">$U=\dfrac{T_D}{T_D+RTT+T_A}=\dfrac{L/C}{T}$</mark></p>
 <p>如果忽略 T_A，就是 <code>U = T_D/(T_D+RTT)</code>。U 越接近 1，信道越忙；U 越小，说明大量时间在等确认。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="信道利用率：T_D、RTT、T_A 与发送周期的关系" data-src="/408-review/assets/img/cn-utilization-user.png" href="/408-review/assets/img/cn-utilization-user.png">
@@ -84,7 +84,7 @@
 <p>滑动窗口把多个 T_D 放进一个 RTT 里，所以：</p>
 <p><code>U ≈ min(1, W_T × T_D / (T_D + RTT + T_A))</code></p>
 <p>窗口足够大时 U 可以接近 1；窗口不够时，发送方发完窗口内帧就要停下等 ACK。注意：<mark class="exam-key">帧长越短，T_D 越小；同样的 RTT 下要填满链路，就需要更大的窗口</mark>。所以题目给“帧长范围”时，若要求在整个范围内都能达到高利用率，应按最短帧（最不利情况）估算序号位数。</p>
-<p><strong>结合 2012 第 24 题</strong>：128B、16kb/s、RTT=540ms、确认帧等长，T_D=T_A=64ms，所需窗口约 <code>(64+540+64)/64≈10.44</code>，即 11 帧；GBN 的 n 位序号最多 2^n−1 帧，n=3 只有 7 帧，不够，n=4 有 15 帧，所以至少 <mark class="exam-key">4 位</mark>。只用 512B 算会得到 3 位，但没有覆盖题目给出的 128B 最短帧；按最短帧这个需要窗口最大的情况取，答案为 4 位。</p>
+<p><strong>结合 2012 第 24 题</strong>：128B、16kb/s、RTT=540ms、确认帧等长，T_D=T_A=64ms，所需窗口约 $\dfrac{64+540+64}{64}\approx10.44$，即 11 帧；GBN 的 n 位序号最多 $2^n-1$ 帧，n=3 只有 7 帧，不够，n=4 有 15 帧，所以至少 <mark class="exam-key">4 位</mark>。只用 512B 算会得到 3 位，但没有覆盖题目给出的 128B 最短帧；按最短帧这个需要窗口最大的情况取，答案为 4 位。</p>
 
 <h2 id="arq-slide">六、窗口推进与时序图</h2>
 <p>先看窗口本身怎样向前滑动：</p>
@@ -104,7 +104,7 @@
 </figure>
 
 <h2 id="arq-pitfalls">七、窗口大小总结与易错点</h2>
-<p>记住一条主线：<mark class="exam-key">所有 ARQ 都受 <code>W_T + W_R ≤ 2^n</code> 约束</mark>。</p>
+<p>记住一条主线：<mark class="exam-key">所有 ARQ 都受 $W_T+W_R\le 2^n$ 约束</mark>。</p>
 <div class="article-table"><table>
 <thead><tr><th>协议</th><th>W_T</th><th>W_R</th><th>由总约束得到</th></tr></thead>
 <tbody>

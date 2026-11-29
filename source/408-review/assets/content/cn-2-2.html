@@ -84,7 +84,7 @@
 <h2 id="err-hamming">四、海明距离：只看图里的重点</h2>
 <p>两个等长码字的<strong>海明距离 L</strong>，就是逐位比较后<strong>不同的位数</strong>。一个码里任意两个合法码字距离的最小值，就是码的最小海明距离。</p>
 <p>记 <strong>D</strong> 为能检测的错误位数，<strong>C</strong> 为能纠正的错误位数，图中给出的关系是：</p>
-<p><mark class="exam-key"><code>L − 1 = D + C　（D ≥ C）</code></mark></p>
+<p><mark class="exam-key">$L-1=D+C\quad(D\ge C)$</mark></p>
 <p>记住图里的三句话：</p>
 <ul>
 <li>海明距离越大，检测和纠错能力越强；</li>
@@ -100,7 +100,7 @@
 
 <h2 id="err-code">五、海明码：位数、位置、编码与定位</h2>
 <p>设数据位有 <code>m</code> 位，校验位有 <code>p</code> 位。校验位要能表示“没有错”以及“每一位出错”的位置，所以：</p>
-<p><mark class="exam-key"><code>2^p − 1 ≥ p + m</code></mark></p>
+<p><mark class="exam-key">$2^p-1\ge p+m$</mark></p>
 <p>例：数据 <code>m=4</code>，取 <code>p=3</code>：<code>2³−1=7</code>，而 <code>p+m=3+4=7</code>，刚好够。所以 (7,4) 海明码是 <strong>4 个数据位 + 3 个校验位</strong>。</p>
 
 <h3 id="hamming-pos">5.1 校验位放在哪里</h3>
@@ -157,7 +157,7 @@ P3 组不满足 → S3 = 1
 
 S3 S2 S1 = 101 = 5
 → 第 5 位出错，取反得到 0110010</code></pre>
-<p><mark class="exam-key">S_k=1 表示第 k 组出错；S3S2S1 的十进制值就是出错位编号。</mark> 这也解释了为什么校验位要放在 1、2、4 位：位置编号的二进制位正好对应三个校验组。</p>
+<p><mark class="exam-key">$S_k=1$ 表示第 k 组出错；$S_3S_2S_1$ 的十进制值就是出错位编号。</mark> 这也解释了为什么校验位要放在 1、2、4 位：位置编号的二进制位正好对应三个校验组。</p>
 
 <p><strong>能力边界</strong>：(7,4) 海明码 L=3，只能纠 1 位错，或检 2 位错；同时错 2 位可能被误纠，不能当成“能纠 2 位”。</p>
 

@@ -60,13 +60,13 @@
 <p>纯 ALOHA 中，一个帧可以在任意时刻开始发送。对某个参考帧来说，只要别的帧在它开始前 T 内开始，或者在它开始后 T 内开始，就会与它部分重叠。因此它的“脆弱期”是<strong>前后各一个帧时，共 2T</strong>。</p>
 <p>设 G 为一段时间内所有站想发的帧数（以帧时为单位的 offered load），纯 ALOHA 的吞吐率为：</p>
 <p><code>S = G · e^(−2G)</code></p>
-<p>对 G 求极值，G=0.5 时最大，<code><mark class="exam-key">S_max = 1/(2e) ≈ 18.4%</mark></code>。直观理解：负载再高，碰撞也把大部分帧吃掉了，吞吐反而下降。</p>
+<p>对 G 求极值，G=0.5 时最大，<mark class="exam-key">$S_{\max}=1/(2e)\approx18.4\%$</mark>。直观理解：负载再高，碰撞也把大部分帧吃掉了，吞吐反而下降。</p>
 
 <h3 id="mac-aloha-slotted">2.2 时隙 ALOHA：只能在时隙边界开始</h3>
 <p>时隙 ALOHA 把时间划分成等长的时隙 T，规定帧<strong>只能在时隙开始时发送</strong>。这样，一个帧要么完全落在某个时隙里，要么和别的帧在同一个时隙里碰撞；它的脆弱期从 2T 缩短为<strong>一个 T</strong>。</p>
 <p>吞吐率变为：</p>
 <p><code>S = G · e^(−G)</code></p>
-<p>G=1 时最大，<code><mark class="exam-key">S_max = 1/e ≈ 36.8%</mark></code>。为什么正好翻倍？因为把“任意时刻开始”改成“只能在边界开始”，碰撞窗口从 2T 缩到 T；代价是所有站必须<strong>同步时隙</strong>，需要全网时钟/同步机制。</p>
+<p>G=1 时最大，<mark class="exam-key">$S_{\max}=1/e\approx36.8\%$</mark>。为什么正好翻倍？因为把“任意时刻开始”改成“只能在边界开始”，碰撞窗口从 2T 缩到 T；代价是所有站必须<strong>同步时隙</strong>，需要全网时钟/同步机制。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="纯 ALOHA 的脆弱期 2T 与时隙 ALOHA 的脆弱期 T" data-src="/408-review/assets/img/cn-aloha.svg" href="/408-review/assets/img/cn-aloha.svg">
 <img alt="纯ALOHA和时隙ALOHA的发送时序与脆弱期" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-aloha.svg"/>
@@ -109,7 +109,7 @@
 <li>A 在约 2τ 时才收到错误信号，检测到冲突。</li>
 </ul>
 <p>因此：</p>
-<p><mark class="exam-key">争用期 = 2τ（往返传播时延）</mark></p>
+<p><mark class="exam-key">争用期 $=2\tau$（往返传播时延）</mark></p>
 <p>为什么不是 τ？因为 A 不仅要等自己的信号传到最远站，还要等冲突信号从最远站传回来；这是“一个来回”。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="CSMA/CD 最坏情况：A 的信号到 D 后 D 才发，冲突信号再回到 A，需 2τ" data-src="/408-review/assets/img/cn-csma-cd.svg" href="/408-review/assets/img/cn-csma-cd.svg">
@@ -122,7 +122,7 @@
 
 <h3 id="mac-cd-minframe">5.1 最短帧长怎么算，为什么</h3>
 <p>发送方必须在冲突信号返回之前<strong>仍在发送</strong>，否则帧已经发完、不再监听，就会漏检冲突。设帧长 L（bit）、发送速率 R（b/s），发送时延为 L/R，则必须：</p>
-<p><mark class="exam-key"><code>L/R ≥ 2τ</code>，所以 <code>L_min = 2τ × R</code></mark></p>
+<p><mark class="exam-key">$L/R\ge2\tau$，所以 $L_{\min}=2\tau R$</mark></p>
 <p><strong>10Mb/s 以太网</strong>的争用期是 51.2μs：</p>
 <pre><code class="language-text">L_min = 2τ × R
      = 51.2μs × 10Mb/s

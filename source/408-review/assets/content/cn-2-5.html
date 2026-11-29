@@ -120,7 +120,7 @@
 <tr><td><strong>DIFS</strong>（分布式协调 IFS）</td><td>最长</td><td>DCF 下普通数据帧/管理帧的竞争</td></tr>
 </tbody>
 </table></div>
-<p>关系是 <mark class="exam-key">SIFS &lt; PIFS &lt; DIFS</mark>。为什么 SIFS 最短？因为 ACK/CTS 是对上一帧的立即响应，必须比别的站的新数据更早抢到信道；如果大家都等 DIFS，ACK 就可能被新数据压住。</p>
+<p>关系是 <mark class="exam-key">$\mathrm{SIFS}<\mathrm{PIFS}<\mathrm{DIFS}$</mark>。为什么 SIFS 最短？因为 ACK/CTS 是对上一帧的立即响应，必须比别的站的新数据更早抢到信道；如果大家都等 DIFS，ACK 就可能被新数据压住。</p>
 <p>注意：<strong>IFS 不是“随机退避”</strong>。IFS 是固定的优先级间隔；随机退避是在 IFS 之后、为了错开多个竞争站而再加的随机等待。</p>
 
 <h3 id="wifi-flow">6.3 一次 DCF 发送的完整流程</h3>
@@ -165,9 +165,9 @@
 <div class="article-table"><table>
 <thead><tr><th>帧</th><th>Duration 字段（从当前帧结束算）</th></tr></thead>
 <tbody>
-<tr><td>RTS</td><td><mark class="exam-key">SIFS + CTS + SIFS + DATA + SIFS + ACK</mark></td></tr>
-<tr><td>CTS</td><td><mark class="exam-key">SIFS + DATA + SIFS + ACK</mark></td></tr>
-<tr><td>DATA</td><td><mark class="exam-key">SIFS + ACK</mark></td></tr>
+<tr><td>RTS</td><td><mark class="exam-key">$\mathrm{SIFS}+\mathrm{CTS}+\mathrm{SIFS}+\mathrm{DATA}+\mathrm{SIFS}+\mathrm{ACK}$</mark></td></tr>
+<tr><td>CTS</td><td><mark class="exam-key">$\mathrm{SIFS}+\mathrm{DATA}+\mathrm{SIFS}+\mathrm{ACK}$</mark></td></tr>
+<tr><td>DATA</td><td><mark class="exam-key">$\mathrm{SIFS}+\mathrm{ACK}$</mark></td></tr>
 </tbody>
 </table></div>
 <p><strong>确认一个最容易错的地方：Duration 不是“当前帧的总时长”，而是“从当前帧结束，到 ACK 结束的剩余时间”。</strong></p>
