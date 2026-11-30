@@ -39,6 +39,7 @@
 </ul>
 <p>分组交换的总时延不是简单“报文时延除以分组数”，要按“每个分组的发送/传播/排队”逐段累加；流水线只重叠不同分组，不消除单包的存储转发。</p>
 
+<h3 id="packet-pipeline">从首包到末包，怎样读出文件传送时间？</h3><figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn-store-forward-time.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn-store-forward-time.svg"><img class="article-img" src="/408-review/assets/img/cn-store-forward-time.svg" alt="从下往上读 H1、R、H2 三条时间线。R 收齐 P1 即转发，同时 H1 开始发送 P2。"></a><figcaption>色带的水平宽度是单包发送时延 s，同一边沿跨链路的水平位移是传播时延 d。R 上第一条色带的右端与下一跳 P1 的左端相接，表示收齐才能转发。</figcaption></figure><p>设每包总长为 L bit，各段速率均为 R bit/s，则发送一包耗时 s = L/R。图中首包完整到达 H2 要经过两次发送和两次传播，共 2s + 2d。此时第二包已在路上，H2 再过 s 收齐第二包，再过 s 收齐第三包。三包合计 4s + 2d。</p><p>推广到 n 个等长分组连续走同一路径、共 k 段等速链路，忽略处理与排队：<strong>总时间 = (k + n − 1)s + 各段单向传播时延之和</strong>。首包走完 k 段，后续 n − 1 包各隔 s 到达。若给时延带宽积，用它除以该段速率求传播时延。</p><p>数包时用文件大小除以每包的有效载荷，向上取整；算发送时延时要把首部计入包长。遇到末包较短且不填充、链路速率不同或出口争用，逐包标出到达和出口空闲时刻，两者取较晚者开始发送。</p>
 <h2 id="sw-timeline">四、三种方式的时延图</h2>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="电路交换、报文交换、分组交换的时延图：竖线是结点，向下是时间" data-src="/408-review/assets/img/cn-switching-delay.svg" href="/408-review/assets/img/cn-switching-delay.svg">
