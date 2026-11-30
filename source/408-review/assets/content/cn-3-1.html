@@ -1,18 +1,17 @@
 <div class="article-content">
-<p>主机 A 向另一个网络里的 B 发送数据。A 的网卡只负责把第一跳送出去；要让分组穿过中间网络，还需要各路由器识别网络层地址、选择出口，并把分组交给下一跳。这就是网络层的主机到主机交付。</p>
-<h2 id="switch">一、先看中间结点处理什么，再看分组怎样选路</h2>
-<table><thead><tr><th>交换方式</th><th>建立与传送</th><th>主要代价</th></tr></thead><tbody><tr><td>电路交换</td><td>建立时预留通路资源，之后连续传送，结束时释放。</td><td>建立有开销，空闲时已预留资源仍被占用。</td></tr><tr><td>报文交换</td><td>每个结点收齐整份报文，暂存后再发往下一跳。</td><td>长报文需要较多缓存，后继结点等待整份报文。</td></tr><tr><td>分组交换</td><td>将报文切分为带首部的分组，可让相邻链路同时传送不同分组。</td><td>每组有首部开销，在共享出口可能排队。</td></tr></tbody></table>
-<p>三种方式的时延过程见<a href="#/topic/cn-1-5">电路、报文与分组交换</a>中的“从首包到末包”时序图。在分组交换内部再区分虚电路与数据报：同样逐组传送，差别在于传送前是否为这次通信建立路径状态。</p>
-<h2 id="interconnect">二、异构网络如何接起来</h2>
-<p>例如 A 经以太网把一个 IP 分组交给路由器 R，R 的出口是一条 PPP 链路。R 取出 IP 分组，根据目的 IP 地址决定下一跳，再把分组装入 PPP 帧。以太网的帧头到 R 为止。不同链路可以采用不同的成帧、寻址方式和 MTU；共同的 IP 层让主机能跨这些链路通信。</p>
-<h2 id="router">三、路由选择与分组转发</h2>
-<p><strong>路由选择</strong>回答“去往某个网络应走哪里”。控制平面根据拓扑、度量和策略选路，形成或更新转发所需的信息。<strong>分组转发</strong>回答“手里这个分组从哪个口出去”。数据平面在本机查转发表，选择输出接口或下一跳。拓扑变化时要更新路径信息；连续收到许多分组时，路由器可反复使用已有表项。</p>
-<h2 id="service">四、同样发送三个分组，两种服务怎样工作</h2>
-<p><strong>虚电路：</strong>先用目的地址建立连接，沿途结点安装表项；接着按短标识逐跳传输；结束后释放状态。下图中 A 发出的三个分组在第一段都带 7，R 将它们换成 3 后再转发。共享链路还可以承载其他虚电路。</p>
-<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-vc.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-vc.svg" data-caption="虚电路逐跳换号"><img class="article-img" src="/408-review/assets/img/cn3-vc.svg" alt="虚电路逐跳换号"></a><figcaption>读图时在 R 处停一下：同一个分组到达时带 7，离开时带 3。</figcaption></figure>
-<p><strong>数据报：</strong>A 可以直接发出三个带目的地址的分组。每个路由器收到一组就查一次表。在第二组出发前若转发表已更新，后续分组可能改走另一条路径，甚至先于第一组到达。路径稳定时它们也完全可能同路。</p>
-<h3 id="compare">虚电路与数据报的答题口径</h3>
-<table><thead><tr><th>比较项</th><th>虚电路</th><th>数据报（以 IP 为例）</th></tr></thead><tbody>
+<p><strong>网络层</strong>负责跨网络的主机到主机分组交付。交换方式按资源分配与转发单位分为电路交换、报文交换和分组交换；分组交换按网络层服务又分为虚电路和数据报。四种方式可用同一组判据比较。</p>
+<h2 id="switch">一、四种交换方式</h2>
+<table><thead><tr><th>方式</th><th>转发依据与单位</th><th>资源与时延特征</th></tr></thead><tbody>
+<tr><td><strong>电路交换</strong></td><td>先建立端到端电路，<mark class="exam-key">预留传输资源</mark>，数据按比特流连续通过。</td><td>有建立时延；传输期间资源专用，空闲时仍被占用，结束后释放。</td></tr>
+<tr><td><strong>报文交换</strong></td><td>以完整报文为单位，<mark class="exam-key">逐站收齐整份报文</mark>后转发。</td><td>无需预建连接；长报文占用较多缓存，下一跳必须等待。</td></tr>
+<tr><td><strong>虚电路分组交换</strong></td><td>预建逻辑连接；<mark class="exam-key">按虚电路号沿既定路径</mark>逐包转发。</td><td>沿途保存连接状态；链路可共享，相邻链路可同时传不同分组。</td></tr>
+<tr><td><strong>数据报分组交换</strong></td><td>无需预建连接；<mark class="exam-key">按目的地址逐包独立选取下一跳</mark>。</td><td>同样可以流水传输；同一报文的各组可能同路，也可能异路、乱序。</td></tr>
+</tbody></table>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-switch-timing.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-switch-timing.svg" data-caption="四种交换方式在源、中间结点和目的之间的转发时序"><img class="article-img" src="/408-review/assets/img/cn3-switch-timing.svg" alt="四种交换方式在源、中间结点和目的之间的转发时序"></a><figcaption>看中间结点的时间线：电路建立后，比特流的前沿直接通过；报文的后沿到达后，下一跳才开始发送。两幅分组图中，转发 P1 与接收 P2 可以重叠；虚电路多出建立和释放阶段。</figcaption></figure>
+<p>等长分组经过等速链路的时间推导见<a href="#/topic/cn-1-5">分组流水时延图</a>。</p>
+<h3 id="service">两种分组服务的边界</h3>
+<p>虚电路的连接状态由沿途结点共同维护。典型表项把<strong>入接口、入虚电路号</strong>映射为<strong>出接口、出虚电路号</strong>，同一连接的标识可以逐跳改变。专用带宽、可靠交付均取决于服务约定。</p>
+<table id="compare"><thead><tr><th>比较项</th><th>虚电路</th><th>数据报（以 IP 为例）</th></tr></thead><tbody>
 <tr><td>建立连接</td><td>预先建立连接并保存状态。</td><td>可直接发送，无每次通信的连接建立过程。</td></tr>
 <tr><td>目的地址</td><td>建立时给出目的地址；传输时通常按本链路的虚电路号转发。</td><td>每组携带目的主机的网络层地址。</td></tr>
 <tr><td>路由选择</td><td>建立时确定路径，数据阶段沿既有映射传送。</td><td>各分组独立使用当时的转发表。</td></tr>
@@ -21,13 +20,17 @@
 <tr><td>故障适应</td><td>路径故障会影响经过它的虚电路，需要恢复状态或重建。</td><td>路由更新后后续分组可绕行；收敛期间仍可能丢包。</td></tr>
 <tr><td>差错控制</td><td>可由具体协议提供检错、确认与恢复。</td><td>IP 不负责端到端重传；链路检错与上层恢复另计。</td></tr>
 <tr><td>流量控制</td><td>可以按虚电路实施，机制依协议而定。</td><td>IP 不为每个通信对维护接收窗口；上层可另行控制。</td></tr></tbody></table>
-<h2 id="sdn">五、SDN：让制定规则和执行规则分工</h2>
-<p>假设校园网要把访客设备与实验室隔离。应用描述“哪类流量能去哪”，控制器根据拓扑把策略变成各设备的转发规则，设备在本地匹配并执行。普通分组按现有规则转发即可；规则未命中时的处理由配置决定。SDN（软件定义网络）把可编程控制和数据转发分开，并向应用提供逻辑集中的网络视图。</p>
-<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-sdn.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-sdn.svg" data-caption="SDN 的三类接口"><img class="article-img" src="/408-review/assets/img/cn3-sdn.svg" alt="SDN 的三类接口"></a><figcaption>纵向区分应用、控制器和设备；横向连接协作的控制器。</figcaption></figure>
-<p>按<strong>接口两端是谁</strong>判断方向。北向面向应用；南向面向设备，OpenFlow 是一个例子；东西向用于控制器之间共享可达信息、同步状态或协调多个域。设备向上报告端口故障也走南向接口。</p>
-<p>统一视图便于全网部署策略、自动调整路径和检查规则一致性。代价也来自这种分工：控制链路会有时延，控制器要承担规模和安全压力。多个实例能提高可用性，却要解决状态同步以及故障期间决策可能不一致的问题。</p>
-<h2 id="congestion">六、接收端慢，还是网络内部挤？</h2>
-<p><strong>流量控制</strong>协调发送方与接收方的速度。接收缓存即将满，即便路径空闲，也应限制发送量。可回看<a href="#/topic/cn-2-3">接收窗口与滑动窗口</a>。<strong>拥塞控制</strong>关注共享网络：多条输入流长期汇入同一出口，合计到达速率超过服务速率，队列就会增长，进而增加时延并可能丢包。即便每个接收方都很快，这个瓶颈仍然存在。</p>
-<table><thead><tr><th>拥塞控制思路</th><th>决策依据</th><th>如何辨认</th></tr></thead><tbody><tr><td>开环预防</td><td>根据预定策略限制可能进入网络的负载。</td><td>例如预先约定速率并整形，执行该策略无需当前拥塞反馈。</td></tr><tr><td>闭环调节</td><td>监测网络状态，反馈拥塞信号，再改变负载。</td><td>例如路由器标记拥塞，发送端获知后降速；也可把丢包或时延变化作为间接信号。</td></tr></tbody></table>
-<p>做题时先找受保护的对象，再看调整依据。“发送端降速”本身不能区分流量控制与拥塞控制；看到接收窗口缩小或网络出现拥塞标记，才有判断依据。</p>
+
+<h2 id="interconnect">二、异构网络互连</h2>
+<p><strong>异构网络互连</strong>使采用不同链路技术的网络通过共同的网络层协议交换分组。例如以太网与 PPP 的帧格式、链路地址和 MTU 可以不同。路由器取出入链路帧中的 IP 分组，完成网络层处理，再按出链路格式封装。</p>
+<h3 id="router">路由选择与分组转发</h3>
+<p><strong>路由选择</strong>属于控制平面，根据拓扑和度量确定路径，并据此形成或更新转发表。<strong>分组转发</strong>属于数据平面，对到达本机的分组查表，确定输出接口或下一跳。</p>
+<h2 id="sdn">三、软件定义网络（SDN）</h2>
+<p><strong>SDN</strong>将网络控制与数据转发分离，通过可编程接口向应用提供逻辑集中的控制视图。以访问控制为例，应用表达哪些通信应获准，控制器将策略转换为规则，设备在本地匹配并执行。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-sdn-planes.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-sdn-planes.svg" data-caption="SDN 的应用、控制器和转发设备"><img class="article-img" src="/408-review/assets/img/cn3-sdn-planes.svg" alt="SDN 的应用、控制器和转发设备"></a><figcaption>沿底部实线读业务路径：已匹配规则的分组由设备直接转发。两台控制器横向协调，说明逻辑集中也可以分布部署。</figcaption></figure>
+<ul><li><strong>北向接口</strong>连接应用与控制器，供应用查询网络视图、提交策略。</li><li><strong>南向接口</strong>连接控制器与设备，用于下发规则、上报端口状态等；OpenFlow 是一例。接口名称由连接双方确定，与消息方向无关。</li><li><strong>东西向接口</strong>连接控制器，用于共享可达信息、同步状态或跨域协调。</li></ul>
+<p><strong>优点：</strong>统一视图便于自动配置路径和检查策略一致性。<strong>代价：</strong>控制链路引入时延，控制器承担容量、安全与可用性压力；多实例部署还需处理故障期间的状态一致性。</p>
+<h2 id="congestion">四、流量控制与拥塞控制</h2>
+<p><strong>流量控制</strong>使发送速率适应接收方的处理或缓存能力，典型依据是<a href="#/topic/cn-2-3">接收窗口</a>。<strong>拥塞控制</strong>使进入网络的负载适应共享资源的服务能力。多条流汇入同一出口时，即使接收方充裕，出口仍可能积压、增大时延甚至丢包。</p>
+<p><strong>开环控制</strong>按预定策略预防拥塞，如按约定速率整形。<strong>闭环控制</strong>根据运行中的拥塞反馈调节负载，如根据拥塞标记、丢包或时延变化降低发送速率。区分两者看反馈是否参与决策。</p>
 </div>
