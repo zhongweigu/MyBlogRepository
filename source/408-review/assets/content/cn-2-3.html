@@ -16,6 +16,7 @@
 </details>
 
 <h2 id="arq-window">一、先看窗口：三种 ARQ 总表</h2>
+<p>读时序图时分别记录两端知道什么。接收端记哪些帧已收到、哪些可以按序交付；发送端记哪些帧已确认。数据帧到达先改变接收端的记录，确认返回后发送端才知道对方收到了什么。</p>
 <div class="article-table"><table>
 <thead><tr><th>协议</th><th>发送窗口 W_T</th><th>接收窗口 W_R</th><th>序号</th><th>核心规则</th></tr></thead>
 <tbody>
@@ -98,10 +99,10 @@
 
 <p>再对照时序看“丢帧、丢 ACK、重传”分别发生什么：</p>
 <figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="停止等待、GBN、SR 的数据传输与重传时序" data-src="/408-review/assets/img/cn-arq-timelines.svg" href="/408-review/assets/img/cn-arq-timelines.svg">
-<img alt="停止等待、GBN、SR的时序和重传" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-arq-timelines.svg"/>
+<a class="figure-link" data-action="zoom-image" data-caption="停止等待、GBN、SR 的数据传输与重传时序" data-src="/408-review/assets/img/cn-arq-timelines-v2.svg" href="/408-review/assets/img/cn-arq-timelines-v2.svg">
+<img alt="停止等待、GBN、SR的时序和重传" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-arq-timelines-v2.svg"/>
 </a>
-<figcaption>停止等待：数据丢失超时重传，ACK 丢失导致重复帧；GBN：2 丢失后重传 2、3；SR：3 先缓存，NAK2 后只重传 2。</figcaption>
+<figcaption>停止等待：数据或 ACK 丢失均可触发超时重传，重复帧只交付一次；GBN：2 丢失后重传 2、3；SR：3 先缓存，NAK2 后只重传 2。</figcaption>
 </figure>
 
 <h2 id="arq-pitfalls">七、窗口大小总结与易错点</h2>

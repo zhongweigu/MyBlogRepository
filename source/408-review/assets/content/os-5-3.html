@@ -14,6 +14,7 @@
 </details>
 
 <h2 id="phy-cont">一、连续分配</h2>
+<p>设文件要读第 k 个逻辑块。连续分配由起始块号加偏移求位置；链式分配沿链接寻找；索引分配查索引项取块号。带着同一个读取请求比较三种方式，就能看出随机访问的代价从哪里来。</p>
 <p>为文件分配一组相邻的磁盘块，目录项/inode 记录起始块号和长度。逻辑块号 i 对应的物理块号 = 起始块号 + i。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="连续分配：目录记录文件名、起始块号、长度；文件记录放在连续盘块中" data-src="/408-review/assets/textbook/os-file-contiguous.webp" href="/408-review/assets/textbook/os-file-contiguous.webp">

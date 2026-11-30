@@ -11,13 +11,14 @@
 </div>
 
 </details><div class="article-content">
-<h2 id="8-kmpnextnextval"><figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="next 刻画失配点之前的最长相等前后缀；nextval 跳过必然再次失配的字符。" data-src="/408-review/assets/img/ds-kmp-nextval.svg" href="/408-review/assets/img/ds-kmp-nextval.svg">
-<img alt="KMP 的 next/nextval 与失配跳转" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/ds-kmp-nextval.svg"/>
+<h2 id="8-kmpnextnextval">考点8-KMP中的next和nextval数组</h2>
+<p>失配时，已经匹配的字符仍然提供信息。例如已匹配 ABAB，末尾的 AB 可以作为下一轮的开头。主串指针停在失配字符上，模式串改用前缀 AB 后面的字符来比较。读 next 的数值前，先看题目怎样编号。</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="next 刻画失配点之前的最长相等前后缀；nextval 跳过必然再次失配的字符。" data-src="/408-review/assets/img/ds-kmp-nextval-v2.svg" href="/408-review/assets/img/ds-kmp-nextval-v2.svg">
+<img alt="KMP 的 next/nextval 与失配跳转" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/ds-kmp-nextval-v2.svg"/>
 </a>
 <figcaption>next 刻画失配点之前的最长相等前后缀；nextval 跳过必然再次失配的字符。</figcaption>
 </figure>
-考点8-KMP中的next和nextval数组</h2>
 <p>朴素匹配失配后，主串指针要退回本趟起点、模式串指针回到开头，前面比过的全白比。KMP 的改进是<strong>主串指针永不回退</strong>，失配时只把模式串指针挪到某个合适位置继续比——挪到哪儿，查 next 数组即可。</p>
 <p>next 数组刻画的是模式串自身的结构：失配处<strong>前面那一段已经和主串匹配上了</strong>，而这段里前缀和后缀相等，所以能把前缀挪到后缀的位置接着比，不必从头来。</p>
 <p><strong>next 的算法</strong>（默认从 0 开始）：</p>
@@ -71,7 +72,7 @@
 <li>next 从 0 开始：让模式串<strong>第 next[i] 个</strong>位置（"第几个"从 1 数）重新与主串当前位置比较；</li>
 <li>next 从 −1 开始：让模式串<strong>下标为 next[i]</strong> 的位置重新与主串当前位置比较（各值都减了 1，正好把"第几个"和"下标"对齐）。</li>
 </ul>
-<p>注意区分：所谓"从 0 开始 / 从 −1 开始"，说的是 <strong>next 数组第一个元素的值</strong>（0 还是 −1）；<strong>数组本身永远从下标 0 开始索引</strong>。</p>
+<p>注意区分：所谓"从 0 开始 / 从 −1 开始"，说的是 <strong>next 数组第一个元素的值</strong>（0 还是 −1）；<strong>本表用下标 0 标记第一个字符；下文代码从下标 1 存放字符，查表时应沿用对应的编号约定</strong>。</p>
 <hr/>
 <h3 id="nextvalnext">为什么需要 nextval：next 数组的冗余比较</h3>
 <p>模式串 <code>A B C A C</code> 的 next 数组是 <code>0 1 1 1 2</code>，下图是它和主串匹配到一半、第 4 位失配时的情形：</p>

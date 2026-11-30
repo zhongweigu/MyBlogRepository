@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -15,7 +16,11 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "source" / "408-review" / "assets" / "content"
-OUT = ROOT / "source" / "408-review" / "assets" / "js-v67" / "data" / "code.js"
+entry = (CONTENT.parent.parent / "index.html").read_text(encoding="utf-8")
+version = re.search(r'/408-review/assets/(js-v[0-9]+)/app[.]js', entry)
+if not version:
+    raise ValueError("无法从 408 入口确定当前 JS 目录")
+OUT = CONTENT.parent / version[1] / "data" / "code.js"
 
 # 只收知识点里的代码；复杂度例题、例题/练习/习题里的代码不收。
 SKIP_TOPICS = {"ds-1-1", "ds-1-2"}
@@ -27,6 +32,12 @@ def clean(text: str) -> str:
 
 
 def main() -> None:
+    # 保留既有知识点代码和引用 ID；正文新增的片段按内容生成稳定标识。
+    previous = []
+    if OUT.exists():
+        payload = OUT.read_text(encoding="utf-8").split("export const CODE_SNIPPETS = ", 1)[1]
+        previous = json.loads(payload.strip().removesuffix(";"))
+    previous_ids = {(item["topic"], item["code"]): item["id"] for item in previous}
     snippets = []
     paths = sorted(CONTENT.glob("ds-*.html")) + [
         CONTENT / "os-2-5.html",
@@ -74,7 +85,7 @@ def main() -> None:
                 class_attr = " ".join(node.get("class") or [])
                 lang = "c" if "language-c" in class_attr else "text"
                 snippets.append({
-                    "id": f"code-{topic}-{len(snippets) + 1}",
+                    "id": previous_ids.get((topic, code)) or f"code-{topic}-{hashlib.sha256(code.encode()).hexdigest()[:12]}",
                     "topic": topic,
                     "chapter": chapter,
                     "title": heading or topic,
@@ -83,6 +94,10 @@ def main() -> None:
                     "code": code,
                 })
 
+    current_topics = {item["topic"] for item in snippets}
+    current_ids = {item["id"] for item in snippets}
+    snippets.extend(item for item in previous
+                    if item["topic"] in current_topics and item["id"] not in current_ids)
     OUT.write_text(
         "/**\n * 由 scripts/extract-code.py 从数据结构与 OS 知识点长文自动抽取。\n"
         " * 不要手改；要调整标题/说明，先改 content 或脚本后重跑。\n */\n\n"

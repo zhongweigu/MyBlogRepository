@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1080" role="img" aria-labelledby="title desc"><title id="title">三种 ARQ 的丢失与重传</title><desc id="desc">每段左侧是发送方，右侧是接收方，时间从上向下。虚线和叉号表示丢失。</desc><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#263e4d"/></marker></defs><rect width="520" height="1080" fill="#fffdf8"/><g font-family="sans-serif" fill="#263e4d">
+<text x="18" y="44" font-size="23">停止等待：确认丢失</text>
+<text x="20" y="75" font-size="17">发送方</text>
+<text x="431" y="75" font-size="17">接收方</text>
+<path d="M64 84V240" stroke="#a6aaa8"/>
+<path d="M455 84V240" stroke="#a6aaa8"/>
+<path d="M64 102L455 115" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="98" font-size="17">数据 0</text>
+<path d="M455 142L260 155" stroke="#263e4d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="253" y="160" font-size="23">×</text>
+<text x="125" y="138" font-size="17">ACK 0 丢失</text>
+<path d="M64 182L455 195" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="178" font-size="17">超时，重传 0</text>
+<path d="M455 222L64 235" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="218" font-size="17">再次确认 0</text>
+<text x="18" y="263" font-size="16">接收方识别重复帧，只交付一次。</text>
+<text x="18" y="287" font-size="16">数据帧丢失也由超时重传；0、1 交替编号。</text>
+<text x="18" y="344" font-size="23">GBN：丢弃乱序帧</text>
+<text x="20" y="375" font-size="17">发送方</text>
+<text x="431" y="375" font-size="17">接收方</text>
+<path d="M64 384V620" stroke="#a6aaa8"/>
+<path d="M455 384V620" stroke="#a6aaa8"/>
+<path d="M64 402L260 415" stroke="#263e4d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="253" y="420" font-size="23">×</text>
+<text x="125" y="398" font-size="17">数据 2 丢失</text>
+<path d="M64 442L455 455" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="438" font-size="17">收到 3，丢弃</text>
+<path d="M455 482L64 495" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="478" font-size="17">重复 ACK 1</text>
+<path d="M64 522L455 535" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="518" font-size="17">2 超时，重传 2</text>
+<path d="M64 562L455 575" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="558" font-size="17">重传未确认的 3</text>
+<path d="M455 602L64 615" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="598" font-size="17">累积确认至 3</text>
+<text x="18" y="643" font-size="16">设 0、1 已确认，接收窗口为 1。</text>
+<text x="18" y="667" font-size="16">n 位序号允许的最大发送窗口为 2ⁿ−1。</text>
+<text x="18" y="724" font-size="23">SR：保留乱序帧</text>
+<text x="20" y="755" font-size="17">发送方</text>
+<text x="431" y="755" font-size="17">接收方</text>
+<path d="M64 764V1000" stroke="#a6aaa8"/>
+<path d="M455 764V1000" stroke="#a6aaa8"/>
+<path d="M64 782L260 795" stroke="#263e4d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="253" y="800" font-size="23">×</text>
+<text x="125" y="778" font-size="17">数据 2 丢失</text>
+<path d="M64 822L455 835" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="818" font-size="17">收到 3，缓存</text>
+<path d="M455 862L64 875" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="858" font-size="17">单独确认 3</text>
+<path d="M455 902L64 915" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="898" font-size="17">可选：NAK 2</text>
+<path d="M64 942L455 955" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="938" font-size="17">只重传 2</text>
+<path d="M455 982L64 995" stroke="#263e4d" stroke-width="2" marker-end="url(#arr)"/>
+<text x="125" y="978" font-size="17">单独确认 2</text>
+<text x="18" y="1023" font-size="16">补齐 2 后按序交付 2、3；各未确认帧独立计时。</text>
+<text x="18" y="1047" font-size="16">窗口之和 ≤ 2ⁿ；等大时各至多 2ⁿ⁻¹。</text>
+</g></svg>
