@@ -95,6 +95,26 @@
 <p><strong>交换机也有 MAC 地址</strong>，但普通二层转发时：<mark class="exam-key">交换机不会把自己的 MAC 写成帧的源地址，也不会用目的 MAC 与自己的 MAC 比较来决定转发；它记录的是“终端 MAC 在哪个端口”。</mark> 这与“交换机没有 MAC 地址”是两回事。</p>
 <p>MAC 地址 48 位，通常 6 组十六进制；前 24 位 OUI，后 24 位厂商分配；全 1 为广播，第一字节最低位为 1 表示组播。MAC 地址只在本地链路/广播域内使用，跨网段要靠 IP 路由。</p>
 
+<h3 id="shared-switched">2.5 共享式与交换式以太网</h3>
+<div class="article-table"><table>
+<thead><tr><th>项目</th><th>共享式以太网</th><th>交换式以太网</th></tr></thead>
+<tbody>
+<tr><td>中心设备</td><td>Hub / 同轴总线</td><td>交换机</td></tr>
+<tr><td>冲突域</td><td>所有站点同一个冲突域</td><td>每个端口一个独立冲突域</td></tr>
+<tr><td>双工</td><td>半双工</td><td>可全双工</td></tr>
+<tr><td>CSMA/CD</td><td>使用</td><td>半双工可能用；全双工不用</td></tr>
+<tr><td>带宽</td><td>所有站共享</td><td>每端口可独享</td></tr>
+<tr><td>广播域</td><td>一个</td><td>默认一个；VLAN 才划分</td></tr>
+</tbody>
+</table></div>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="共享式以太网与交换式以太网的冲突域、双工和带宽对比" data-src="/408-review/assets/img/cn-shared-vs-switched.svg" href="/408-review/assets/img/cn-shared-vs-switched.svg">
+<img alt="共享式Hub一个冲突域，交换式每个端口独立冲突域" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-shared-vs-switched.svg"/>
+</a>
+<figcaption>共享式：所有站竞争同一信道，冲突多、带宽共享；交换式：每端口一个冲突域，可全双工，按 MAC 定向转发。</figcaption>
+</figure>
+<p><mark class="exam-key">“交换机隔离冲突域，但不隔离广播域”；共享式 Hub 既不隔离冲突域，也不隔离广播域。</mark> 全双工交换端口不再有共享介质冲突，所以不需要 CSMA/CD。</p>
+
 <h2 id="eth-frame">三、以太网 MAC 帧</h2>
 <p>以太网帧由<strong>前导码 + MAC 帧</strong>组成。前导码用于接收端时钟同步，<mark class="exam-key">不计入帧长</mark>：</p>
 <figure class="article-figure">
@@ -434,13 +454,67 @@
 
 
 <h2 id="wan">九、广域网</h2>
-<p>广域网（WAN）覆盖较大地理范围，通常由电信运营商建设，用来连接不同地区的局域网。它更多使用<strong>点对点/分组交换</strong>，而不是局域网那种共享广播信道；常见的数据链路层协议有 PPP、HDLC、Frame Relay 等。</p>
+<p>广域网（WAN）覆盖较大地理范围，通常由电信运营商建设，用来连接不同地区的局域网。它的通信子网由<strong>节点交换机</strong>和连接它们的<strong>点对点链路</strong>组成；节点交换机存储转发分组，分组可能经过多台交换机到达目的。</p>
+<p>局域网强调“共享广播信道 + MAC 地址”，广域网更强调“点到点链路 + 分组交换”。广域网常见的数据链路层协议有 PPP、HDLC、Frame Relay 等；408 重点是大概念和 PPP。</p>
+
+<h3 id="wan-switch">9.1 节点交换机与点到点链路</h3>
 <ul>
-<li>局域网：范围小、单一组织管理、共享介质/广播信道，MAC 地址寻址；</li>
-<li>广域网：范围大、跨组织、常租用线路或分组交换网，强调长距离传输和链路复用；</li>
-<li>TCP/IP 模型中，WAN 可以横跨物理层、数据链路层和网络层，不能简单说“WAN 就是某一层”。</li>
+<li>节点交换机：WAN 通信子网中的分组交换设备，负责接收、缓存、查表、转发分组；</li>
+<li>点对点链路：一条链路只连接两个端点，不需要 CSMA/CD 那种共享介质竞争；</li>
+<li>主机通常先接到本地交换机/路由器，再由 WAN 的节点交换机逐跳转发；</li>
+<li>WAN 的拓扑常是网状/不规则，链路数量多，强调路由和可靠性。</li>
 </ul>
-<p><mark class="exam-key">408 对广域网主要考“概念与 LAN 的区别”，不要求深入 Frame Relay 的帧格式。</mark></p>
+<p><mark class="exam-key">PPP 是点对点链路上的数据链路层协议，不用于共享式局域网的多点访问。</mark> 用户拨号接入 ISP、路由器之间通过专线连接，都可以用 PPP。</p>
+
+<h3 id="wan-ppp-state">9.2 PPP 的状态转换</h3>
+<p>PPP 从“链路静止”到“链路打开”，要经过 LCP 协商、鉴别、NCP 协商三个阶段：</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="PPP 状态转换：链路静止、链路建立、鉴别、网络层协议、链路打开、链路终止" data-src="/408-review/assets/img/cn-ppp-state.svg" href="/408-review/assets/img/cn-ppp-state.svg">
+<img alt="PPP状态转换图" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-ppp-state.svg"/>
+</a>
+<figcaption>物理层连接建立后进入链路建立；LCP 协商成功后鉴别；鉴别成功/无须鉴别后进入网络层协议；NCP 成功后链路打开。</figcaption>
+</figure>
+<ol>
+<li><strong>链路静止</strong>：用户与 ISP 之间没有物理层连接；</li>
+<li><strong>链路建立</strong>：物理层连接建立后，LCP 协商最大帧长、鉴别协议等链路参数；协商失败退回链路静止；</li>
+<li><strong>鉴别</strong>：用 PAP/CHAP 验证身份；鉴别失败进入链路终止；无须鉴别或鉴别成功则继续；</li>
+<li><strong>网络层协议</strong>：NCP 协商网络层参数（如分配 IP 地址）；每种网络层协议有对应的 NCP；</li>
+<li><strong>链路打开</strong>：NCP 协商成功，开始传输网络层数据；</li>
+<li><strong>链路终止</strong>：数据通信结束、收到关闭请求或链路故障；释放网络层和 LCP，回到链路静止。</li>
+</ol>
+<p><mark class="exam-key">LCP 管“链路本身”，NCP 管“网络层协议”；LCP 只有一套，NCP 按网络层协议不同而不同。</mark></p>
+
+<h3 id="wan-ppp-frame">9.3 PPP 帧与主要特点</h3>
+<p>PPP 帧由首部 4 个字段、信息部分和尾部 2 个字段组成：</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="PPP帧格式：Flag、Address、Control、Protocol、Information、FCS、Flag" data-src="/408-review/assets/img/cn-ppp-frame.svg" href="/408-review/assets/img/cn-ppp-frame.svg">
+<img alt="PPP帧字段：7E FF 03 协议 信息 FCS 7E" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-ppp-frame.svg"/>
+</a>
+<figcaption>Flag=0x7E、Address=0xFF、Control=0x03、Protocol 2B、Information 0～1500B、FCS 2B、Flag=0x7E。</figcaption>
+</figure>
+<div class="article-table"><table>
+<thead><tr><th>字段</th><th>长度</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td>Flag</td><td>1B</td><td>0x7E，帧开始/结束定界</td></tr>
+<tr><td>Address</td><td>1B</td><td>0xFF，固定值</td></tr>
+<tr><td>Control</td><td>1B</td><td>0x03，固定值</td></tr>
+<tr><td>Protocol</td><td>2B</td><td>标识信息部分：0x0021=IP，0xC021=LCP，0x8021=NCP</td></tr>
+<tr><td>Information</td><td>0～1500B</td><td>网络层数据/控制分组；长度可变</td></tr>
+<tr><td>FCS</td><td>2B</td><td>CRC 检错</td></tr>
+<tr><td>Flag</td><td>1B</td><td>0x7E，结束定界</td></tr>
+</tbody>
+</table></div>
+<p><strong>透明传输：</strong>信息部分可能恰好出现 0x7E/0x7D。异步链路用<mark class="exam-key">字节填充</mark>：0x7E→0x7D 0x5E，0x7D→0x7D 0x5D；接收端遇到 0x7D 就把下一字节与 0x20 异或。同步链路用<mark class="exam-key">零比特填充</mark>：每 5 个连续 1 后插 0。</p>
+<p><strong>PPP 的主要特点：</strong></p>
+<ul>
+<li>由三部分组成：LCP（链路控制）、NCP（每种网络层协议一套）、封装网络层数据报的方法；</li>
+<li>只支持<strong>全双工点对点链路</strong>，不支持多点线路；</li>
+<li>两端可以运行不同的网络层协议；</li>
+<li>面向字节，所有 PPP 帧长度都是整数个字节；</li>
+<li><mark class="exam-key">数据阶段只提供 CRC 检错，不使用序号和确认，不重传，所以是不可靠服务</mark>；LCP 协商阶段有确认，但不等于数据阶段可靠；</li>
+<li>PPP 是点对点链路，不需要 CSMA/CD，因此<mark class="exam-key">没有最短帧长限制，信息字段最小可为 0B</mark>；以太网数据字段最少 46B 是为了满足 64B 最短帧；</li>
+<li>PPPoE 是把 PPP 帧封装在以太网帧中，常用于 ADSL 宽带接入。</li>
+</ul>
 
 <h2 id="eth-pitfalls">十、易错点与收束</h2>
 <ul>

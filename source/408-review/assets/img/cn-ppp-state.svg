@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" role="img" aria-label="PPP状态转换图：链路静止、链路建立、鉴别、网络层协议、链路打开、链路终止">
+  <defs>
+    <marker id="pppa" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#3f6f8a"/></marker>
+    <marker id="pppr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#b54b45"/></marker>
+  </defs>
+  <rect width="1120" height="720" fill="#fffdf8"/>
+  <text x="560" y="32" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#24313a">PPP 状态转换：从链路静止到链路打开</text>
+  <g font-family="sans-serif" font-size="13" fill="#24313a">
+    <rect x="60" y="95" width="180" height="55" rx="6" fill="#eeeae0" stroke="#8a8172"/><text x="150" y="128" text-anchor="middle">链路静止</text>
+    <rect x="400" y="95" width="180" height="55" rx="6" fill="#e9f2f6" stroke="#3f6f8a"/><text x="490" y="128" text-anchor="middle">链路建立</text>
+    <rect x="400" y="235" width="180" height="55" rx="6" fill="#f7ecd9" stroke="#a8782c"/><text x="490" y="268" text-anchor="middle">鉴别</text>
+    <rect x="400" y="375" width="180" height="55" rx="6" fill="#eef3e4" stroke="#6f8f45"/><text x="490" y="408" text-anchor="middle">网络层协议</text>
+    <rect x="400" y="515" width="180" height="55" rx="6" fill="#e3efd8" stroke="#6f8f45"/><text x="490" y="548" text-anchor="middle">链路打开</text>
+    <rect x="60" y="515" width="180" height="55" rx="6" fill="#f3e6e6" stroke="#a85a5a"/><text x="150" y="548" text-anchor="middle">链路终止</text>
+
+    <path d="M240 122 L400 122" stroke="#3f6f8a" stroke-width="2" marker-end="url(#pppa)"/>
+    <text x="320" y="112" text-anchor="middle" font-size="11">物理层连接建立</text>
+
+    <path d="M490 150 L490 235" stroke="#3f6f8a" stroke-width="2" marker-end="url(#pppa)"/>
+    <text x="505" y="190" font-size="11">LCP 配置协商成功</text>
+
+    <path d="M400 122 L240 150" stroke="#b54b45" stroke-width="1.6" marker-end="url(#pppr)"/>
+    <text x="305" y="145" text-anchor="middle" font-size="11" fill="#b54b45">LCP 协商失败</text>
+
+    <path d="M490 290 L490 375" stroke="#3f6f8a" stroke-width="2" marker-end="url(#pppa)"/>
+    <text x="505" y="330" font-size="11">鉴别成功 / 无须鉴别</text>
+
+    <path d="M400 270 L240 515" stroke="#b54b45" stroke-width="1.6" marker-end="url(#pppr)"/>
+    <text x="285" y="390" font-size="11" fill="#b54b45">鉴别失败</text>
+
+    <path d="M490 430 L490 515" stroke="#3f6f8a" stroke-width="2" marker-end="url(#pppa)"/>
+    <text x="505" y="470" font-size="11">NCP 配置协商成功</text>
+
+    <path d="M400 542 L240 542" stroke="#b54b45" stroke-width="2" marker-end="url(#pppr)"/>
+    <text x="320" y="532" text-anchor="middle" font-size="11" fill="#b54b45">链路故障 / 关闭请求</text>
+
+    <path d="M150 515 L150 150" stroke="#3f6f8a" stroke-width="2" marker-end="url(#pppa)"/>
+    <text x="160" y="330" font-size="11">LCP 链路终止</text>
+
+    <rect x="650" y="95" width="410" height="240" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
+    <text x="670" y="120" font-weight="700">三个阶段记什么</text>
+    <text x="670" y="145" font-size="12">① 链路建立：LCP 协商最大帧长、鉴别协议等链路参数；</text>
+    <text x="670" y="170" font-size="12">② 鉴别：PAP/CHAP 验证身份；失败进入链路终止；</text>
+    <text x="670" y="195" font-size="12">③ 网络层协议：NCP 协商网络层参数（如 IP 地址）；</text>
+    <text x="670" y="220" font-size="12">NCP 成功后进入链路打开，开始传数据；</text>
+    <text x="670" y="245" font-size="12">④ 链路终止：释放网络层、LCP，回到链路静止。</text>
+    <text x="670" y="275" font-size="11" fill="#b54b45">NCP 按网络层协议不同而不同；LCP 只有一套。</text>
+    <text x="670" y="300" font-size="11" fill="#52605a">PPP 在数据阶段只检错，不重传，所以是“不可靠服务”。</text>
+
+    <rect x="60" y="610" width="1000" height="75" rx="4" fill="#fff6e8" stroke="#d8b36a"/>
+    <text x="80" y="635" font-weight="700">状态图怎么读</text>
+    <text x="80" y="658" font-size="12">横向看“物理层连接建立”；纵向看“LCP → 鉴别 → NCP → 打开”；失败走红色边；关闭走“打开 → 终止 → 静止”。</text>
+    <text x="80" y="678" font-size="11" fill="#52605a">记忆：LCP 管链路，NCP 管网络层；鉴别失败终止，LCP 失败回静止。</text>
+  </g>
+</svg>
