@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-label="VLAN把物理局域网划分成多个逻辑广播域，跨交换机通过Trunk链路">
+  <rect width="1100" height="500" fill="#fffdf8"/>
+  <text x="550" y="32" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#24313a">VLAN：同一个物理局域网，不同逻辑广播域</text>
+  <g font-family="sans-serif" font-size="13" fill="#24313a">
+    <rect x="120" y="70" width="260" height="50" fill="#e9f2f6" stroke="#3f6f8a"/><text x="250" y="101" text-anchor="middle">交换机1</text>
+    <rect x="720" y="70" width="260" height="50" fill="#e9f2f6" stroke="#3f6f8a"/><text x="850" y="101" text-anchor="middle">交换机2</text>
+    <line x1="380" y1="95" x2="720" y2="95" stroke="#3f6f8a" stroke-width="3"/>
+    <text x="550" y="85" text-anchor="middle" font-size="11">Trunk：802.1Q 标签</text>
+
+    <g font-size="11">
+      <rect x="100" y="235" width="45" height="40" fill="#eef3e4" stroke="#6f8f45"/><text x="122" y="260" text-anchor="middle">A</text>
+      <rect x="155" y="235" width="45" height="40" fill="#eef3e4" stroke="#6f8f45"/><text x="177" y="260" text-anchor="middle">B</text>
+      <rect x="280" y="235" width="45" height="40" fill="#f7ecd9" stroke="#a8782c"/><text x="302" y="260" text-anchor="middle">C</text>
+      <rect x="335" y="235" width="45" height="40" fill="#f7ecd9" stroke="#a8782c"/><text x="357" y="260" text-anchor="middle">D</text>
+      <rect x="730" y="235" width="45" height="40" fill="#eef3e4" stroke="#6f8f45"/><text x="752" y="260" text-anchor="middle">E</text>
+      <rect x="850" y="235" width="45" height="40" fill="#f7ecd9" stroke="#a8782c"/><text x="872" y="260" text-anchor="middle">F</text>
+
+      <line x1="250" y1="120" x2="122" y2="235" stroke="#3f6f8a"/><line x1="260" y1="120" x2="177" y2="235" stroke="#3f6f8a"/><line x1="250" y1="120" x2="302" y2="235" stroke="#3f6f8a"/><line x1="270" y1="120" x2="357" y2="235" stroke="#3f6f8a"/>
+      <line x1="830" y1="120" x2="752" y2="235" stroke="#3f6f8a"/><line x1="860" y1="120" x2="872" y2="235" stroke="#3f6f8a"/>
+
+      <rect x="80" y="205" width="150" height="105" rx="6" fill="none" stroke="#6f8f45" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="155" y="330" text-anchor="middle" fill="#6f8f45">VLAN 10：A、B</text>
+      <rect x="250" y="205" width="150" height="105" rx="6" fill="none" stroke="#b54b45" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="325" y="330" text-anchor="middle" fill="#b54b45">VLAN 20：C、D</text>
+      <rect x="710" y="205" width="105" height="105" rx="6" fill="none" stroke="#6f8f45" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="762" y="330" text-anchor="middle" fill="#6f8f45">VLAN 10：E</text>
+      <rect x="830" y="205" width="105" height="105" rx="6" fill="none" stroke="#b54b45" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="882" y="330" text-anchor="middle" fill="#b54b45">VLAN 20：F</text>
+    </g>
+
+    <rect x="80" y="370" width="940" height="95" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
+    <text x="100" y="395" font-weight="700">关键边界</text>
+    <text x="100" y="418" font-size="12">VLAN 隔离广播域；A 与 E 同属 VLAN 10，跨交换机可二层通信；A 与 C 不同 VLAN，不能直接二层通信。</text>
+    <text x="100" y="441" font-size="12">Access 口连接终端，收发标准以太网帧（不打标签）；Trunk 口承载多个 VLAN，帧带 802.1Q 标签。</text>
+    <text x="100" y="464" font-size="12" fill="#b54b45">默认所有交换机端口在同一广播域；只有划分 VLAN 后才隔离广播。</text>
+  </g>
+</svg>

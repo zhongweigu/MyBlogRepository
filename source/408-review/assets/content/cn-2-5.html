@@ -1,94 +1,277 @@
 <div class="article-content">
-<p>以太网是数据链路层的核心实例：固定格式的 MAC 帧、CSMA/CD 的共享式历史、交换机的自学习转发，以及用 VLAN/STP 把局域网做大。无线局域网 802.11 则用 CSMA/CA。</p>
-<p>这一节的主线是：<mark>帧决定“这一跳怎样交付”，交换表决定“从哪个端口出去”，VLAN 决定“哪些帧属于同一个广播域”，STP 决定“冗余链路中哪些端口暂时不用”</mark>。四件事各管一层，不要混在一起。</p>
+<p>局域网（LAN）是在较小地理范围内、由单一组织管理的网络。它解决“一个广播域内，多个站点怎样共享传输介质、怎样按 MAC 地址交付帧”的问题。以太网是今天的主流，令牌环网和 FDDI 是理解“逻辑拓扑与物理拓扑可以不同”的重要对照。</p>
+<p>这一节按“<strong>局域网类型 → LLC/MAC → 以太网 → 高速以太网 → 交换与 VLAN → 802.11 → 广域网</strong>”展开。重点记：<mark class="exam-key">拓扑要分逻辑/物理；以太网帧要会画；802.11 地址字段要会判断；VLAN 要会算标签</mark>。</p>
 
 <details class="article-toc">
-<summary>本页目录 <span>7 节</span></summary>
+<summary>本页目录 <span>10 节</span></summary>
 <div class="toc"><ul>
-<li><a href="#eth-frame">一、以太网 MAC 帧</a></li>
-<li><a href="#eth-mac">二、MAC 地址</a></li>
-<li><a href="#eth-switch">三、交换机自学习</a></li>
-<li><a href="#eth-loop">四、环路与 STP</a></li>
-<li><a href="#eth-vlan">五、VLAN 与 802.1Q</a></li>
-<li><a href="#eth-wifi">六、802.11 与 CSMA/CA</a></li>
-<li><a href="#eth-pitfalls">七、易错点与收束</a></li>
+<li><a href="#lan-overview">一、局域网类型与 LLC/MAC</a></li>
+<li><a href="#eth-basics">二、以太网基础：标准、介质、网卡</a></li>
+<li><a href="#eth-frame">三、以太网 MAC 帧</a></li>
+<li><a href="#eth-fast">四、高速以太网</a></li>
+<li><a href="#eth-switch">五、交换机、VLAN 与 STP</a></li>
+<li><a href="#wifi-basic">六、802.11 的基本概念</a></li>
+<li><a href="#wifi-frame">七、802.11 MAC 帧与地址</a></li>
+<li><a href="#wifi-csma-ca">八、802.11 的 CSMA/CA</a></li>
+<li><a href="#wan">九、广域网</a></li>
+<li><a href="#eth-pitfalls">十、易错点与收束</a></li>
 </ul></div>
 </details>
 
-<h2 id="eth-frame">一、以太网 MAC 帧</h2>
-<p>以太网 V2 MAC 帧从“目的地址”开始计算长度：</p>
+<h2 id="lan-overview">一、局域网类型与 LLC/MAC</h2>
+<p>局域网的关键不只是“范围小”，而是<strong>广播信道 + 共享介质访问控制</strong>。不同局域网的区别，主要在于“用什么规则决定谁可以发”。</p>
 <div class="article-table"><table>
-<thead><tr><th>字段</th><th>长度</th><th>作用</th></tr></thead>
+<thead><tr><th>类型</th><th>逻辑拓扑</th><th>物理拓扑</th><th>介质访问</th><th>特点</th></tr></thead>
 <tbody>
-<tr><td>目的 MAC</td><td>6B</td><td>接收方硬件地址；全 1 为广播</td></tr>
-<tr><td>源 MAC</td><td>6B</td><td>发送方硬件地址</td></tr>
-<tr><td>类型/长度</td><td>2B</td><td>标识上层协议（如 IPv4 0x0800）或数据长度</td></tr>
-<tr><td>数据</td><td>46–1500B</td><td>上层数据；不足 46B 要填充</td></tr>
-<tr><td>FCS</td><td>4B</td><td>CRC 检错</td></tr>
+<tr><td>以太网（Ethernet）</td><td>总线（共享信道，所有站竞争）</td><td>早期总线；现代多为星形（双绞线接交换机/Hub）</td><td>CSMA/CD（共享式/半双工）</td><td>广播信道、无连接无确认、不可靠；今天的主流</td></tr>
+<tr><td>令牌环网（Token Ring，802.5）</td><td>环</td><td>星形（站点接 MSAU/MAU 集中器，内部形成环）</td><td>令牌传递</td><td>有令牌才能发；可设优先级/预约；无冲突</td></tr>
+<tr><td>FDDI（光纤分布式数据接口）</td><td>环</td><td>双环（主环+副环），也可用集中器接成星形</td><td>令牌传递</td><td>光纤、双环可靠性；一个环故障可倒换</td></tr>
 </tbody>
 </table></div>
-<p>帧长范围 <mark class="exam-key">64–1518B</mark>（不含前导码）；802.1Q 加 4B 标签后最大 1522B。前导码 7B + SFD 1B 用于同步，<mark>不计入帧长</mark>。</p>
-<p>为什么数据字段最小是 46B？因为 CSMA/CD 要求<mark class="exam-key">最短帧 64B</mark>；目的/源/类型/FCS 共 18B，64−18=46。数据不足 46B 时，MAC 层要在数据字段后填充到 46B，接收端再根据上层协议长度把填充丢掉。</p>
-<p>“类型/长度”字段要看数值：大于 0x0600（1536）通常表示上层协议类型（如 0x0800 是 IPv4）；小于等于 1500 表示数据长度。这个字段是 Ethernet V2 和 802.3 兼容留下的设计。</p>
 <figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="以太网 MAC 帧字段与 64B 最短帧" data-src="/408-review/assets/img/cn-ethernet-frame.svg" href="/408-review/assets/img/cn-ethernet-frame.svg">
-<img alt="以太网 MAC 帧字段：目的、源、类型、数据、FCS" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-ethernet-frame.svg"/>
+<a class="figure-link" data-action="zoom-image" data-caption="以太网、令牌环网、FDDI 的逻辑拓扑与物理拓扑" data-src="/408-review/assets/img/cn-lan-topologies.svg" href="/408-review/assets/img/cn-lan-topologies.svg">
+<img alt="三种局域网的逻辑拓扑和物理拓扑对比" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-lan-topologies.svg"/>
 </a>
-<figcaption>最短 64B 从目的地址算到 FCS；数据不足 46B 时由填充补足。</figcaption>
+<figcaption>逻辑拓扑看“数据/令牌怎样走”，物理拓扑看“线缆怎样连”。令牌环和 FDDI 都是逻辑环、物理星形/双环的典型。</figcaption>
 </figure>
+<p><strong>易错：</strong><mark class="exam-key">“逻辑拓扑 = 物理拓扑”不成立</mark>。令牌环的逻辑是环，物理常是星形；以太网逻辑是共享总线，物理可以是总线也可以是星形。</p>
 
-<h2 id="eth-mac">二、MAC 地址</h2>
-<p>MAC 地址 <mark class="exam-key">48 位</mark>，通常写成 6 组十六进制。前 24 位是厂商 OUI，后 24 位由厂商分配；全 1（FF-FF-FF-FF-FF-FF）是广播地址，第一字节最低位为 1 表示组播。</p>
-<p>第一字节还有两个标志位：<mark>最低位 I/G 表示单播/组播，次低位 U/L 表示全局/本地管理</mark>。所以看到 `01-00-5E-...` 这类地址，第一字节最低位是 1，说明是组播；不要把它当普通单播地址。</p>
-<p>MAC 地址是数据链路层地址，只在本地链路/广播域内使用；跨网段转发要靠 IP 路由。</p>
+<h3 id="llc-mac">1.1 LLC 与 MAC 子层</h3>
+<p>IEEE 802 把数据链路层分成两个子层：</p>
+<div class="article-table"><table>
+<thead><tr><th>子层</th><th>大致负责</th><th>关键词</th></tr></thead>
+<tbody>
+<tr><td><strong>LLC</strong>（Logical Link Control，逻辑链路控制）</td><td>与具体介质无关的上层控制：用 SAP 复用/解复用上层协议；定义 I/S/U 帧类型；可提供确认、重传、流量控制</td><td>介质无关、SAP、帧类型、可选可靠传输</td></tr>
+<tr><td><strong>MAC</strong>（Medium Access Control，介质访问控制）</td><td>决定谁能在共享介质上发送；成帧、编址、CRC 检错、冲突处理</td><td>介质有关、CSMA/CD、MAC 地址、FCS</td></tr>
+</tbody>
+</table></div>
+<p><mark class="exam-key">LLC 在上，MAC 在下；LLC 管“交给哪个上层协议”，MAC 管“这一跳怎样抢到介质并交付”。</mark></p>
+<p>注意标准差异：<strong>DIX Ethernet V2 没有 LLC 子层</strong>，用 2B 类型字段直接标识上层协议；<strong>IEEE 802.3</strong> 用 2B 长度字段，后面接 802.2 LLC 首部（DSAP/SSAP/控制），由 LLC 标识上层。两者帧格式兼容，但字段解释不同。</p>
 
-<h2 id="eth-switch">三、交换机自学习</h2>
-<p>交换机收到帧后按“<strong>源 MAC 学习、目的 MAC 转发</strong>”工作。注意顺序：<mark>先学习源地址，再查目的地址</mark>。因为源地址告诉你“这台主机在哪个端口”，这个信息在转发当前帧时就要用到（尤其是目的端口未知时）。</p>
+<h2 id="eth-basics">二、以太网基础：标准、介质、网卡</h2>
+<h3 id="eth-features">2.1 以太网的特点</h3>
+<p>经典共享式以太网可以压缩成五句话：</p>
+<ul>
+<li><strong>广播信道</strong>：所有站共享同一传输介质，一个站发的帧其他站都能听到；</li>
+<li><strong>无连接</strong>：发送前不建立连接；</li>
+<li><strong>无确认</strong>：接收方正确收到也不回 ACK；</li>
+<li><strong>不可靠</strong>：帧出错/丢失直接丢弃，重传由上层（如 TCP）负责；</li>
+<li><strong>CSMA/CD + Manchester</strong>：共享式/半双工用载波监听、冲突检测；10Mb/s 以太网用曼彻斯特编码。</li>
+</ul>
+<p><mark class="exam-key">“无连接、无确认、不可靠”是以太网 MAC 的服务特点，不是“以太网一定不丢帧”。</mark> 交换式全双工以太网不再有共享信道冲突，通常也不再运行 CSMA/CD。</p>
+
+<h3 id="eth-standards">2.2 两个标准：DIX Ethernet V2 与 IEEE 802.3</h3>
+<div class="article-table"><table>
+<thead><tr><th>项目</th><th>DIX Ethernet V2</th><th>IEEE 802.3</th></tr></thead>
+<tbody>
+<tr><td>2B 字段</td><td><strong>类型</strong>：直接标识上层协议（如 0x0800 = IPv4）</td><td><strong>长度</strong>：表示后面数据字段的字节数（≤1500）</td></tr>
+<tr><td>上层标识</td><td>靠类型字段</td><td>靠后面的 802.2 LLC 首部（DSAP/SSAP）</td></tr>
+<tr><td>LLC</td><td>没有 LLC</td><td>有 LLC 子层</td></tr>
+<tr><td>关系</td><td colspan="2">两者共享“目的/源/数据/FCS”的基本帧结构，实际设备常按字段值兼容；考研常考“类型 vs 长度”的区别。</td></tr>
+</tbody>
+</table></div>
+<p>判断 2B 字段：<mark class="exam-key">值大于 0x0600（1536）通常当类型；小于等于 1500 当长度</mark>。1501～1535 是保留/未定义区间。</p>
+
+<h3 id="eth-media">2.3 10Mb/s 以太网的四种介质</h3>
+<div class="article-table"><table>
+<thead><tr><th>标准</th><th>介质</th><th>编码</th><th>物理拓扑</th><th>最大段长</th><th>每段最多节点</th></tr></thead>
+<tbody>
+<tr><td><strong>10BASE-5</strong></td><td>粗同轴电缆</td><td>Manchester</td><td>总线</td><td>500m</td><td>100</td></tr>
+<tr><td><strong>10BASE-2</strong></td><td>细同轴电缆</td><td>Manchester</td><td>总线</td><td>185m</td><td>30</td></tr>
+<tr><td><strong>10BASE-T</strong></td><td>非屏蔽双绞线 UTP</td><td>Manchester</td><td>星形（站点到 Hub/交换机）</td><td>100m</td><td>2 个端点（站点 + 集线器）</td></tr>
+<tr><td><strong>10BASE-F</strong></td><td>光纤</td><td>Manchester</td><td>星形/点对点（经集中器）</td><td>2000m（以 10BASE-FL 计）</td><td>2 个端点</td></tr>
+</tbody>
+</table></div>
+<p><mark class="exam-key">10BASE-5 的 5 表示 500m，10BASE-2 的 2 表示约 200m（实际 185m）；10BASE-T 的 T 是 Twisted pair，10BASE-F 的 F 是 Fiber。</mark> 10BASE-F 是一个系列（FL/FB/FP），不同子标准的段长有差异，考试通常按 2000m/2 端点记。</p>
+
+<h3 id="eth-nic">2.4 网卡（NIC）与 MAC 地址</h3>
+<p>网络接口卡（NIC，网卡/适配器）实现数据链路层和物理层的一部分：</p>
+<ul>
+<li>与局域网侧<strong>串行通信</strong>（一位一位收发比特）；</li>
+<li>与主机总线侧<strong>并行通信</strong>（一次传多位）；</li>
+<li>完成<strong>串行 ↔ 并行转换</strong>、成帧/解帧、CRC 校验、MAC 地址过滤；</li>
+<li>MAC 地址<strong>固化在适配器的 ROM</strong> 中；一台主机装多个网卡，就有多个 MAC 地址。</li>
+</ul>
+<p><strong>交换机也有 MAC 地址</strong>，但普通二层转发时：<mark class="exam-key">交换机不会把自己的 MAC 写成帧的源地址，也不会用目的 MAC 与自己的 MAC 比较来决定转发；它记录的是“终端 MAC 在哪个端口”。</mark> 这与“交换机没有 MAC 地址”是两回事。</p>
+<p>MAC 地址 48 位，通常 6 组十六进制；前 24 位 OUI，后 24 位厂商分配；全 1 为广播，第一字节最低位为 1 表示组播。MAC 地址只在本地链路/广播域内使用，跨网段要靠 IP 路由。</p>
+
+<h2 id="eth-frame">三、以太网 MAC 帧</h2>
+<p>以太网帧由<strong>前导码 + MAC 帧</strong>组成。前导码用于接收端时钟同步，<mark class="exam-key">不计入帧长</mark>：</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="以太网MAC帧：7B前同步码+1B SFD，以及目的、源、类型、数据、FCS" data-src="/408-review/assets/img/cn-ethernet-frame-v2.svg" href="/408-review/assets/img/cn-ethernet-frame-v2.svg">
+<img alt="以太网MAC帧字段和64B最短帧" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-ethernet-frame-v2.svg"/>
+</a>
+<figcaption>前导码 7B 前同步码 + 1B SFD，由硬件生成、物理层插入；MAC 帧从目的地址开始，到 FCS 结束。</figcaption>
+</figure>
+<div class="article-table"><table>
+<thead><tr><th>字段</th><th>长度</th><th>作用 / 记忆</th></tr></thead>
+<tbody>
+<tr><td>前同步码</td><td>7B</td><td>1010…，让接收端时钟与发送端同步</td></tr>
+<tr><td>帧开始定界符 SFD</td><td>1B</td><td>10101011，标志 MAC 帧开始</td></tr>
+<tr><td>目的地址 DA</td><td>6B</td><td>接收方 MAC；全 1 为广播</td></tr>
+<tr><td>源地址 SA</td><td>6B</td><td>发送方 MAC</td></tr>
+<tr><td>类型/长度</td><td>2B</td><td>V2 为类型；802.3 为长度</td></tr>
+<tr><td>数据</td><td>46～1500B</td><td>上层数据；不足 46B 填充</td></tr>
+<tr><td>FCS</td><td>4B</td><td>CRC 检错，覆盖 DA～数据</td></tr>
+</tbody>
+</table></div>
+<p>记忆：<mark class="exam-key">6 6 2 N 4</mark>。最短帧 64B，最大 1518B：</p>
+<ul>
+<li><code>64 = 6 + 6 + 2 + 46 + 4</code>，所以数据最少 46B；</li>
+<li>数据不足 46B 时由 MAC 层填充，接收端按上层协议长度丢弃填充；</li>
+<li><mark class="exam-key">FCS 不覆盖前导码，也不覆盖 FCS 自身</mark>，只覆盖目的地址到数据；</li>
+<li>插入 802.1Q 的 4B 标签后，最长 1522B。</li>
+</ul>
+<p><strong>为什么没有结束定界符？</strong> 以太网用<mark class="exam-key">96 个比特时间的帧间空隙（IFG）</mark>分隔帧，10Mb/s 下是 9.6μs；帧发完后线路空闲，接收端据此判断结束。此外 Manchester 编码还可以用“违规编码”标记异常结束，所以不需要 PPP 那样的 0x7E 结束标志。</p>
+
+<h2 id="eth-fast">四、高速以太网</h2>
+<div class="article-table"><table>
+<thead><tr><th>标准</th><th>速率</th><th>介质</th><th>通信方式</th><th>介质访问控制</th></tr></thead>
+<tbody>
+<tr><td><strong>100BASE-T</strong> 快速以太网</td><td>100Mb/s</td><td>双绞线</td><td>支持半双工和全双工</td><td>半双工用 CSMA/CD；全双工不用</td></tr>
+<tr><td><strong>吉比特以太网</strong></td><td>1Gb/s</td><td>双绞线或光纤</td><td>支持半双工和全双工</td><td>半双工用 CSMA/CD；全双工不用</td></tr>
+<tr><td><strong>10 吉比特以太网</strong></td><td>10Gb/s</td><td>双绞线或光纤</td><td>只有全双工</td><td>无 CSMA/CD</td></tr>
+</tbody>
+</table></div>
+<p><mark class="exam-key">高速以太网“是否使用 CSMA/CD”只看是否半双工共享介质：半双工才需要冲突检测；全双工点对点不需要。</mark> 10G 以太网只支持全双工，所以没有 CSMA/CD。</p>
+
+<h2 id="eth-switch">五、交换机、VLAN 与 STP</h2>
+<h3 id="switch-learn">5.1 交换机怎样转发</h3>
+<p>交换机收到帧后按“<strong>源 MAC 学习、目的 MAC 转发</strong>”工作：</p>
 <ol>
 <li>记录帧的源 MAC 与入端口到交换表（有老化时间）；</li>
 <li>查目的 MAC：若表中有且不是入端口，定向转发；</li>
 <li>若未知/广播/组播，向除入端口外的所有端口泛洪；</li>
 <li>目的主机回复后，交换机学习到它的端口，后续可定向转发。</li>
 </ol>
-<p>“泛洪”不是“永远广播”：它只发生在<strong>目的 MAC 未知、广播或组播</strong>时，而且不会从入端口发回去。已知目的 MAC 时，交换机只往对应端口转发，其他端口收不到，这就是交换机比 Hub 高效的原因。</p>
-<p>交换表项有<strong>老化时间</strong>：如果一台主机长时间不发帧，表项会被删除；下次再发给它时又要泛洪一次。这样主机换端口、拔掉后，旧表项不会永久误导转发。</p>
-<p>交换机每个端口是独立的<strong>冲突域</strong>，但默认所有端口仍在同一个<strong>广播域</strong>；只有 VLAN 才能把广播域切开。这一点是“交换机隔离冲突域，不隔离广播域”的完整说法。</p>
+<p>交换机每个端口是独立的<strong>冲突域</strong>，但默认所有端口仍在同一个<strong>广播域</strong>；只有 VLAN 才能把广播域切开。</p>
+<p>以太网交换机通常基于<strong>存储转发</strong>：收完整帧、检查 FCS 后再转发，支持不同端口速率；<strong>直通式交换机</strong>只要读到目的 MAC（6B）就开始向目的端口转发，时延更小，但不检查完整帧的 FCS。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="交换机自学习：先记录源 MAC，再查目的 MAC，未知则泛洪" data-src="/408-review/assets/img/cn-switch-learning.svg" href="/408-review/assets/img/cn-switch-learning.svg">
 <img alt="交换机四端口拓扑、交换表和泛洪/定向转发过程" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-switch-learning.svg"/>
 </a>
-<figcaption>交换机默认不修改帧的源/目的 MAC；它学习的是“主机 MAC 在哪个端口”，不是“交换机自己的 MAC”。</figcaption>
+<figcaption>交换机学习的是“主机 MAC 在哪个端口”，不是“交换机自己的 MAC”。普通二层转发不改写源/目的 MAC。</figcaption>
 </figure>
-<p>关键细节：普通二层交换机转发帧时<strong>不会写入自己的 MAC 作为源地址</strong>。因此当帧从交换机 1 进入交换机 2 时，交换机 2 记录的是“源主机 A 在它的端口 1”，而不是“交换机 1 在端口 1”。</p>
 
-<h2 id="eth-loop">四、环路与 STP</h2>
-<p>两台交换机之间若有多条冗余链路，广播帧会在环里反复兜圈，形成<strong>广播风暴</strong>，交换表也会被反复刷新（同一源 MAC 从不同端口出现，表项来回抖动）。生成树协议 STP 通过 BPDU 选举根桥、根端口、指定端口，逻辑上阻塞部分冗余端口，形成无环树；物理链路仍然保留，故障时可切换。</p>
-<p>STP 的三步可以这样理解：</p>
-<ol>
-<li><strong>选根桥</strong>：所有交换机比较桥 ID（优先级 + MAC），最小者成为根桥；</li>
-<li><strong>选根端口</strong>：每台非根交换机选一个到根桥路径开销最小的端口；</li>
-<li><strong>选指定端口</strong>：每条网段选一个负责转发的端口；剩下的冗余端口进入阻塞状态。</li>
-</ol>
-<p>阻塞端口不转发数据帧，但仍在听 BPDU；一旦拓扑变化，STP 重新计算，必要时把阻塞端口打开。所以它是<mark>逻辑断环</mark>，不是物理拔线。STP 收敛需要时间，期间可能短暂环路/中断；RSTP 是它的快速版本。</p>
+<h3 id="vlan">5.2 VLAN：概念与三种划分</h3>
+<p>VLAN 把一个物理局域网划分成多个<strong>逻辑广播域</strong>。同一个 VLAN 内的站可以像在同一台交换机上一样通信；不同 VLAN 默认二层隔离，需要路由器/三层交换机才能互通。</p>
+<div class="article-table"><table>
+<thead><tr><th>划分方式</th><th>依据</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td>基于端口</td><td>交换机端口属于哪个 VLAN</td><td>最简单、最常用；主机换端口要重新配置</td></tr>
+<tr><td>基于 MAC 地址</td><td>源 MAC 映射到 VLAN</td><td>主机换端口仍保持 VLAN；配置量大</td></tr>
+<tr><td>基于 IP 地址</td><td>IP 子网/地址映射到 VLAN</td><td>用三层信息划分，灵活但依赖 IP 规划</td></tr>
+</tbody>
+</table></div>
 <figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="交换机环路导致广播兜圈，STP 逻辑阻塞冗余端口" data-src="/408-review/assets/img/cn-vlan-stp.svg" href="/408-review/assets/img/cn-vlan-stp.svg">
-<img alt="两台交换机冗余链路形成环路，STP 阻塞其中一个端口" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-vlan-stp.svg"/>
+<a class="figure-link" data-action="zoom-image" data-caption="VLAN 把物理局域网划分成多个逻辑广播域，跨交换机用 Trunk" data-src="/408-review/assets/img/cn-vlan-topology.svg" href="/408-review/assets/img/cn-vlan-topology.svg">
+<img alt="两台交换机连接多个VLAN，VLAN10包含A、B、E，VLAN20包含C、D、F" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-vlan-topology.svg"/>
 </a>
-<figcaption>STP 是“逻辑断环”，不是物理拔线；它解决二层环路和广播风暴。</figcaption>
+<figcaption>VLAN 10 跨两台交换机；A 与 E 可二层通信，A 与 C 不同 VLAN，默认不能直接二层通信。</figcaption>
 </figure>
 
-<h2 id="eth-vlan">五、VLAN 与 802.1Q</h2>
-<p>VLAN 把一个物理局域网划分成多个<strong>逻辑广播域</strong>。802.1Q 在以太网帧的源 MAC 之后、类型/长度之前插入 4B 标签：</p>
+<h3 id="vlan-tag">5.3 802.1Q 帧与 Access/Trunk</h3>
+<p>802.1Q 在以太网帧的<strong>源 MAC 之后、类型/长度之前</strong>插入 4B 标签：</p>
+<div class="article-table"><table>
+<thead><tr><th>字段</th><th>长度</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>TPID</td><td>2B</td><td>固定 0x8100，表示这是 802.1Q 帧</td></tr>
+<tr><td>PCP</td><td>3bit</td><td>优先级（0～7）</td></tr>
+<tr><td>DEI/CFI</td><td>1bit</td><td>丢弃 eligible/规范格式指示</td></tr>
+<tr><td>VID</td><td>12bit</td><td>VLAN ID；可用 1～4094，0/4095 保留</td></tr>
+</tbody>
+</table></div>
+<p>因此：<mark class="exam-key">标准以太网帧最长 1518B；插入 4B VLAN 标签后最长 1522B</mark>。注意“最短”要分清对象：</p>
 <ul>
-<li>标签含 2B TPID（0x8100）、2B TCI；</li>
-<li>TCI 中 VID 占 <mark class="exam-key">12 位</mark>，可表示 4096 个 VLAN（0/4095 保留）；</li>
-<li>Access 口属于一个 VLAN，收发的帧通常不带标签；Trunk 口承载多个 VLAN，跨交换机时打标签。</li>
+<li><strong>整个 MAC 帧最短仍是 64B</strong>（标签占用了 4B，填充会相应减少）；</li>
+<li>标签帧的<strong>数据字段</strong>最少可到 <strong>42B</strong>：<code>64 − 6 − 6 − 4 − 2 − 4 = 42</code>；</li>
+<li>未打标签时数据字段最少 46B。</li>
 </ul>
-<p>Access 口连接终端：交换机内部知道这个口属于 VLAN 10，收帧时给帧打上 VLAN 10 的标签，发帧时再把标签剥掉，终端感觉不到 VLAN。Trunk 口连接交换机/路由器：多个 VLAN 的帧都从这一根线过，必须保留标签，接收端才能知道它属于哪个 VLAN。</p>
-<p>VLAN 只隔离<strong>广播域</strong>，不自动隔离 IP 子网；不同 VLAN 之间要通信，仍要经过路由器或三层交换机做路由。也就是说，VLAN 是“二层分段”，不是“三层路由”的替代品。</p>
-<p>VLAN 隔离广播域，但不隔离 IP 子网间的路由；不同 VLAN 通信需要三层设备。</p>
+<p><strong>Access 口</strong>连接终端，收发的通常是<mark class="exam-key">标准以太网帧（不带标签）</mark>；<strong>Trunk 口</strong>连接交换机/路由器，承载多个 VLAN，帧带 802.1Q 标签。主机与交换机之间一般是 Access 标准帧；跨交换机的 Trunk 链路上才是 802.1Q 帧。</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="802.1Q 标签、VLAN 与 STP 的关系" data-src="/408-review/assets/img/cn-vlan-stp.svg" href="/408-review/assets/img/cn-vlan-stp.svg">
+<img alt="802.1Q标签字段与STP逻辑断环" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-vlan-stp.svg"/>
+</a>
+<figcaption>VID 12 位；Access 口不带标签，Trunk 口带标签；VLAN 隔离广播域，STP 消除二层环路。</figcaption>
+</figure>
 
-<h2 id="eth-wifi">六、802.11 与 CSMA/CA</h2>
+<h3 id="stp">5.4 STP：逻辑断环</h3>
+<p>两台交换机之间若有多条冗余链路，广播帧会在环里反复兜圈，形成<strong>广播风暴</strong>。STP 通过 BPDU 选举根桥、根端口、指定端口，逻辑上阻塞部分冗余端口，形成无环树；物理链路仍保留，故障时可切换。</p>
+<ol>
+<li><strong>选根桥</strong>：比较桥 ID（优先级 + MAC），最小者成为根桥；</li>
+<li><strong>选根端口</strong>：每台非根交换机选一个到根桥路径开销最小的端口；</li>
+<li><strong>选指定端口</strong>：每条网段选一个负责转发的端口；剩下的冗余端口阻塞。</li>
+</ol>
+<p>阻塞端口不转发数据帧，但仍在听 BPDU；拓扑变化时重新计算。STP 是<mark class="exam-key">逻辑断环，不是物理拔线</mark>。</p>
+
+<h2 id="wifi-basic">六、802.11 的基本概念</h2>
+<p>802.11 无线局域网通常以<strong>星形拓扑</strong>工作：终端先连到 AP，AP 再连到分布系统。它常被称为 Wi-Fi（Wi-Fi 是商标/认证名称，802.11 是标准名）。</p>
+<div class="article-table"><table>
+<thead><tr><th>概念</th><th>通俗解释</th></tr></thead>
+<tbody>
+<tr><td><strong>BSS</strong>（Basic Service Set，基本服务集）</td><td>一个 AP 及其关联终端组成的基本无线网络；没有 AP 的自组网叫 IBSS/ad hoc</td></tr>
+<tr><td><strong>SSID</strong>（Service Set Identifier）</td><td>无线网络的名字，用户看到的 Wi-Fi 名称；不是 AP 的 MAC</td></tr>
+<tr><td><strong>BSSID</strong></td><td>通常是一个 BSS 中 AP 的 MAC 地址，用来唯一标识这个 BSS</td></tr>
+<tr><td><strong>ESS</strong>（Extended Service Set，扩展服务集）</td><td>多个 BSS 通过 DS 连成一个更大的逻辑网络，通常共用同一个 SSID</td></tr>
+<tr><td><strong>AP</strong>（Access Point，接入点）</td><td>无线终端接入有线/分布系统的桥接点；负责转发、Beacon、认证关联等</td></tr>
+<tr><td><strong>DS</strong>（Distribution System，分布系统）</td><td>连接多个 AP 的骨干网络（通常是有线以太网），让终端跨 BSS 通信</td></tr>
+<tr><td><strong>Portal</strong>（门户）</td><td>把 WLAN 接入外部网络（如 Internet）的入口/网关，可做认证、计费、隔离</td></tr>
+</tbody>
+</table></div>
+<p><mark class="exam-key">SSID 是网络名，BSSID 是 AP 的 MAC；ESS 是多个 BSS 的集合，DS 是连接 AP 的骨干。</mark></p>
+
+<h2 id="wifi-frame">七、802.11 MAC 帧与地址</h2>
+<p>802.11 的 MAC 帧分三类：<strong>数据帧、控制帧、管理帧</strong>。它们都有帧控制、Duration、地址、FCS，但字段数量和帧主体不同。</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="802.11数据帧、控制帧、管理帧的字段结构" data-src="/408-review/assets/img/cn-wifi-mac-frame.svg" href="/408-review/assets/img/cn-wifi-mac-frame.svg">
+<img alt="802.11数据帧30B首部、控制帧RTS/CTS、管理帧24B首部" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-wifi-mac-frame.svg"/>
+</a>
+<figcaption>数据帧有 Address4 时首部 30B，无 Address4 时 24B；控制帧更短；管理帧通常 24B 首部。</figcaption>
+</figure>
+<div class="article-table"><table>
+<thead><tr><th>类型</th><th>典型帧</th><th>结构要点</th></tr></thead>
+<tbody>
+<tr><td>数据帧</td><td>承载 IP 数据</td><td>首部 30B（含 Address4）/24B（不含）；帧主体 0～2312B；FCS 4B</td></tr>
+<tr><td>控制帧</td><td>RTS、CTS、ACK</td><td>RTS 20B：FC2+Dur2+RA6+TA6+FCS4；CTS/ACK 14B：FC2+Dur2+RA6+FCS4</td></tr>
+<tr><td>管理帧</td><td>Beacon、Probe、Association</td><td>通常 24B 首部（无 Address4）+ 可变长主体 + FCS；负责发现/加入/维持网络</td></tr>
+</tbody>
+</table></div>
+<p><strong>地址字段</strong>由 To DS / From DS 两个标志决定：</p>
+<div class="article-table"><table>
+<thead><tr><th>To DS</th><th>From DS</th><th>Address 1</th><th>Address 2</th><th>Address 3</th><th>Address 4</th><th>典型场景</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>DA</td><td>SA</td><td>BSSID</td><td>—</td><td>同一 BSS 内直接通信/管理帧</td></tr>
+<tr><td>1</td><td>0</td><td>AP（RA/BSSID）</td><td>SA</td><td>DA</td><td>—</td><td>终端 → AP（进 DS）</td></tr>
+<tr><td>0</td><td>1</td><td>DA</td><td>AP（TA/BSSID）</td><td>SA</td><td>—</td><td>AP → 终端（出 DS）</td></tr>
+<tr><td>1</td><td>1</td><td>RA</td><td>TA</td><td>DA</td><td>SA</td><td>WDS/无线网桥</td></tr>
+</tbody>
+</table></div>
+<p><mark class="exam-key">Address1 永远是当前接收者，Address2 永远是当前发送者；Address3 在“进 DS/出 DS”时表示最终目的/源；Address4 只在 WDS 出现。</mark> 不要把 Address1 死记成“最终目的地址”。</p>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="802.11 两种地址场景：同一BSS内A→AP→B，以及A→R→B跨网络" data-src="/408-review/assets/img/cn-wifi-address-scenarios.svg" href="/408-review/assets/img/cn-wifi-address-scenarios.svg">
+<img alt="802.11地址字段在A到AP到B、A到路由器R到B两种场景中的变化" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-wifi-address-scenarios.svg"/>
+</a>
+<figcaption>同一 BSS：AP 只改 802.11 地址角色；跨网络：AP 做帧转换，路由器做 IP 路由并重写链路层首部。</figcaption>
+</figure>
+
+<h3 id="wifi-scenario1">7.1 场景一：A → AP → B（同一 BSS）</h3>
+<ol>
+<li>A 把数据帧发给 AP：To DS=1，From DS=0；A1=AP，A2=A，A3=B；</li>
+<li>AP 收帧、校验 FCS、回 ACK；查 B 在哪个端口/关联；</li>
+<li>AP 重建 802.11 帧发给 B：To DS=0，From DS=1；A1=B，A2=AP，A3=A；</li>
+<li>B 收到后回 ACK。整个过程中 A、B 的 MAC 不变，AP 只做二层转发。</li>
+</ol>
+
+<h3 id="wifi-scenario2">7.2 场景二：A → R → B（跨网络）</h3>
+<ol>
+<li>A 发现 B 不在本网段，把 IP 包发给默认网关 R；A 先解析 R 的 MAC，构造 802.11 帧：A1=AP1，A2=A，A3=R；</li>
+<li>AP1 把 802.11 帧转换成 802.3 帧送入 DS：源 MAC=A，目的 MAC=R；</li>
+<li>R 收帧，拆掉链路层首部，查 IP 路由；TTL 减 1、重算首部校验和；必要时分片；</li>
+<li>R 用出接口重新封装链路层帧（新的源/目的 MAC），经 AP2 送到 B；AP2→B 的 802.11 帧：A1=B，A2=AP2，A3=R（或 B 所在链路的源 MAC）。</li>
+</ol>
+<p><mark class="exam-key">IP 源/目的地址端到端基本不变（NAT 除外）；MAC 地址只在每一跳内有效，路由器会换掉链路层首部。</mark> AP 是二层桥接/转换，路由器才是三层路由。</p>
+
+<h2 id="wifi-csma-ca">八、802.11 的 CSMA/CA</h2>
 <p>802.11 无线局域网不能照搬 CSMA/CD。有线站点可以比较“自己发的信号”和“收到的信号”来检测冲突；无线发送时，自己的发射信号会淹没接收信号，远近效应、隐藏终端也让“边发边听”不可靠。因此 802.11 用 <strong>CSMA/CA</strong>：<mark>尽量避开冲突，再用 ACK 确认</mark>。</p>
 <h3 id="wifi-coordination">DCF 与 PCF 先分清</h3>
 <p>802.11 的 MAC 有两种协调方式：<strong>DCF</strong>（Distributed Coordination Function，分布式协调功能）和 <strong>PCF</strong>（Point Coordination Function，点协调功能）。名字里的“分布式/点”说的是<mark class="exam-key">谁来控制信道访问</mark>，不是“有没有 AP”。</p>
@@ -106,11 +289,11 @@
 <p>更完整地说，PCF 把时间组织成“超帧”：AP 用 Beacon 宣告无竞争期（CFP）开始，然后用 CF-Poll 依次点名；被点到的站在 SIFS 后发送；AP 用 CF-End 结束 CFP，之后大家回到 DCF 的竞争期（CP）。所以 <mark class="exam-key">DCF 和 PCF 可以在同一个 BSS 里交替出现</mark>，不是二选一把另一种关掉。</p>
 <p>下面重点讲默认的 DCF；PCF 的细节知道“AP 轮询、无竞争期、PIFS 优先”即可。</p>
 
-<h3 id="wifi-arq">6.1 引入 ARQ：802.11 的确认重传</h3>
+<h3 id="wifi-arq">8.1 引入 ARQ：802.11 的确认重传</h3>
 <p><strong><mark class="exam-key">ARQ（Automatic Repeat reQuest，自动重传请求）</mark></strong>是一类“确认 + 超时 + 重传”的可靠传输机制：接收方正确收到就回 ACK；发送方等不到 ACK 就重传。停等、GBN、SR 都是 ARQ 的不同实现。</p>
 <p>802.11 的数据帧使用<strong>停等式链路层 ARQ</strong>：发一个数据帧，等一个 ACK；ACK 超时/丢失就重传。它和 TCP 的 ARQ 不是同一层：<mark>802.11 的 ACK 是链路层确认，只保证“这一跳/这个帧”被收到，不代表端到端应用数据已经可靠交付</mark>。</p>
 
-<h3 id="wifi-ifs">6.2 IFS：为什么“空闲”还要再等</h3>
+<h3 id="wifi-ifs">8.2 IFS：为什么“空闲”还要再等</h3>
 <p>如果多个站同时听到“信道空闲”就立刻发，还是会一起撞。802.11 在“监听空闲”之后再加一段<strong>帧间间隔 IFS</strong>，用不同的等待长度区分优先级：</p>
 <div class="article-table"><table>
 <thead><tr><th>IFS</th><th>长短</th><th>用在哪里</th></tr></thead>
@@ -123,7 +306,7 @@
 <p>关系是 <mark class="exam-key">$\mathrm{SIFS}<\mathrm{PIFS}<\mathrm{DIFS}$</mark>。为什么 SIFS 最短？因为 ACK/CTS 是对上一帧的立即响应，必须比别的站的新数据更早抢到信道；如果大家都等 DIFS，ACK 就可能被新数据压住。</p>
 <p>注意：<strong>IFS 不是“随机退避”</strong>。IFS 是固定的优先级间隔；随机退避是在 IFS 之后、为了错开多个竞争站而再加的随机等待。</p>
 
-<h3 id="wifi-flow">6.3 一次 DCF 发送的完整流程</h3>
+<h3 id="wifi-flow">8.3 一次 DCF 发送的完整流程</h3>
 <p>把 DCF 的 CSMA/CA 压缩成三条规则：</p>
 <ol>
 <li><strong>可以直接发送的情况</strong>：如果检测到信道空闲，而且这是<strong>第一次尝试发送</strong>（不属于下面三种例外），就等待一个 <strong>DIFS</strong>；DIFS 期间信道持续空闲，则立即发送整个数据帧，<mark class="exam-key">不进入随机退避</mark>。</li>
@@ -139,7 +322,7 @@
 <p>所以“第一次发送”不是“永远不退避”：<mark class="exam-key">只有“第一次发送 + 信道空闲 + DIFS 持续空闲”三者同时满足，才可以不退避</mark>；第一次发送但当时信道忙，等空闲后仍然要退避。</p>
 <p>RTS/CTS 是可选的预约机制：需要时先发 RTS，AP 回 CTS，周围站按 Duration 设置 NAV；RTS/CTS/DATA/ACK 之间的帧间间隔用 <strong>SIFS</strong>，不再重新退避。</p>
 
-<h3 id="wifi-nav">6.4 NAV、RTS/CTS 与 Duration 字段</h3>
+<h3 id="wifi-nav">8.4 NAV、RTS/CTS 与 Duration 字段</h3>
 <p>无线还有一套“<mark class="exam-key">虚拟载波监听</mark>”：帧头里的 <strong>Duration（持续时间）</strong>字段告诉周围站“信道还要被占用多久”。收到帧的站把这个时间写入自己的 <strong><mark class="exam-key">NAV（Network Allocation Vector，网络分配向量）</mark></strong>；NAV 没减到 0 之前，即使物理层听到空闲，也不发送。这样不用真的听完整帧，就能提前避开。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="802.11 CSMA/CA 的 DIFS、SIFS、RTS/CTS、DATA、ACK 与 NAV 时间轴" data-src="/408-review/assets/img/cn-wifi-csma-ca-v3.svg" href="/408-review/assets/img/cn-wifi-csma-ca-v3.svg">
@@ -182,10 +365,10 @@
 <p>为什么 RTS 要算这么多？因为 RTS 是第一个预约帧，它必须把“后面整个交换过程”都算进去，其他站才会一直回避到 ACK 结束。CTS 是 AP 对 RTS 的回应，它只需要覆盖“CTS 之后到 ACK 结束”；DATA 的 Duration 只覆盖“DATA 之后到 ACK 结束”。</p>
 <p><strong>RTS/CTS 解决隐藏终端</strong>：A、C 都能和 AP 通信，但彼此听不到；如果同时发，会在 AP 处碰撞。A 先发 RTS，AP 回 CTS；C 听到 CTS 后按 NAV 推迟，冲突就被提前避开。RTS/CTS 不是强制的，帧很短时可能不用，因为 RTS/CTS 本身也有开销。</p>
 
-<h3 id="wifi-special">6.5 特殊情况与易错点</h3>
+<h3 id="wifi-special">8.5 特殊情况与易错点</h3>
 <p>下面这些不是“基本流程”的重复，而是考试里最容易把规则套错的地方。</p>
 
-<h4>6.5.1 DIFS 或退避过程中信道变忙</h4>
+<h4>8.5.1 DIFS 或退避过程中信道变忙</h4>
 <div class="article-table"><table>
 <thead><tr><th>所处阶段</th><th>信道变忙后的处理</th></tr></thead>
 <tbody>
@@ -196,7 +379,7 @@
 </table></div>
 <p>例：A 随机选了 5 个时隙，已经减了 2 个，此时信道变忙。正确处理是<strong>冻结，剩 3 个时隙</strong>；信道重新空闲后，先等 DIFS，再继续退避 3 个时隙。<mark>不是重新随机选 5 个时隙</mark>。</p>
 
-<h4>6.5.2 什么时候可以不使用随机退避</h4>
+<h4>8.5.2 什么时候可以不使用随机退避</h4>
 <p>教材规则可以压缩成一句：<mark class="exam-key">当且仅当检测到信道空闲，且该数据帧是第一次发送时，才不使用退避算法；其余情况都要退避</mark>。</p>
 <div class="article-table"><table>
 <thead><tr><th>情况</th><th>是否退避</th></tr></thead>
@@ -210,7 +393,7 @@
 </table></div>
 <p>注意：第一次发送时信道忙，等信道空闲、等完 DIFS 后<strong>仍然要退避</strong>；“第一次发送”不是“永远不退避”。</p>
 
-<h4>6.5.3 RTS/CTS 过程中要不要重新退避</h4>
+<h4>8.5.3 RTS/CTS 过程中要不要重新退避</h4>
 <div class="article-table"><table>
 <thead><tr><th>帧</th><th>发送前等待</th><th>是否重新退避</th></tr></thead>
 <tbody>
@@ -222,7 +405,7 @@
 </table></div>
 <p>完整关系是 <code>RTS —SIFS→ CTS —SIFS→ DATA —SIFS→ ACK</code>。原因：<mark class="exam-key">SIFS 比 DIFS 短，正在进行的帧交换具有优先权</mark>，别的站不会在这个间隙插进来。</p>
 
-<h4>6.5.4 RTS/CTS 会不会被打断</h4>
+<h4>8.5.4 RTS/CTS 会不会被打断</h4>
 <p>正常情况下，遵守协议的普通竞争站听到 RTS/CTS 后会按 Duration 设置 NAV，在预约时间内推迟发送。所以一次已经建立的帧交换通常不会被打断。但“通常”不等于“绝对”：</p>
 <div class="article-table"><table>
 <thead><tr><th>特殊情况</th><th>可能结果</th></tr></thead>
@@ -236,7 +419,7 @@
 </tbody>
 </table></div>
 
-<h4>6.5.5 没收到 CTS 或 ACK 怎么办</h4>
+<h4>8.5.5 没收到 CTS 或 ACK 怎么办</h4>
 <p><strong>RTS 后没有 CTS</strong>：可能 RTS 丢了/冲突、AP 没收到、CTS 丢了。处理是 <mark class="exam-key">CTS 超时 → 判定失败 → 增大退避窗口 → 重新退避 → 重传 RTS</mark>。注意：重传的是 <strong>RTS</strong>，不是直接发 DATA。</p>
 <p><strong>DATA 后没有 ACK</strong>：可能 DATA 丢了/冲突、ACK 丢了/受干扰。处理是 <mark class="exam-key">ACK 超时 → 判定失败 → 增大退避窗口 → 重新退避 → 重传 DATA</mark>；如果原本使用 RTS/CTS，重传时通常重新进行 RTS/CTS 握手。</p>
 <p><strong>ACK 丢了，接收方会不会重复收数据？</strong>会可能收到重复 DATA，但不会重复向上层交付：B 用<mark class="exam-key">序列号 + Retry 标志</mark>识别重复帧，丢弃重复数据，并可以再回一个 ACK。<mark>没有收到 ACK，不代表接收方一定没有收到 DATA</mark>。</p>
@@ -249,26 +432,26 @@
 <figcaption>上半部分：DIFS 被打断要重新等，退避只冻结不重选；下半部分：CTS 超时重传 RTS，ACK 超时重传 DATA。</figcaption>
 </figure>
 
-<h3 id="wifi-address">6.6 802.11 帧的地址字段</h3>
-<p>802.11 帧有多个地址字段（RA/TA/DA/SA），具体取决于 To DS/From DS 标志：</p>
-<div class="article-table"><table>
-<thead><tr><th>To DS / From DS</th><th>Address 1</th><th>Address 2</th><th>Address 3</th><th>场景</th></tr></thead>
-<tbody>
-<tr><td>0 / 0</td><td>DA</td><td>SA</td><td>BSSID</td><td>同一 BSS 内直接通信/管理帧</td></tr>
-<tr><td>1 / 0</td><td>BSSID（RA）</td><td>SA</td><td>DA</td><td>终端 → AP</td></tr>
-<tr><td>0 / 1</td><td>DA</td><td>BSSID（TA）</td><td>SA</td><td>AP → 终端</td></tr>
-<tr><td>1 / 1</td><td>RA</td><td>TA</td><td>DA</td><td>WDS/无线网桥（还有 Address 4=SA）</td></tr>
-</tbody>
-</table></div>
-<p>不要死记“Address 1 一定是目的地址”：<mark>Address 1 永远是“当前这一跳的接收者”</mark>，在终端→AP 的场景里它是 AP 的 BSSID，不一定是最终目的主机。To DS/From DS 就是用来判断“这一帧是进分布系统还是出分布系统”的。</p>
 
-<h2 id="eth-pitfalls">七、易错点与收束</h2>
+<h2 id="wan">九、广域网</h2>
+<p>广域网（WAN）覆盖较大地理范围，通常由电信运营商建设，用来连接不同地区的局域网。它更多使用<strong>点对点/分组交换</strong>，而不是局域网那种共享广播信道；常见的数据链路层协议有 PPP、HDLC、Frame Relay 等。</p>
 <ul>
-<li><strong>“交换机隔离广播域”</strong>：默认不隔离；VLAN 才划分广播域。</li>
-<li><strong>“交换机记录交换机自己的 MAC”</strong>：普通二层转发不改写源 MAC；对端记录的是源主机 MAC。</li>
-<li><strong>“VLAN 标签 12 位”</strong>：标签共 4B，VID 12 位，不是整个标签 12 位。</li>
-<li><strong>“STP 物理断开链路”</strong>：STP 逻辑阻塞端口，物理链路仍存在。</li>
-<li><strong>“交换机每个端口一个广播域”</strong>：默认所有端口同一广播域；VLAN 才分割。</li>
+<li>局域网：范围小、单一组织管理、共享介质/广播信道，MAC 地址寻址；</li>
+<li>广域网：范围大、跨组织、常租用线路或分组交换网，强调长距离传输和链路复用；</li>
+<li>TCP/IP 模型中，WAN 可以横跨物理层、数据链路层和网络层，不能简单说“WAN 就是某一层”。</li>
 </ul>
-<p>收束：<strong>以太网帧负责“本地交付”，交换机负责“按 MAC 转发”，VLAN 负责“划分广播域”，STP 负责“消除环路”，802.11 用 CSMA/CA 解决无线共享。</strong></p>
+<p><mark class="exam-key">408 对广域网主要考“概念与 LAN 的区别”，不要求深入 Frame Relay 的帧格式。</mark></p>
+
+<h2 id="eth-pitfalls">十、易错点与收束</h2>
+<ul>
+<li><strong>“交换机没有 MAC 地址”</strong>：错。交换机有 MAC，但普通二层转发不使用/不改写自己的 MAC；它学习的是终端 MAC 与端口的映射。</li>
+<li><strong>“交换机隔离广播域”</strong>：默认不隔离；VLAN 才划分广播域。</li>
+<li><strong>“VLAN 标签 12 位”</strong>：标签共 4B，VID 12 位，不是整个标签 12 位。</li>
+<li><strong>“VLAN 帧最短 42B”</strong>：42B 是带标签时<strong>数据字段</strong>的最小值；整个 MAC 帧最短仍是 64B。</li>
+<li><strong>“STP 物理断开链路”</strong>：STP 逻辑阻塞端口，物理链路仍存在。</li>
+<li><strong>“802.11 数据帧首部一定 30B”</strong>：有 Address4 才 30B，无 Address4 是 24B。</li>
+<li><strong>“Address1 一定是最终目的地址”</strong>：Address1 是当前接收者；终端→AP 时它是 AP 的 BSSID。</li>
+<li><strong>“以太网 MAC 有确认/重传”</strong>：没有；出错丢帧，可靠传输由上层负责。</li>
+</ul>
+<p>收束：<strong>以太网帧负责本地交付，交换机按 MAC 转发，VLAN 划分广播域，STP 消除环路；802.11 用 CSMA/CA，并用 To DS/From DS 解释地址字段；路由器跨网段时重写链路层首部。</strong></p>
 </div>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-label="802.11地址字段的两种场景：同一BSS内A经AP到B，以及A经路由器R到B">
+  <defs>
+    <marker id="wfa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#3f6f8a"/></marker>
+    <marker id="wfr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b54b45"/></marker>
+  </defs>
+  <rect width="1200" height="660" fill="#fffdf8"/>
+  <text x="600" y="32" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#24313a">802.11 地址字段：同一 BSS 与跨路由器两种场景</text>
+  <g font-family="sans-serif" font-size="12" fill="#24313a">
+    <text x="40" y="70" font-weight="700">A. 同一 BSS：A → AP → B（AP 只做二层转发）</text>
+    <g font-size="11">
+      <rect x="60" y="95" width="110" height="50" fill="#e9f2f6" stroke="#3f6f8a"/><text x="115" y="118" text-anchor="middle">A</text><text x="115" y="136" text-anchor="middle">MAC_A</text>
+      <rect x="350" y="95" width="110" height="50" fill="#eef3e4" stroke="#6f8f45"/><text x="405" y="118" text-anchor="middle">AP</text><text x="405" y="136" text-anchor="middle">BSSID_AP</text>
+      <rect x="640" y="95" width="110" height="50" fill="#e9f2f6" stroke="#3f6f8a"/><text x="695" y="118" text-anchor="middle">B</text><text x="695" y="136" text-anchor="middle">MAC_B</text>
+      <path d="M170 120 L350 120" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M460 120 L640 120" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <text x="260" y="108" text-anchor="middle">802.11 数据帧</text>
+      <text x="550" y="108" text-anchor="middle">802.11 数据帧</text>
+    </g>
+    <rect x="60" y="165" width="690" height="65" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
+    <text x="75" y="188" font-size="11">A→AP：To DS=1，From DS=0；A1=AP，A2=A，A3=B（最终目的）</text>
+    <text x="75" y="211" font-size="11">AP→B：To DS=0，From DS=1；A1=B，A2=AP，A3=A（源）</text>
+    <text x="790" y="125" font-size="11" fill="#52605a">AP 收帧、校验 FCS、回 ACK；</text>
+    <text x="790" y="148" font-size="11" fill="#52605a">再查 B 所在端口，重建 802.11 帧转发。</text>
+    <text x="790" y="171" font-size="11" fill="#52605a">A、B 的 MAC 不变，变的是</text>
+    <text x="790" y="194" font-size="11" fill="#52605a">To DS/From DS 和地址角色。</text>
+
+    <line x1="40" y1="260" x2="1160" y2="260" stroke="#e1d8c8"/>
+    <text x="40" y="295" font-weight="700">B. 跨网络：A → AP1 → R → AP2 → B（R 做三层路由）</text>
+    <g font-size="11">
+      <rect x="50" y="325" width="90" height="45" fill="#e9f2f6" stroke="#3f6f8a"/><text x="95" y="352" text-anchor="middle">A</text>
+      <rect x="220" y="325" width="90" height="45" fill="#eef3e4" stroke="#6f8f45"/><text x="265" y="352" text-anchor="middle">AP1</text>
+      <rect x="470" y="325" width="90" height="45" fill="#f7ecd9" stroke="#a8782c"/><text x="515" y="352" text-anchor="middle">R</text>
+      <rect x="720" y="325" width="90" height="45" fill="#eef3e4" stroke="#6f8f45"/><text x="765" y="352" text-anchor="middle">AP2</text>
+      <rect x="930" y="325" width="90" height="45" fill="#e9f2f6" stroke="#3f6f8a"/><text x="975" y="352" text-anchor="middle">B</text>
+      <path d="M140 347 L220 347" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M310 347 L470 347" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M560 347 L720 347" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <path d="M810 347 L930 347" stroke="#3f6f8a" stroke-width="2" marker-end="url(#wfa)"/>
+      <text x="180" y="338" text-anchor="middle">802.11</text>
+      <text x="390" y="338" text-anchor="middle">802.3 / DS</text>
+      <text x="640" y="338" text-anchor="middle">路由转发</text>
+      <text x="870" y="338" text-anchor="middle">802.11</text>
+    </g>
+    <rect x="50" y="395" width="1030" height="115" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
+    <text x="65" y="418" font-size="11">A→AP1：A1=AP1，A2=A，A3=R（A 的默认网关 MAC）；AP1 把 802.11 帧转成 802.3 帧，SA=A、DA=R。</text>
+    <text x="65" y="441" font-size="11">R 收帧：拆掉以太网帧，查 IP 路由；TTL 减 1、重算首部校验和；若需要分片则分片；再用出接口的 MAC 重新封装。</text>
+    <text x="65" y="464" font-size="11">R→AP2：新的链路层帧，SA=R、DA=B（或 B 所在网段）；AP2→B：To DS=0，From DS=1，A1=B，A2=AP2，A3=R。</text>
+    <text x="65" y="487" font-size="11" fill="#b54b45">IP 源/目的地址端到端不变（NAT 除外）；MAC 地址只在每一跳内有效，路由器会换掉链路层首部。</text>
+
+    <rect x="50" y="535" width="1100" height="95" rx="4" fill="#fff6e8" stroke="#d8b36a"/>
+    <text x="70" y="560" font-weight="700">一句话记忆</text>
+    <text x="70" y="584" font-size="12">Address1 = 这一跳的接收者；Address2 = 这一跳的发送者；Address3 在“进 DS/出 DS”时表示最终目的/源；Address4 只在 WDS 中出现。</text>
+    <text x="70" y="607" font-size="12">同一 BSS：AP 只改 802.11 地址角色；跨网络：AP 做帧转换，路由器做 IP 路由并重写链路层首部。</text>
+  </g>
+</svg>

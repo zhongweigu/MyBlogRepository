@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 880" role="img" aria-label="以太网、令牌环网、FDDI的逻辑拓扑与物理拓扑对比">
+  <defs>
+    <marker id="lana" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b54b45"/></marker>
+  </defs>
+  <rect width="1120" height="760" fill="#fffdf8"/>
+  <text x="560" y="32" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#24313a">局域网：逻辑拓扑与物理拓扑分开看</text>
+  <text x="40" y="60" font-family="sans-serif" font-size="13" fill="#52605a">逻辑拓扑 = 数据/令牌怎样走；物理拓扑 = 线缆和设备实际怎样连。两者可以不同。</text>
+  <g font-family="sans-serif" font-size="13" fill="#24313a">
+    <text x="40" y="100" font-weight="700">A. 以太网</text>
+    <text x="40" y="125" font-size="12" fill="#52605a">逻辑：共享总线（竞争同一信道）　物理：早期总线，现代多为星形</text>
+    <g font-size="11">
+      <line x1="70" y1="155" x2="520" y2="155" stroke="#3f6f8a" stroke-width="3"/>
+      <text x="60" y="145" font-size="11">逻辑总线</text>
+      <g fill="#fffdf8" stroke="#3f6f8a">
+        <rect x="120" y="145" width="22" height="20"/><rect x="245" y="145" width="22" height="20"/><rect x="370" y="145" width="22" height="20"/><rect x="480" y="145" width="22" height="20"/>
+      </g>
+      <text x="131" y="185" text-anchor="middle">站1</text><text x="256" y="185" text-anchor="middle">站2</text><text x="381" y="185" text-anchor="middle">站3</text><text x="491" y="185" text-anchor="middle">站4</text>
+      <rect x="650" y="120" width="120" height="45" fill="#e9f2f6" stroke="#3f6f8a"/><text x="710" y="148" text-anchor="middle">Switch/Hub</text>
+      
+      <line x1="710" y1="165" x2="620" y2="205" stroke="#3f6f8a"/><line x1="710" y1="165" x2="710" y2="205" stroke="#3f6f8a"/><line x1="710" y1="165" x2="800" y2="205" stroke="#3f6f8a"/>
+      <g fill="#fffdf8" stroke="#3f6f8a"><rect x="600" y="205" width="40" height="30"/><rect x="690" y="205" width="40" height="30"/><rect x="780" y="205" width="40" height="30"/></g>
+      <text x="620" y="250" text-anchor="middle">站1</text><text x="710" y="250" text-anchor="middle">站2</text><text x="800" y="250" text-anchor="middle">站3</text>
+      <text x="900" y="145" font-size="12" fill="#52605a">物理星形</text>
+      <text x="900" y="225" font-size="12" fill="#52605a">中心设备转发</text>
+    </g>
+
+    <line x1="40" y1="280" x2="1080" y2="280" stroke="#e1d8c8"/>
+    <text x="40" y="315" font-weight="700">B. 令牌环网（Token Ring）</text>
+    <text x="40" y="340" font-size="12" fill="#52605a">逻辑：环（令牌绕环传递）　物理：星形（站点接 MSAU/MAU 集中器）</text>
+    <g font-size="11">
+      <circle cx="250" cy="440" r="75" fill="none" stroke="#6f8f45" stroke-width="3"/>
+      
+      <g fill="#fffdf8" stroke="#6f8f45"><rect x="320" y="430" width="30" height="22"/><rect x="235" y="510" width="30" height="22"/><rect x="150" y="430" width="30" height="22"/></g>
+      <text x="335" y="425">站</text><text x="250" y="548" text-anchor="middle">站</text><text x="165" y="425">站</text>
+      <path d="M300 390 A50 50 0 0 1 300 490" fill="none" stroke="#b54b45" stroke-width="2" marker-end="url(#lana)"/>
+      <text x="320" y="445" fill="#b54b45">令牌</text>
+      <rect x="650" y="385" width="140" height="55" fill="#eef3e4" stroke="#6f8f45"/><text x="720" y="418" text-anchor="middle">MSAU/MAU</text>
+      <line x1="650" y1="400" x2="560" y2="400" stroke="#6f8f45"/><line x1="720" y1="440" x2="720" y2="500" stroke="#6f8f45"/><line x1="790" y1="400" x2="880" y2="400" stroke="#6f8f45"/>
+      <g fill="#fffdf8" stroke="#6f8f45"><rect x="540" y="385" width="40" height="30"/><rect x="700" y="500" width="40" height="30"/><rect x="860" y="385" width="40" height="30"/></g>
+      <text x="560" y="440" text-anchor="middle">站</text><text x="720" y="550" text-anchor="middle">站</text><text x="880" y="440" text-anchor="middle">站</text>
+      <text x="930" y="400" font-size="12" fill="#52605a">物理星形</text>
+    </g>
+
+    <line x1="40" y1="590" x2="1080" y2="590" stroke="#e1d8c8"/>
+    <text x="40" y="625" font-weight="700">C. FDDI（光纤分布式数据接口）</text>
+    <text x="40" y="650" font-size="12" fill="#52605a">逻辑：环（令牌）　物理：双环（主环/副环），可用集中器接成星形</text>
+    <g font-size="11">
+      <circle cx="260" cy="730" r="45" fill="none" stroke="#3f6f8a" stroke-width="2"/>
+      <circle cx="260" cy="730" r="58" fill="none" stroke="#b54b45" stroke-width="2"/>
+      <text x="330" y="700" fill="#3f6f8a">主环</text><text x="330" y="745" fill="#b54b45">副环</text>
+      <path d="M300 700 A45 45 0 0 1 300 760" fill="none" stroke="#b54b45" stroke-width="2" marker-end="url(#lana)"/>
+      <rect x="650" y="695" width="150" height="55" fill="#e9f2f6" stroke="#3f6f8a"/><text x="725" y="728" text-anchor="middle">集中器</text>
+      <line x1="650" y1="715" x2="560" y2="715" stroke="#3f6f8a"/><line x1="725" y1="750" x2="725" y2="795" stroke="#3f6f8a"/><line x1="800" y1="715" x2="890" y2="715" stroke="#3f6f8a"/>
+      <g fill="#fffdf8" stroke="#3f6f8a"><rect x="540" y="700" width="40" height="30"/><rect x="705" y="765" width="40" height="30"/><rect x="870" y="700" width="40" height="30"/></g>
+      <text x="560" y="750" text-anchor="middle">站</text><text x="725" y="818" text-anchor="middle">站</text><text x="890" y="750" text-anchor="middle">站</text>
+    </g>
+  </g>
+</svg>

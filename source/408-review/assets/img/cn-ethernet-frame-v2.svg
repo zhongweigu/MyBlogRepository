@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" role="img" aria-label="以太网MAC帧：前导码、目的地址、源地址、类型、数据、FCS">
+  <rect width="1120" height="500" fill="#fffdf8"/>
+  <text x="560" y="32" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#24313a">以太网 MAC 帧：前导码 + 5 个字段</text>
+  <g font-family="sans-serif" font-size="13" fill="#24313a">
+    <text x="55" y="78" font-weight="700">前导码（8B，只用于同步，不计入帧长）</text>
+    <g font-size="12">
+      <rect x="55" y="92" width="120" height="52" fill="#eeeae0" stroke="#8a8172" stroke-dasharray="4 3"/><text x="115" y="115" text-anchor="middle">前同步码 7B</text><text x="115" y="134" text-anchor="middle">1010…</text>
+      <rect x="175" y="92" width="120" height="52" fill="#eeeae0" stroke="#8a8172" stroke-dasharray="4 3"/><text x="235" y="115" text-anchor="middle">SFD 1B</text><text x="235" y="134" text-anchor="middle">10101011</text>
+    </g>
+    <text x="320" y="122" font-size="12" fill="#52605a">硬件生成，物理层插入；接收端靠它调整时钟。</text>
+
+    <text x="55" y="190" font-weight="700">以太网 MAC 帧（从目的地址到 FCS，64B～1518B）</text>
+    <g font-size="12">
+      <rect x="55" y="205" width="120" height="58" fill="#e9f2f6" stroke="#4d7f95"/><text x="115" y="229" text-anchor="middle">目的地址</text><text x="115" y="249" text-anchor="middle">6B</text>
+      <rect x="175" y="205" width="120" height="58" fill="#e9f2f6" stroke="#4d7f95"/><text x="235" y="229" text-anchor="middle">源地址</text><text x="235" y="249" text-anchor="middle">6B</text>
+      <rect x="295" y="205" width="110" height="58" fill="#f7ecd9" stroke="#a8782c"/><text x="350" y="229" text-anchor="middle">类型</text><text x="350" y="249" text-anchor="middle">2B</text>
+      <rect x="405" y="205" width="380" height="58" fill="#eef3e4" stroke="#6f8f45"/><text x="595" y="229" text-anchor="middle">数据（上层数据 + 填充）</text><text x="595" y="249" text-anchor="middle">46～1500B</text>
+      <rect x="785" y="205" width="110" height="58" fill="#f3e6e6" stroke="#a85a5a"/><text x="840" y="229" text-anchor="middle">FCS</text><text x="840" y="249" text-anchor="middle">4B</text>
+    </g>
+    <text x="55" y="295" font-size="12" fill="#52605a">记忆：6 6 2 N 4；FCS 只覆盖“目的地址～数据”，不覆盖前导码和 FCS 自身。</text>
+    <text x="55" y="318" font-size="12">最短 64B：6+6+2+46+4；数据不足 46B 时由 MAC 层填充，接收端按上层协议长度丢弃填充。</text>
+    <text x="55" y="341" font-size="12">最长 1518B（数据 1500B）；插入 802.1Q 的 4B 标签后，最长 1522B。</text>
+
+    <rect x="55" y="370" width="1000" height="95" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
+    <text x="75" y="395" font-weight="700">为什么没有“结束定界符”？</text>
+    <text x="75" y="420" font-size="12">以太网用“96 个比特时间的帧间空隙（IFG）”分隔两帧；10Mb/s 下是 9.6μs。帧结束后线路空闲，接收端据此判断结束。</text>
+    <text x="75" y="443" font-size="12">Manchester 编码还可以用“违规编码”标记异常结束；所以不需要像 PPP 那样的结束标志 0x7E。</text>
+  </g>
+</svg>
