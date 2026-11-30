@@ -1,0 +1,95 @@
+.review-scope {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.review-chapter-outline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.review-chapter-outline > p {
+  margin: 0;
+}
+
+.review-topic-recall,
+.article-body [id] {
+  scroll-margin-top: 100px;
+}
+
+.review-topic-recall h2,
+.review-topic-recall ul {
+  margin: 0 0 8px;
+}
+
+.review-topic-recall ul {
+  padding-inline-start: 1.25em;
+}
+
+.review-topic-solutions {
+  margin: 14px 0;
+}
+
+.review-topic-solutions > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+}
+
+.review-card-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.review-card-filters label {
+  min-width: 0;
+}
+
+.review-card-filters select {
+  max-width: 100%;
+  padding: 6px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.review-card-filters .glossary-search {
+  flex: 1 1 13rem;
+}
+
+.review-card-count {
+  margin: 0;
+}
+
+.view-glossary .glossary-item > summary {
+  justify-content: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  align-items: baseline;
+}
+
+.view-glossary .gi-kind {
+  flex: 0 0 auto;
+}
+
+.review-card-disclosure {
+  margin-inline-start: auto;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+
+.glossary-item[open] .review-card-disclosure {
+  transform: rotate(180deg);
+}
+
+.review-card-answer {
+  margin-top: 10px;
+}
+
+.review-card-answer > ol {
+  padding-inline-start: 1.25em;
+}

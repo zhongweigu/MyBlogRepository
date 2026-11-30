@@ -12,7 +12,7 @@
 ## 1. 先记住这几件事
 
 1. **不要编辑 `source/_posts/*.md`。** 帖子是历史归档；新内容只进复习台。
-2. **今日页只有一个模块**：固定 20 个术语 + 5 个流程，按日期确定性随机，折叠答案。不要加回计划、每日一题、热力图、复习指引、进度/打卡等模块。
+2. **今日页只有一个模块**：固定 25 张混合卡片，按日期确定性随机，折叠答案。不要加回计划、每日一题、热力图、复习指引、进度/打卡等模块。
 3. **考点页是长文，不是几条摘要；但顶部要先给背诵和答法。** 结构是：背诵清单 / 考场答法 → 理解长文 → 图解 → 关联真题。长文要接近一篇小教材：定义、推导、示例片段、表格、图、易错点都要有；**完整例题不放在正文**。
 4. **图要放到对应位置。** 用户发的图、原帖里的图、自己画的图，都要落到 `assets/textbook/` 或 `assets/img/`，并在正文相应段落插入，不能只堆在文末；代表一类题型的图再收进 `data/diagrams.js`。
 5. **术语和图解是独立入口**：`#/glossary`、`#/diagrams`。不要加评论、路线 / 纲领、P0–P3 优先级、英文版——用户明确不要。
@@ -26,7 +26,7 @@ source/408-review/
 ├── index.html                     # 壳、主题启动；公式/图表库按需加载
 ├── assets/
 │   ├── css/app.css                # 设计系统 + 长文排版 + 今日页
-│   ├── js-v67/
+│   ├── js-v68/
 │   │   ├── app.js                 # 路由、动作、渲染入口
 │   │   ├── store.js               # localStorage 进度 / dailyQueue
 │   │   ├── article.js             # MathJax / Mermaid 按需增强
@@ -61,7 +61,7 @@ source/408-review/
 
 脚本：`scripts/build-review-content.py`（切长文、压图片、删正文例题；`coa-4-3`/`coa-4-4`/`coa-4-5`/`coa-4-6`/`coa-5-1` 手写跳过，`ds-1-1`/`ds-1-2` 保留例题）、`scripts/extract-questions.py`（抽取题库）、`scripts/extract-code.py`（抽取数据结构代码）。
 
-- 考点页只加载当前那篇 `content/<id>.html`，共 75 篇，不会把所有长文塞进主 JS。
+- 考点页只加载当前那篇 `content/<id>.html`，不会把所有长文塞进主 JS。
 - 图片是普通静态文件，靠 `skip_render` 复制。
 - 进度只存浏览器 `localStorage`，没有后端。
 
@@ -71,7 +71,7 @@ source/408-review/
 
 ### 3.1 选位置
 
-先看 `data/meta.js` 里的 `CHAPTERS`：
+先看 `data/meta.js` 里的 `CHAPTERS`。计网已收录物理层、数据链路层，后续章节待更新。以下列表及数量用于描述收录范围：
 
 - 数据结构 6 章：`ds-1` 基本概念与复杂度、`ds-2` 线性、`ds-3` 树、`ds-4` 图、`ds-5` 查找、`ds-6` 排序
 - 组成原理 6 章：`coa-1` 概述、`coa-2` 数据表示、`coa-3` 存储、`coa-4` 指令与 CPU、`coa-5` 总线、`coa-6` 输入/输出
@@ -92,7 +92,7 @@ source/408-review/
   recall: '回忆模式的问题，2~3 个关键词或一条结论',
   importance: 1~5,
   exam: { types: ['选择'], years: [2017, 2023], score: '2 分' },
-  points: [                  // 供每日队列/搜索/速记，不必等于长文
+  points: [                  // 供考点页/搜索/速记，不必等于长文
     { t: '小节名', lead: '一句线索', body: '<p>…</p>' }
   ],
   pitfalls: [{ t: '易错点', b: '解释' }],
@@ -102,7 +102,7 @@ source/408-review/
 ```
 
 - `order` 必须同章唯一；`data/index.js` 会按 `order` 排序。
-- 新考点会出现在地图、章节页、搜索、今日队列、上一/下一考点里，不需要手改导航。
+- 新考点会出现在地图、章节页、搜索、上一/下一考点里，不需要手改导航。
 - `points` 仍然要写，但它是「速记层」，不是页面正文；页面正文在 `content/<id>.html`。
 
 ### 3.3 长文正文
@@ -200,9 +200,9 @@ python scripts/build-review-content.py
 
 规则：
 
-- **所有完整例题、真题都进题库**；知识点正文里**不再保留任何例题/解析**。生成器会自动删 `<u>例题` / `<u>练习` / `查看答案解析` / `## 习题训练` / “小例题”折叠块。
+- **完整例题、真题归题库**；正文保留用于解释原理的短演示，既有例外见下条。生成器会自动删 `<u>例题` / `<u>练习` / `查看答案解析` / `## 习题训练` / “小例题”折叠块。
 - **“存储专题”里的小例题不记录**：没有选项、没有分问、篇幅很短的说明性小例，不是完整题目。自动抽取会跳过 `not year and not options and not numbered_parts and len(stem)<120` 的块；正文里也会删掉“小例题”折叠块。
-- **例外**：`ds-1-1`（循环计数）和 `ds-1-2`（递归与主定理）是“边做边讲”的复杂度课，例题必须留在正文里；生成器用 `KEEP_EXAMPLES` 保留这两节的例题，题库里同时保留归档。其余考点正文不放完整例题。
+- **例外**：`ds-1-1`（循环计数）和 `ds-1-2`（递归与主定理）是“边做边讲”的复杂度课，例题必须留在正文里；生成器用 `KEEP_EXAMPLES` 保留这两节的例题，题库里同时保留归档。`ds-1-3` 同样已有手写教学例题，该文件不在生成器 `MAPPING` 内。其他正文可保留推导、算例片段和状态演示，完整题目归题库。
 - 自动抽取的题会按 `topics` 自动挂回考点页；不需要再改 `topic.questions`。手写题仍保留原来的 id。
 - 每题必须有 `topics` 指向相关考点；解析里写清楚“怎么想到 / 易错点”，能链回考点。
 - 重新抽取：
@@ -215,21 +215,21 @@ python scripts/build-review-content.py
 
 考点页顶部和复习弹层共用 `study.js` 的 `recallPrompts(topic)`：
 
-1. **先回忆**：不是只问一句 `recall`，而是 3~4 个宽问题：包括哪些核心内容、顺序/步骤是什么、公式/复杂度是什么、最容易错在哪里。`recall` 仍是第一问；没有就自动补。
-2. **背诵清单**：`takeaway` + **全部** `points` 的 `t` / `lead` + 前 3 条 `pitfalls`。`points` 要写得短、能背；长文放 `content/<id>.html`。
-3. **考场答法**：`takeaway` + 前 4 个 `points.t` + 第一个 `pitfalls[0].b` 自动拼成“定义 → 要点 → 收口”。
+1. **先回忆**：优先使用考点自己的 `recall`，答案区默认收起；缺失时用有内容可核对的通用提示。
+2. **背诵清单**：`takeaway`、全部 `points` 的标题与短结论，以及现有 `pitfalls`。`points` 要写得短、能背；长文放 `content/<id>.html`。
+3. **考场答法**：有题型步骤的考点在 `data/exam-approaches.js` 维护。其余考点用速记清单核对，并提供相关题库入口。
 4. **本章背诵清单**：章节页有一个折叠区，把所有考点的 `takeaway` + 全部 `points` 汇总；每章都能直接过一遍。
-5. **图解**：文章加载后自动抽取前 4 张 `.article-figure`，加上 `figures` 里的自绘 SVG。要新增“代表一类题型”的图，优先放进 `data/diagrams.js` 和图解库。
+5. **图解**：考点页优先展示 `data/diagrams.js` 中选入的代表图，正文插图留在相关小节。没有代表图时从正文提取速览，另显示不重复的考点图。
 
 ### 3.7 复习库（术语 + 流程）与图解库
 
-- `data/review-cards.js`：当前 375 张术语卡 + 118 张流程卡，每张有 `id/question/answer/goal/checkpoints/source/aliases`；术语必须是一个明确概念，不能写“地址结构”“方法 3”这类歧义词。
+- `data/review-cards.js`：聚合基础与专题卡片，每张有 `id/question/answer/goal/checkpoints/source/aliases`；术语必须是一个明确概念，不能写“地址结构”“方法 3”这类歧义词。
 - `data/review-terms.js` / `review-flows.js` 是迁移前历史数据，页面不再直接读取；不要在这两个文件里新增卡片。
-- `#/glossary` 现在是**完整复习库**：上面是术语库、下面是流程库，支持科目筛选和搜索；顶部导航标签为「复习库」。
-- 旧的 `data/glossary.js`（`CORE_TERMS` / 自动抽取）不再被页面使用，不要继续往里加；新词加到 `review-terms.js`。
+- `#/glossary` 是已收录考点的复习库，卡片按考点顺序排列，支持科目、章节、任务类型和关键词筛选，答案默认折叠。
+- 旧的 `data/glossary.js`、`review-terms.js`、`review-flows.js` 仅作历史参考。新增卡片时定位 `REVIEW_CARDS` 引用的源模块。
 - `data/diagrams.js`：`DIAGRAMS` 每项字段：
   ```js
-  { id, subject: 'ds'|'coa'|'os', group, topic, title, src, caption, why }
+  { id, subject, group, topic, section, title, src, caption, why }
   ```
   `src` 必须是 `assets/img/` 或 `assets/textbook/` 下真实存在的文件；`why` 写“这类题怎么用这张图”。`group: 'process'` 专门放流程 / 读图类：复杂度判断、KMP、拓扑排序、指令周期、中断流程、DFS/BFS、流水线等。
 - **流程类优先**：凡是“xxx 的流程 / 步骤 / 判断顺序”，先想能不能画成一张流程图；不要只写文字。缺图可以用 SVG 画，也可以让用户上传原图。
@@ -250,12 +250,12 @@ python scripts/build-review-content.py
 
 ## 4. 今日页规则
 
-- 今日页固定 **20 个术语 + 5 个流程**，不再按考点/复习进度出题。
+- 今日页固定 **25 张混合卡片**，抽取与考点进度无关。
 - 随机是**日期确定性随机**：用上海日期 `YYYY-MM-DD` 做种子，从 `data/review-cards.js` 洗牌；同一天多次打开内容相同，次日自动换一批。不要改成 `Math.random()`，否则每次刷新都变。
-- 卡片库 375 张术语卡 + 118 张流程卡；术语必须是一个明确概念（“最佳适应算法”“Belady 异常”），不能写“地址结构”“方法 3”这类歧义词。每张卡以问题开头，答案默认折叠。
+- 卡片库由 `REVIEW_CARDS` 聚合；术语必须是一个明确概念（“最佳适应算法”“Belady 异常”），不能写“地址结构”“方法 3”这类歧义词。每张卡以问题开头，答案默认折叠。
 - 不使用 `store.dailyQueue`、SRS、连续天数、已掌握标记；今日页不显示“开始复习/复习按钮”。
 - 不要加回：今日三件事、每日一题、每日一点 tab、复习指引、科目进度、热力图、7 天预测。
-- 改数量：`today.js` 的 `TERM_COUNT` / `FLOW_COUNT`。
+- 数量由 `today.js` 的 `TODAY_COUNT` 定义。
 - 新增/修改知识库后，按卡片规则增量同步 `review-cards.js`；今日页每次构建都会读最新卡片库，不要全量重生成。
 
 ---
@@ -275,9 +275,9 @@ npx hexo generate
 1. 打开本次改动的考点页：长文加载、公式/图正常、没有横向溢出；
 2. 如果改了题目：打开 `#/questions`，确认题数、题目和解析出现，再点一次对应考点链接；
 3. 390px 宽度看改动页；
-4. 只检查本次涉及的 `assets/content/<id>.html` 和图片是否 200，不需要遍历全部 75 篇。
+4. 只检查本次涉及的 `assets/content/<id>.html` 和图片是否 200，不需要遍历全部长文。
 
-**全量 75 篇只在以下情况跑**：改了路由、数据 schema、批量图片重写、模板/CSS 大改。日常加一个知识点或一道题，不要跑全量。
+**全量验证适用于**：改了路由、数据 schema、批量图片重写、模板/CSS 大改。日常加一个知识点或一道题，不要跑全量。
 
 发布：
 
@@ -325,8 +325,8 @@ Netlify 由 `npm run netlify`（`hexo clean && hexo generate`）构建，发布 
 4. **融进已有体系**：先找它属于哪科、哪章、哪个考点；优先补现有 `points` / `content/<id>.html` / `supplements-*`，不要新建孤立页面。确实没有合适考点时才建新 topic，并补 `chapter/order/title/kicker/takeaway/points`。
 5. **写成学习卡**：背诵清单（能直接背的短句）→ 理解（推导、例子、表格、图）→ 考场答法（怎么开头、怎么收口、易错）。正文里**不放完整例题**。
 6. **题目入库**：能自动识别的走 `scripts/extract-questions.py`；裸题补到 `questions-manual-extra.js`。每题写 `topics`、答案和解析；解析最后一句尽量点出“这题在考哪个考点”。同时从正文里删掉这道题。
-7. **顺手更新复习库/图解**：新卡片加到 `review-cards.js`；新代表图加到 `DIAGRAMS`。
-8. **快速验证**：只查本次改动的 2~3 个页面 + 一个 390px 宽度，不必每次全量跑 105 个考点。改数据/图片时 `npx hexo generate` 即可；只有配置或缓存异常才 `clean`。推上去后只验一个入口 + 一个改动页。
+7. **同步复习库与图解**：从 `REVIEW_CARDS` 定位卡片源模块；符合选录条件的代表图加到 `DIAGRAMS`。
+8. **快速验证**：只查本次改动的 2~3 个页面 + 一个 390px 宽度，日常无须全量复查。改数据/图片时 `npx hexo generate` 即可；只有配置或缓存异常才 `clean`。推上去后只验一个入口 + 一个改动页。
 9. **提交**：源帖不改；只提交复习台、脚本和手册相关文件。
 
 ---
@@ -335,7 +335,7 @@ Netlify 由 `npm run netlify`（`hexo clean && hexo generate`）构建，发布 
 
 - 不要编辑 `source/_posts/*.md`（用户明确说帖子不再改）。
 - 不要为了「统一」把详细内容压成 3 条要点。
-- **知识点正文里不要保留完整例题或答案解析**；完整题目一律进真题。存储专题里“没有选项、没有分问”的小例题不录。
+- 新增完整题目及答案解析归题库，既有例外见第 3.5 节。存储专题里“没有选项、没有分问”的小例题不录。
 - 不要手改 `data/questions-extra.js`（重新抽取会覆盖）；裸题放 `questions-manual-extra.js`。
 - 不要把原帖图片只放文末；要放到对应段落。
 - 不要给今日页加回旧模块。
@@ -352,8 +352,8 @@ Netlify 由 `npm run netlify`（`hexo clean && hexo generate`）构建，发布 
 ## 9. 已知取舍
 
 - 长文由帖子生成时，`points` 仍是速记层；两者不要求一一对应。
-- 背诵清单 / 考场答法由 `points` 自动派生，所以 `points` 的标题和一句线索要写清楚；特殊题型之后再手写覆盖。
-- 复习库使用统一 `review-cards.js`，不再从 `points.lead` 自动生成；新卡直接加到 `review-cards.js`。
+- 背诵清单使用 `points`；题型答法来自独立校核的步骤，见第 3.6 节。
+- 复习库使用统一 `review-cards.js`，不再从 `points.lead` 自动生成；新卡在聚合入口加载的对应源模块增量维护。
 - MathJax / Mermaid 走 jsDelivr CDN，**按需加载**（只有文章里出现公式 / mermaid 才注入脚本）；加载失败时公式/图退化为原始文本，正文仍可读。
 - `coa-4-3`（流水线）在 `content/coa-4-3.html` 手写维护；流水线分类、五段式 IF/ID/EX/MEM/WB、多发技术都直接改这个文件，生成器跳过。
 - `coa-4-4`（数据通路与控制信号）在 `content/coa-4-4.html` 手写维护；生成器的 `MANUAL_TOPICS` 已跳过它。新增组合/状态元件、时钟、单总线、2015-43/44、2022-43 的内容直接改这个文件。
@@ -370,9 +370,9 @@ Netlify 由 `npm run netlify`（`hexo clean && hexo generate`）构建，发布 
 - `os-1-3`（系统调用与陷入）在 `content/os-1-3.html` 手写维护；read 代码、trap/int/syscall/softirq 辨析、系统调用表都直接改这个文件。
 - `os-1-4`（OS 引导）在 `content/os-1-4.html` 手写维护；MBR/PBR 位置、BIOS/UEFI 流程和简化/详细背诵版都直接改这个文件。
 - `os-1-5`（虚拟机与 VMM）在 `content/os-1-5.html` 手写维护；1/2 型 VMM、虚拟化内核态和 VM/容器边界都直接改这个文件。
-- 今日队列是考点级，不是知识点级；`points` 用于搜索/速记，不单独记录 SRS 进度。
+- 今日页使用独立复习卡片；考点与章节的掌握记录仍按考点保存。
 - 题库是“完整题目”优先：自动抽取会跳过没有年份、没有选项、没有分问的短小例；如果发现漏题，先检查它是否有 `<u>例题`/`<u>练习` 标记，没有就补到 `questions-manual-extra.js`。
-- 自动抽取的题干和解析来自原帖；如果原帖解析太薄，先在 `questions-manual-extra.js` 补，或在源帖补充后再抽取。
+- 自动抽取的题干和解析来自原帖；如果原帖解析太薄，先在 `questions-manual-extra.js` 补。
 - Netlify / Cloudflare 对 `assets/*` 可能仍给 4 小时缓存；当前用 `js-vN` 目录 + CSS query 版本化绕过，发布后让用户走一次新 URL。
 
 ---

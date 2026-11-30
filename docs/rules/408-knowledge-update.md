@@ -7,7 +7,8 @@
 > **任务开始前必须读取：**
 > 1. 本文件（资料接入流程）；
 > 2. [`408-knowledge-base.md`](408-knowledge-base.md)（内容标准与写法）；
-> 3. 更新完成后按 [`408-review-cards.md`](408-review-cards.md) 检查卡片同步。
+> 3. [`408-visualization.md`](408-visualization.md)（图示判断与验收）；
+> 4. 更新完成后按 [`408-review-cards.md`](408-review-cards.md) 检查卡片同步。
 >
 > 本文件负责“资料怎样进入知识库”；内容准确性、详略、图文标准以 `408-knowledge-base.md` 为准。
 
@@ -36,7 +37,7 @@
 
 - 不要重复收录已有内容；
 - 不要未经核实就覆盖原有知识；
-- 先读对应 `content/<topic-id>.html`、`data/{ds,coa,os}.js` 和已有图示；
+- 先读对应 `content/<topic-id>.html`、当前入口实际加载的考点数据和已有图示；
 - 找到最合适的归属章节和讲解位置，不机械追加到章节末尾；
 - 若资料与已有内容冲突，先列出冲突点和依据，不能为了“统一”强行消除真实差异。
 
@@ -66,7 +67,7 @@
 项目落点：
 
 - 考点长文：`source/408-review/assets/content/<topic-id>.html`
-- 考点索引/速记：`source/408-review/assets/js-vN/data/{ds,coa,os}.js`
+- 考点索引/速记：当前入口加载的 `source/408-review/assets/js-vN/data/` 中对应科目的模块
 - 图片：`source/408-review/assets/textbook/` 或 `assets/img/`
 - 真题：`questions*.js`，正文不保留完整例题与答案解析
 - 站点结构/构建：按 `docs/408-review-maintenance.md` 和 `AGENTS.md` §20
@@ -79,7 +80,7 @@
 
 1. 读取 [`408-review-cards.md`](408-review-cards.md) 的“知识库变更后的卡片同步”；
 2. 识别受影响的卡片：新增、修改、拆分、合并或废弃；
-3. 更新 `data/review-cards.js` 中对应的卡片；
+3. 从 `data/review-cards.js` 的 `REVIEW_CARDS` 聚合入口定位源模块，增量更新对应卡片；
 4. 保留稳定 ID、`aliases`、关联关系和原始来源；
 5. 不因内容更新清空或覆盖学习数据（`localStorage` 的 `review408.v1`）。
 
@@ -120,6 +121,7 @@
 - 图示是否准确、图文是否一致；
 - 引用/来源是否可靠；
 - 复习卡片是否已同步；
+- 关联题的主题和解析能否帮助读者回到对应的正文；暂缺直接题目的考点可链到本章题库；
 - 稳定 ID、别名和历史数据是否保留；
 - 构建和页面是否正常（若涉及站点文件）。
 

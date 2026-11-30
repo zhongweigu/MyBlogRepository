@@ -87,6 +87,7 @@
 <p><strong>结合 2012 第 24 题</strong>：128B、16kb/s、RTT=540ms、确认帧等长，T_D=T_A=64ms，所需窗口约 $\dfrac{64+540+64}{64}\approx10.44$，即 11 帧；GBN 的 n 位序号最多 $2^n-1$ 帧，n=3 只有 7 帧，不够，n=4 有 15 帧，所以至少 <mark class="exam-key">4 位</mark>。只用 512B 算会得到 3 位，但没有覆盖题目给出的 128B 最短帧；按最短帧这个需要窗口最大的情况取，答案为 4 位。</p>
 
 <h2 id="arq-slide">六、窗口推进与时序图</h2>
+<p>读图时，先固定接收方期待的序号。看到后续帧先到，分别判断接收方是否缓存、回什么确认、何时向上交付；然后沿确认线回到发送方，判断超时或收到否定确认后需补发哪些帧。</p>
 <p>先看窗口本身怎样向前滑动：</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="停止等待、GBN、SR 的 W_T/W_R 大小与窗口推进" data-src="/408-review/assets/img/cn-arq-window-slide-v2.svg" href="/408-review/assets/img/cn-arq-window-slide-v2.svg">
