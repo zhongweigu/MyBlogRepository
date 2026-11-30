@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 270" role="img" aria-label="虚电路建立与逐跳换号"><defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#456775"/></marker></defs><rect width="510" height="270" fill="#fffdf8"/><g font-family="sans-serif" fill="#24313a">
+<path d="M85 84H193" fill="none" stroke="#456775" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M304 84H415" fill="none" stroke="#456775" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="18" y="30" font-size="17">建立：A 到 B，沿途安装映射</text>
+<text x="24" y="90" font-size="17">主机 A</text>
+<text x="205" y="90" font-size="17">交换结点 R</text>
+<text x="426" y="90" font-size="17">主机 B</text>
+<text x="110" y="70" font-size="17">VC 7</text>
+<text x="330" y="70" font-size="17">VC 3</text>
+<text x="20" y="135" font-size="17">R 的表项</text>
+<text x="20" y="167" font-size="17">（入接口 1，VC 7） → （出接口 2，VC 3）</text>
+<text x="20" y="208" font-size="17">传输：后续分组沿这条路径逐跳查表、换号。</text>
+<text x="20" y="244" font-size="17">释放：沿途删除本连接的映射。</text>
+</g></svg>
