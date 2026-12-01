@@ -11,9 +11,16 @@
 <p><strong>CIDR</strong>使用 <code>IPv4 地址/前缀长度</code> 表示地址和前缀，<mark class="exam-key">前缀长度由 /p 指定，无需按 A、B、C 类推断</mark>。掩码为高 p 位 1、低 32−p 位 0。IP 与掩码按位与得块起点，余位全置 1 得块终点，块含 <strong>2<sup>32−p</sup> 个地址</strong>。例如 <code>172.18.133.77/21</code> 的掩码为 <code>255.255.248.0</code>，所属地址块为 <code>172.18.128.0/21</code>，到 <code>172.18.135.255</code> 为止，共 2048 个地址。</p>
 <p>“CIDR 不使用子网”是说全局地址格式只规定<strong>前缀与其余位</strong>，没有预先给“子网号”划固定位置。组织拿到 <code>/24</code> 后仍可借本块余位延长前缀，如内部划出 <code>/26</code>。传统分类以类别决定的网络号为起点，CIDR 以已获得的前缀为起点，两者都可划分子网。普通广播型子网的主机位全 0 和全 1 分别用于网络地址和广播，点到点 <code>/31</code> 按前述例外计算。</p>
 <h3 id="summary">路由聚合和最长前缀匹配</h3>
-<p><strong>路由聚合</strong>用较短的公共前缀代表若干较长前缀，减少路由表项。图中四条 <code>/24</code> 共享前两组 <code>172.18</code>，第三组 129、130、132、133 的二进制分别为 <code>10000001</code>、<code>10000010</code>、<code>10000100</code>、<code>10000101</code>。共同的高五位是 <code>10000</code>，后 3 位清零得到 128，汇总为 <code>172.18.128.0/21</code>。</p>
-<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-cidr-summary.svg" data-src="/408-review/assets/img/cn3-cidr-summary.svg" data-caption="一个 /21 覆盖八个 /24"><img class="article-img" src="/408-review/assets/img/cn3-cidr-summary.svg" alt="一个 /21 覆盖八个 /24"></a><figcaption>浅色的 128、131、134、135 四块是汇总额外覆盖的范围。仅有汇总项时，发往这些地址的包也会被这条路由匹配。</figcaption></figure>
-<p>同一目的地址若同时匹配多条路由，<mark class="exam-key">选择前缀最长的一条</mark>。例如 <code>172.18.132.9</code> 同时匹配聚合 <code>/21</code> 和更具体的 <code>172.18.132.0/24</code>，采用 <code>/24</code>。汇总只表达覆盖范围，覆盖内的地址可能未部署或不可达。部署聚合时可用汇总丢弃路由承接没有更具体路由的空洞，避免将这些包按默认路由送回。</p>
+<p><strong>路由聚合</strong>用较短的公共前缀代表多条明细路由。<mark class="exam-key">合并前先核对下一跳、出接口及需要保留的路由属性</mark>，再按位找共同前缀。若同一目的前缀已有不同下一跳，须先按路由规则处理竞争或等价多路径，不能任意用一条聚合路由抹掉差异。</p>
+<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-cidr-summary-v2.svg" data-src="/408-review/assets/img/cn3-cidr-summary-v2.svg" data-caption="第三个八位组的共同前缀与汇总范围"><img class="article-img" src="/408-review/assets/img/cn3-cidr-summary-v2.svg" alt="第三个八位组的共同前缀与汇总范围"></a><figcaption>虚线右边是不同的低 3 位。前两组固定贡献 16 位，第三组再取共同的 5 位，所以新前缀长度是 21。汇总起点把余位清零，得到 172.18.128.0/21。</figcaption></figure>
+<p>图中假设四条原路由的下一跳和需保留的属性一致。新前缀额外覆盖 128、131、134、135 四个 <code>/24</code>，这些范围可能未分配或不可达。实际部署应确认额外覆盖可接受，或对空洞配置丢弃处理。若目的 <code>172.18.132.9</code> 同时命中 <code>/21</code> 和 <code>172.18.132.0/24</code>，<mark class="exam-key">最长前缀匹配选 /24</mark>。</p>
+<h4>下一跳不同时怎么处理</h4>
+<p>设下列 6 位接在同一固定的 p 位前缀之后。<code>100001、100010、100100</code> 走 A，<code>100110</code> 走 B，并假定三条 A 路由其他属性相同。</p>
+<table><thead><tr><th>情形</th><th>保留的路由</th><th>理由</th></tr></thead><tbody>
+<tr><td>允许扩大 A 的覆盖范围</td><td><code>100</code> → A（/<em>p</em>+3）；<code>100110</code> → B（/<em>p</em>+6）</td><td>A 的共同前缀是 <code>100</code>。B 必须保留为更具体的例外，匹配 B 的地址优先走 B。</td></tr>
+<tr><td>要求严格保持原覆盖</td><td>保留 4 条原路由。</td><td>三条 A 路由没有能两两合成同一父块的兄弟前缀。汇总会额外把 <code>100000、100011、100101、100111</code> 送给 A。</td></tr>
+</tbody></table>
+<p>若题目把这 6 位当作独立前缀，令 p=0 即得 <code>/3</code> 与 <code>/6</code>。这两项靠前缀长短保留 A 与 B 的不同去向；同长、同内容的两个前缀无法用最长前缀匹配区分。</p>
 <h2 id="subnet">四、子网划分</h2>
 <p>从父块的主机位借 b 位做子网号，<strong>子前缀长度＝父前缀长度＋b</strong>。剩 h 位主机位时，普通子网有 <strong>2<sup>h</sup> 个地址、2<sup>h</sup>−2 个可分配地址</strong>。子块起点要落在块大小的整数边界，等价于起始地址的低 h 位全 0。</p>
 <p>以讲义中的 <code>193.115.21.0/24</code> 为例，三组各有 50、20、5 台设备，再各计一个网关接口，实际需要<strong>51、21、6</strong> 个可分配地址。</p>
@@ -23,6 +30,14 @@
 <p><mark class="exam-key">按每组需求分别取满足 2<sup>h</sup>−2 ≥ 需求的最小 h</mark>，通常从大块到小块找对齐且空闲的地址范围。6 台需求恰好需要 8 个地址，其中可分配 6 个。</p>
 <table><thead><tr><th>需求</th><th>主机位／借位</th><th>子网号</th><th>子网起点与前缀</th><th>掩码</th><th>可用主机区间（末组）</th></tr></thead><tbody><tr><td>51</td><td>6／2</td><td>00</td><td>.0/26</td><td>255.255.255.192</td><td>.1～.62</td></tr><tr><td>21</td><td>5／3</td><td>010</td><td>.64/27</td><td>255.255.255.224</td><td>.65～.94</td></tr><tr><td>6</td><td>3／5</td><td>01100</td><td>.96/29</td><td>255.255.255.248</td><td>.97～.102</td></tr></tbody></table>
 <p>表中省略共同的 <code>193.115.21</code>。三块的末地址依次为 <code>.63、.95、.103</code>，均为各自子网的广播地址。</p>
-<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-vlsm-tree.svg" data-src="/408-review/assets/img/cn3-vlsm-tree.svg" data-caption="用二叉前缀树表示变长子网划分"><img class="article-img" src="/408-review/assets/img/cn3-vlsm-tree.svg" alt="用二叉前缀树表示变长子网划分"></a><figcaption>每沿一条边借一位，边上选择 0 或 1。沿根读到绿色节点获得借来的子网号。选定一个绿色节点后，它的全部后代已包含在该地址块中。</figcaption></figure>
-<p><strong>联系哈夫曼树。</strong>哈夫曼编码的码字在叶子上，读任一码字不会走过另一码字的叶子。VLSM 同样把选定的子网号当作叶子，<mark class="exam-key">任一子网号都不能是另一子网号的前缀</mark>。例如先取 <code>00</code>（64 个地址），就不能再分配 <code>000</code>，因为后者完全落在前者里面。用树划分时，从父块沿 0、1 对半切，达到所需块大小就停，将剩余分支供其余需求使用。哈夫曼算法按频率自底向上合并，VLSM 的叶子深度则由主机容量决定。</p>
+<h4>用二叉树分配子网号</h4>
+<p><strong>两条原则。</strong><mark class="exam-key">子网号互不为前缀</mark>，保证各块不重叠。<mark class="exam-key">“泼水原则”要求全部叶子覆盖整个父块</mark>，暂时没分配给部门的地址也要作为待用块保留。如果题目要求全部分给指定子网，待用块也须纳入最终分配。</p>
+<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-vlsm-tree-v2.svg" data-src="/408-review/assets/img/cn3-vlsm-tree-v2.svg" data-caption="VLSM 完整划分树和分配顺序"><img class="article-img" src="/408-review/assets/img/cn3-vlsm-tree-v2.svg" alt="VLSM 完整划分树和分配顺序"></a><figcaption>图横向展开。根不借位，每沿上分支追加 0，相当于左子树，每沿下分支追加 1，相当于右子树。绿色叶子按 ①②③ 分配给部门，浅色叶子是同一次切分留下的待用块。</figcaption></figure>
+<ol>
+<li><strong>先定块大小再排序。</strong>51、21、6 个主机地址分别需要 64、32、8 个地址的块。先分 64，再分 32，最后分 8。</li>
+<li><strong>从根开始切。</strong>根是 <code>193.115.21.0/24</code>，含 256 个地址。每次把一个空闲块平分，左半追加 0、右半追加 1，前缀都加 1。沿左侧切到 64 个地址时得到 <code>00</code>，基址末组为 <code>00 000000</code>，即 <code>.0/26</code>。分配后该节点封为叶子，停止往下切。</li>
+<li><strong>回到最靠左、容量足够的空闲块。</strong>对 <code>01</code> 再切一层，取 <code>010</code>，基址末组为 <code>010 00000</code>，即 <code>.64/27</code>。再从 <code>011</code> 朝左切两层，取 <code>01100</code>，基址末组为 <code>01100 000</code>，即 <code>.96/29</code>。</li>
+<li><strong>核对覆盖。</strong>待用块为 <code>01101</code>（<code>.104/29</code>）、<code>0111</code>（<code>.112/28</code>）和 <code>1</code>（<code>.128/25</code>）。连同已分配块，6 个叶子互不重叠，地址数相加正好是 256。</li>
+</ol>
+<p><strong>联系哈夫曼树。</strong>两者都利用根到叶子的前缀性质。走到一个已用叶子就停，所以用过 <code>00</code> 后，不能再给另一个部门分配 <code>000</code>。哈夫曼树按权值合并，VLSM 按所需容量从父块向下切分。</p>
 </div>
