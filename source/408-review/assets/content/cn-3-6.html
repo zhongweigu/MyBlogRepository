@@ -1,0 +1,43 @@
+<div class="article-content">
+<p>IPv6 地址从 32 位扩展到 <mark class="exam-key">128 位</mark>，可用更长的层次前缀支持地址分配和路由聚合。做题先记住三件事：<strong>基本首部固定 40 B、地址写成 8 组十六进制、任播只交付给一个成员</strong>。</p>
+<h2 id="header">一、IPv6 基本首部与 IPv4 的区别</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ipv6-header.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ipv6-header.svg" data-caption="IPv6 基本首部的各字段"><img class="article-img" src="/408-review/assets/img/cn3-ipv6-header.svg" alt="IPv6 基本首部的各字段"></a><figcaption>前两行各 32 位，源、目的地址各 128 位，合计 320 位，即 40 B。有效载荷从基本首部之后开始。</figcaption></figure>
+<table><thead><tr><th>比较项</th><th>IPv4</th><th>IPv6</th></tr></thead><tbody>
+<tr><td>首部长与对齐</td><td>IHL 以 4 B 为单位，首部 20～60 B。</td><td><mark class="exam-key">基本首部固定 40 B，取消 IHL</mark>。常见选项扩展首部按 8 B 对齐。</td></tr>
+<tr><td>服务标记</td><td>区分服务字段（早期称服务类型）。</td><td><strong>通信量类</strong> 8 位，标记处理类别与拥塞信息。<strong>流标号</strong> 20 位，可标记同一流，便于一致处理或配合资源预分配机制，字段本身不保证预留。</td></tr>
+<tr><td>长度字段</td><td>总长度计首部和数据。</td><td><mark class="exam-key">有效载荷长度计扩展首部与上层数据，不计 40 B 基本首部</mark>。字段 16 位，普通分组载荷最多 65535 B。</td></tr>
+<tr><td>分片</td><td>标识、标志、片偏移在基本首部，可由源主机或路由器分片。</td><td><mark class="exam-key">分片信息放入分片扩展首部，只有源节点分片</mark>。路由器遇到超出出链路 MTU 的分组会丢弃，并以 ICMPv6 Packet Too Big 通知源端。</td></tr>
+<tr><td>生存范围</td><td>TTL。</td><td>跳数限制（8 位），每经过一次路由转发减 1，减到 0 丢弃。</td></tr>
+<tr><td>载荷类型</td><td>协议字段直接标识所承载的协议。</td><td>下一个首部（8 位）可指向扩展首部，或指向 TCP、UDP 等上层协议。扩展首部还能继续指向后续首部。</td></tr>
+<tr><td>校验和</td><td>有首部校验和。</td><td>取消基本首部校验和，路由器转发时无需因跳数限制变化而重算首部校验和。</td></tr>
+<tr><td>选项</td><td>选项、填充位于可变首部。</td><td>选项移入相应扩展首部，基本首部保持固定，功能可以继续扩展。</td></tr>
+</tbody></table>
+<p><strong>即插即用</strong>可通过无状态地址自动配置（SLAAC）完成，网络也可部署 DHCPv6 提供地址或其他配置。</p>
+<h2 id="notation">二、冒号十六进制记法</h2>
+<p>128 位分成 <strong>8 组，每组 16 位（四个十六进制字符）</strong>，用冒号隔开。</p>
+<ol>
+<li><strong>正向化简。</strong>删掉每组的前导零，整组为零就写 <code>0</code>。然后用 <code>::</code> 压缩一段连续全零组。<mark class="exam-key">同一地址最多出现一次 ::</mark>。规范写法用小写，压最长的零组串，同长取左边，单个零组写 <code>0</code>。</li>
+<li><strong>反向展开。</strong>先数显式有几组，<code>::</code> 补上 <strong>8 − 显式组数</strong> 个全零组。再把每组左侧补到四个字符。</li>
+</ol>
+<pre><code class="language-text">ff05:0000:0000:0000:0000:0000:0000:00b3
+ff05:0:0:0:0:0:0:b3
+ff05::b3</code></pre>
+<p>反向展开时显式只有 <code>ff05</code>、<code>b3</code> 两组，所以 <code>::</code> 代表六组零。再如 <code>2001:db8:0:1:1:1:1:1</code> 中仅有单个零组，规范缩写仍写 <code>0</code>。</p>
+<h2 id="types">三、单播、任播、多播与常见地址块</h2>
+<table><thead><tr><th>交付类型</th><th>接收者</th></tr></thead><tbody>
+<tr><td>单播</td><td>交给地址标识的一个接口。</td></tr>
+<tr><td>任播</td><td>同一地址配置给多个接口，路由系统把分组交给其中<strong>一个</strong>，通常是按路由度量最近的成员。地址取自单播地址空间，单看写法无法判定是否任播。</td></tr>
+<tr><td>多播</td><td>交给加入该多播组的接口。IPv6 使用多播等机制承担 IPv4 广播的用途。</td></tr>
+</tbody></table>
+<table><thead><tr><th>前缀</th><th>判读</th></tr></thead><tbody>
+<tr><td><code>::/128</code></td><td>未指定地址，128 位全 0，地址尚未配置时可按协议用作源地址。</td></tr>
+<tr><td><code>::1/128</code></td><td>环回，只有最低位为 1。</td></tr>
+<tr><td><code>ff00::/8</code></td><td>多播，高 8 位为 11111111。</td></tr>
+<tr><td><code>fe80::/10</code></td><td>链路本地单播，高 10 位为 1111111010，地址作用域限当前链路。</td></tr>
+<tr><td><code>fec0::/10</code></td><td>旧站点本地单播，高 10 位为 1111111011，已弃用。需要组织内部地址时可用唯一本地地址 <code>fc00::/7</code>（通常见 <code>fd00::/8</code>）。</td></tr>
+<tr><td><code>2000::/3</code></td><td>常见全球单播分配范围。结构可从粗到细看成 128 位整体、子网前缀＋接口标识符，或全球路由前缀＋子网标识符＋接口标识符。</td></tr>
+</tbody></table>
+<h2 id="transition">四、IPv4 到 IPv6 的过渡</h2>
+<p><strong>双协议栈</strong>让同一设备同时支持 IPv4 和 IPv6，按目标地址及可用路径选择相应协议通信。<strong>隧道</strong>让两个 IPv6 网络跨越只转发 IPv4 的中间网络。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ipv6-tunnel.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ipv6-tunnel.svg" data-caption="IPv6 分组通过 IPv4 隧道"><img class="article-img" src="/408-review/assets/img/cn3-ipv6-tunnel.svg" alt="IPv6 分组通过 IPv4 隧道"></a><figcaption>外层 IPv4 首部的源和目的指向隧道端点；中间设备按外层 IPv4 转发。出口去掉外层后，继续按内层 IPv6 转发。</figcaption></figure>
+</div>
