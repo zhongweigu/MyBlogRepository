@@ -1,0 +1,51 @@
+<div class="article-content">
+<p><strong>DHCP</strong>分配配置与租约，<strong>ARP</strong>解析本链路下一跳的 MAC，<strong>ICMP</strong>报告 IP 差错或用于诊断，<strong>NAT</strong>在网络边界转换地址。</p>
+<h2 id="dhcp">一、DHCP：动态配置与地址租用</h2>
+<p>DHCP 是<strong>应用层协议</strong>，基于 UDP，<mark class="exam-key">客户用 68，服务器用 67</mark>。服务器可提供 IPv4 地址、掩码、网关、DNS 等。地址只在租期内有效，客户可以请求期望时长，实际租期由服务器决定。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-dhcp-dora.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-dhcp-dora.svg" data-caption="初次分配的四次 DHCP 报文"><img class="article-img" src="/408-review/assets/img/cn3-dhcp-dora.svg" alt="初次分配的四次 DHCP 报文"></a><figcaption>两个 Offer 可以同时存在。第三步广播选择结果，服务器 B 得知自己的 Offer 未被选中。</figcaption></figure>
+<p>下表采用讲义的<strong>同一以太网、无中继</strong>示例。C 表示客户 MAC，S 表示发送端服务器 MAC，B 表示广播 MAC <code>FF-FF-FF-FF-FF-FF</code>。</p>
+<table><thead><tr><th>阶段</th><th>源 IP → 目的 IP</th><th>源 MAC → 目的 MAC</th><th>作用</th></tr></thead><tbody>
+<tr><td>Discover 发现</td><td>0.0.0.0 → 255.255.255.255</td><td>C → B</td><td>寻找服务器，客户还没有地址，也没有选定服务器。</td></tr>
+<tr><td>Offer 提供</td><td>服务器 IP → 255.255.255.255</td><td>S → C</td><td>给出候选地址（yiaddr）、租期及服务器标识。讲义此步 IP 广播、以太网单播。</td></tr>
+<tr><td>Request 请求</td><td>0.0.0.0 → 255.255.255.255</td><td>C → B</td><td>携带选中服务器标识及请求地址，让其他服务器知道自己的报价未被接受，可回收临时预留。</td></tr>
+<tr><td>ACK 确认</td><td>服务器 IP → 255.255.255.255</td><td>S → C</td><td>服务器确认绑定与配置，客户检查地址冲突后启用地址。</td></tr>
+</tbody></table>
+<p><mark class="exam-key">Offer 给候选地址，ACK 确认租约</mark>。客户从 Offer 已能知道候选服务器 IP，第三步仍要广播。客户未启用新地址，因此初次 Request 仍以 0.0.0.0 为源。客户和服务器都知道自己的 MAC，服务器可从客户报文的 chaddr 得知客户 MAC；Request 的广播是为了通知全部服务器。</p>
+<p><strong>协议边界。</strong>讲义的地址组合用于读题。RFC 2131 对同链路、无中继且客户尚未配置地址的 Offer/ACK，建议 BROADCAST 位为 1 时 IP 和链路层都广播，为 0 时按 yiaddr 和 chaddr 单播；已配置地址或有中继时按对应规则处理。因此不能把服务器回包一律记为链路层单播。</p>
+<h3>续租、重绑定与释放</h3>
+<table><thead><tr><th>时点</th><th>客户发送</th><th>处理</th></tr></thead><tbody>
+<tr><td>T1 默认 50%</td><td>REQUEST 单播给原服务器，源 IP 为当前地址。</td><td>ACK 更新租约，收到 NAK 停用地址并重新获取。已配置地址时 ACK 通常单播，直连场景下 NAK 用广播。</td></tr>
+<tr><td>T2 默认 87.5%</td><td>仍未续到时广播 REQUEST，源 IP 仍是当前租用地址。</td><td>进入重绑定，可由能延长租期的服务器确认。租期届满仍未成功则停用地址。</td></tr>
+<tr><td>提前结束</td><td>向授予租约的服务器单播 DHCPRELEASE，源 IP 为当前地址。</td><td>服务器回收地址，客户停止使用。</td></tr>
+</tbody></table>
+<h2 id="arp">二、ARP：把本跳 IPv4 地址解析为 MAC</h2>
+<p>按 408 口径，ARP 工作在网络层，ARP 报文直接封装进链路层帧。发送方先查本地 ARP 缓存，命中可直接填帧目的 MAC。未命中时，<mark class="exam-key">ARP 请求在本广播域广播，普通 ARP 响应向请求方单播</mark>。</p>
+<p>例：同一局域网的 A（209.0.0.5，00-00-C0-15-AD-18）要找 B（209.0.0.6，08-00-2B-00-EE-0A）。</p>
+<table><thead><tr><th>报文</th><th>ARP 的发送方与目标</th><th>以太网目的 MAC</th></tr></thead><tbody>
+<tr><td>请求</td><td>发送方填 A 的 IP/MAC；目标 IP 填 209.0.0.6，目标硬件地址未知，通常置零。</td><td>FF-FF-FF-FF-FF-FF</td></tr>
+<tr><td>响应</td><td>B 发现目标 IP 是自己，填 B 的 IP/MAC 作为发送方，A 的 IP/MAC 作为目标。</td><td>00-00-C0-15-AD-18</td></tr>
+</tbody></table>
+<p>同广播域的其他主机也收到请求，但目标 IP 不匹配时不应答。A 收到响应后缓存 <code>209.0.0.6 → 08-00-2B-00-EE-0A</code>，再发送数据帧。请求帧的广播目的 MAC 与 ARP 报文中尚未知的目标硬件地址要分开看。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-arp-hop.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-arp-hop.svg" data-caption="三个局域网中的下一跳解析"><img class="article-img" src="/408-review/assets/img/cn3-arp-hop.svg" alt="三个局域网中的下一跳解析"></a><figcaption>ARP 广播止于当前局域网。R1 或 R2 转发时，从各自的出接口重新确定本跳接收者。</figcaption></figure>
+<table><thead><tr><th>发送方及最终目标</th><th>在哪查</th><th>查谁的 MAC</th></tr></thead><tbody>
+<tr><td>H1 发往 H2</td><td>局域网 1</td><td>H2</td></tr><tr><td>H1 发往 H3 或 H4</td><td>局域网 1</td><td>R1 的本侧接口</td></tr><tr><td>R1 转发给 H3</td><td>局域网 2</td><td>H3</td></tr><tr><td>R1 转发去 H4</td><td>局域网 2</td><td>R2 的本侧接口；R2 再在局域网 3 解析 H4</td></tr>
+</tbody></table>
+<h2 id="icmp">三、ICMP：网络层的差错报告与询问</h2>
+<p>主机或路由器用 ICMP 报告 IP 交付中的差错和异常，便于诊断。<mark class="exam-key">ICMP 属于网络层，封装在 IPv4 的数据区，协议号为 1</mark>。IP 仍是尽力而为。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-icmp-header.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-icmp-header.svg" data-caption="ICMP 报文的封装与统一首部"><img class="article-img" src="/408-review/assets/img/cn3-icmp-header.svg" alt="ICMP 报文的封装与统一首部"></a><figcaption>前 4 B 的布局统一，接下来的 4 B 与数据区随类型变化。校验和覆盖整个 ICMP 报文。</figcaption></figure>
+<table><thead><tr><th>类别</th><th>类型值</th><th>触发条件或用途</th></tr></thead><tbody>
+<tr><td>差错：终点不可达</td><td>3</td><td>路由器或主机无法交付。代码可区分网络不可达、端口不可达、需要分片但 DF=1 等情形。</td></tr>
+<tr><td>差错：时间超过</td><td>11</td><td>转发前 TTL 减至 0，或目的端等待分片重组超时并丢弃已收分片。traceroute 用逐步增加的 TTL 收集各跳响应，抵达终点时的信号取决于探测报文类型。</td></tr>
+<tr><td>差错：参数问题</td><td>12</td><td>发现 IPv4 首部字段有无效参数而无法处理，丢弃并在适用时报告；首部校验和错误时直接丢弃。</td></tr>
+<tr><td>差错类：改变路由</td><td>5</td><td>路由器提示本链路源主机，下次可交给同链路上更合适的下一跳。</td></tr>
+<tr><td>询问：回送请求／回答</td><td>8／0</td><td>ping 用回送请求和回答测试可达性并测量往返时间。</td></tr>
+<tr><td>询问：时间戳请求／回答</td><td>13／14</td><td>交换发出、收到、回送的时间戳，可结合本地收到时刻估算往返时延。</td></tr>
+</tbody></table>
+<p><strong>不发送 ICMP 差错报告的典型情形</strong>包括：触发报文自身是 ICMP 差错、非首片（偏移非 0）、广播或多播报文（含链路广播），以及源地址不标识有效单播主机，例如 0.0.0.0 或环回地址。此规则针对差错报告，回送请求属于询问。</p>
+<h2 id="nat">四、NAT 与 NAPT：区分出站和入站</h2>
+<p>基本 NAT 在私有地址与公网地址之间做映射。讲义例中内网 A（192.168.0.3）访问 B（213.18.2.4），出站把源地址改为 172.38.1.5，回包到达该公网地址后，按转换表把目的地址还原为 192.168.0.3。</p>
+<p><strong>NAPT</strong>还查看 TCP/UDP 端口，使多个内网端点共享一个公网 IP。出站建立 <mark class="exam-key">内网源 IP:源端口 → 公网 IP:分配的端口</mark> 的映射，并按映射改写源端点；回程按公网目的端点查表，还原目的端点。端口可改为新值，可用时也可能保留原值。转换需区分传输协议并更新受影响的校验和。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-napt-endpoints.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-napt-endpoints.svg" data-caption="共享公网 IP 时的端口映射"><img class="article-img" src="/408-review/assets/img/cn3-napt-endpoints.svg" alt="共享公网 IP 时的端口映射"></a><figcaption>A 和 C 都用源端口 12345。公网侧用 40001、40002 区分回包，再分别还原。远端 B 的地址和服务端口在这个例子中保持。</figcaption></figure>
+<p>动态出站转换依赖内网发起后建立的映射。公网主动发来的新连接若没有已有映射，转换设备无从确定内网目标。管理员可配置<strong>静态端口映射</strong>，例如 TCP <code>172.38.1.5:8443 → 192.168.0.3:443</code>。外部用户访问公网端点 <code>172.38.1.5:8443</code>，NAT 将入站<strong>目的 IP 和目的端口</strong>改为内网服务的地址和端口，再转发；回包按逆向规则改写源端点。</p>
+<table><thead><tr><th>私有地址块</th><th>范围</th></tr></thead><tbody><tr><td>10.0.0.0/8</td><td>10.0.0.0～10.255.255.255</td></tr><tr><td>172.16.0.0/12</td><td>172.16.0.0～172.31.255.255</td></tr><tr><td>192.168.0.0/16</td><td>192.168.0.0～192.168.255.255</td></tr></tbody></table>
+</div>
