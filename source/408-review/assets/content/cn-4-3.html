@@ -1,8 +1,8 @@
 <div class="article-content">
-<p>流量控制保护接收端的缓冲区，拥塞控制保护网络中的链路与路由器。TCP 发送端同时受两个窗口约束，<mark class="exam-key">发送窗口上限 = min(rwnd, cwnd)</mark>。</p>
+<p><strong>流量控制</strong>使发送速率适应接收端的处理与缓存能力。<strong>拥塞控制</strong>根据发送方对网络拥塞程度的估计，<mark class="exam-key">限制注入网络的数据量，防止链路和路由器过载</mark>。输入负载超过网络资源的处理能力时，排队延时上升，缓冲区也可能溢出丢包。TCP 发送端同时受两个窗口约束，<mark class="exam-key">发送窗口上限 = min(rwnd, cwnd)</mark>。</p>
 <h2 id="flow">一、流量控制与零窗口探测</h2>
 <p>TCP 用<strong>滑动窗口</strong>限制未确认的数据量。接收端按缓冲区余量通告 <strong>rwnd</strong>，窗口从累计确认号所指字节开始。发送端另按网络反馈计算 <strong>cwnd</strong>。在窗口边界稳定的简化题中，还能发送的字节数为两者取小后扣除已在途未确认的字节数，最低为 0。例：rwnd=3000 B，cwnd=5000 B，已有 2000 B 在途，最多再发 1000 B。</p>
-<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-zero-window.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-zero-window.svg" data-caption="零窗口探测时序"><img class="article-img" src="/408-review/assets/img/cn4-tcp-zero-window.svg" alt="零窗口探测时序"></a><figcaption>B 先通告 rwnd=0，随后窗口更新丢失。A 探测时 B 已有 2 B 空间，接受 1 B 后回复 ack=8、rwnd=1。</figcaption></figure>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" data-caption="零窗口探测时序"><img class="article-img" src="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" alt="零窗口探测时序"></a><figcaption>B 先发 ACK=1、ack=7、rwnd=0，表示已按序收到字节 6。B 腾出 1 B 后发出的 rwnd=1 更新丢失，双方互等。A 探测发送 seq=7 的 1 B 数据。图中假定 B 到回复时又腾出 1 B，故接收探测后可回 ack=8、rwnd=1。</figcaption></figure>
 <p><mark class="exam-key">收到零窗口后启动持续计时器</mark>。普通新数据暂停发送。若窗口重开通知丢失，A 在计时到期后发零窗口探测，B 回 ACK 通告当前窗口。窗口仍为 0 时继续安排探测，收到非零窗口后按约束继续发送。这个过程用于防止双方互等。</p>
 <h2 id="slow-start">二、慢开始与拥塞避免</h2>
 <p>窗口在 TCP 中按字节计，以下按 <strong>MSS</strong> 和传输轮次作教材近似。假设 rwnd 足够大、有数据可发、每个新段各收到一个确认。初始 cwnd=1 MSS。<mark class="exam-key">慢开始时每确认一个新段增加 1 MSS，一整轮约翻倍</mark>。第一轮发 1 段并收到 1 个 ACK，窗口变成 2。下一轮发 2 段并收到 2 个 ACK，变成 4，再下一轮变成 8。</p>
@@ -13,7 +13,9 @@
 <tr><td>RTO 超时</td><td>重传最早未确认的数据。教材轮次题将 ssthresh 设为事发 cwnd 的一半，<strong>cwnd 回到 1 MSS</strong>。</td><td>慢开始，达到新门限后进入拥塞避免。</td></tr>
 <tr><td>3 个冗余 ACK</td><td>快重传缺口的数据，不等 RTO。前面那 1 个正常 ACK 加 3 个冗余 ACK，合计 4 个相同确认号。门限同样调整为事发 cwnd 的一半。</td><td><mark class="exam-key">教材快恢复模型从新 ssthresh 起步，直接进入线性增长</mark>。</td></tr>
 </tbody></table>
-<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" data-caption="从慢开始到超时和快恢复的 cwnd 折线"><img class="article-img" src="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" alt="从慢开始到超时和快恢复的 cwnd 折线"></a><figcaption>横轴用轮初编号，第 0 轮为初始点。第 12 轮以 24 遭遇超时，下一轮从 1 重来。第 16 轮从 8 增到新门限 12，第 17 轮以 12 起步。第 21 轮以 16 遇到三个冗余 ACK，第 22 轮从 8 起步并线性增长。</figcaption></figure>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" data-caption="从慢开始到超时和快恢复的 cwnd 折线"><img class="article-img" src="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" alt="从慢开始到超时和快恢复的 cwnd 折线"></a><figcaption>横轴标记轮次起点。第 12 轮以 cwnd=24 发送，图中在第 13 轮起点画出检测超时以及从 24 降为 1 的瞬时变化。第 16 轮从 8 增到门限 12。第 21 轮以 16 发送，图中在第 22 轮起点用垂直线画快恢复后的降窗，从 8 开始线性增长。</figcaption></figure>
+<h3 id="read-cwnd">读图易错：峰值轮先发送，检测到拥塞才降窗</h3>
+<p>上一轮的 ACK 正常到达，窗口才能增到 24。第 12 轮开头的点表示<strong>此轮可用 24 MSS 发送</strong>，按图的满窗口假设发出 24 个段。随后若最早未确认的数据迟迟没得到确认，RTO 在图示轮次边界到期，<mark class="exam-key">超时检测与 cwnd 由 24 降为 1 是同一时刻</mark>。折线上的水平段表示发出数据后等待反馈，竖线表示窗口立即调整，没有专门用一轮来执行减窗。真实 RTO 由计时器决定，不一定等于一个 RTT。第三个冗余 ACK 到达时也是先检测，再快重传并进入快恢复，图中按教材口径直接标出恢复后的窗口。</p>
 <p>做题时先判断丢失信号。图中超时后的曲线为 <strong>1 → 2 → 4 → 8 → 12 → 13</strong>，快恢复后的曲线则为 <strong>8 → 9 → 10</strong>。第 16 轮从 8 起步，虽然翻倍会得到 16，但应先停在 <strong>门限 12</strong>。</p>
 <p><strong>协议细节。</strong>题图采用 Reno 风格的按轮简化。RFC 5681 的门限按实际在途数据 FlightSize 计算，通常取 <code>max(FlightSize/2, 2 × SMSS)</code>。Reno 快恢复期间可先用 <code>ssthresh + 3 × SMSS</code> 临时膨胀窗口，收到确认新数据的 ACK 后，退出恢复并收回到 ssthresh。题目没有给这些细节时，折线直接画恢复后的值。</p>
 <h2 id="arq">四、TCP 与 GBN、SR 的重传比较</h2>
