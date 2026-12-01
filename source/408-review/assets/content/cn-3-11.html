@@ -1,7 +1,0 @@
-<div class="article-content">
-<h2 id="structure">路由器的基本结构</h2>
-<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-router-structure.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-router-structure.svg" data-caption="路由处理器和输入、交换、输出结构"><img class="article-img" src="/408-review/assets/img/cn3-router-structure.svg" alt="路由处理器和输入、交换、输出结构"></a><figcaption>虚线是控制面下发的转发信息，水平箭头是一份业务分组在设备内部经过的路径。</figcaption></figure>
-<p><mark class="exam-key">控制平面生成路由和转发表，数据平面执行逐分组转发</mark>。控制平面的路由处理器运行 RIP、OSPF、BGP 等协议或接收静态配置，选择路由形成路由表，再把转发所需的信息写入转发表。</p>
-<ol><li><strong>输入端口</strong>接收信号，完成链路处理并提取分组，按转发表查出接口，必要时在输入队列等待。</li><li><strong>交换结构</strong>把分组从输入端口搬运到所选输出端口，常见实现有经存储器、总线或互连网络。</li><li><strong>输出端口</strong>处理出端排队与调度，按出链路重新封装并发送。</li></ol>
-<p>普通三层转发时，各接口隔离链路广播域，也分开所连接的冲突域。全双工以太网没有共享介质的冲突问题。分组查表和逐跳封装见<a href="#/topic/cn-3-5">IPv4 分组转发过程</a>。</p>
-</div>
