@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 138" role="img">
+  <title>两段等速链路的分组交换网络</title>
+  <desc>主机 H1 经路由器连接主机 H2。每段链路的带宽为 100 Mb/s，时延带宽积为 1000 b。</desc>
+  <rect width="560" height="138" fill="#fffdf8"/>
+  <g stroke="#314b61" stroke-width="2">
+    <path d="M74 76H486"/>
+    <rect x="16" y="55" width="58" height="42" rx="4" fill="#eef4f8"/>
+    <rect x="236" y="55" width="88" height="42" rx="4" fill="#dceeea"/>
+    <rect x="486" y="55" width="58" height="42" rx="4" fill="#eef4f8"/>
+  </g>
+  <g font-family="sans-serif" font-size="17" fill="#172c42" text-anchor="middle">
+    <text x="45" y="82">H1</text>
+    <text x="280" y="82">路由器</text>
+    <text x="515" y="82">H2</text>
+    <text x="155" y="56">100 Mb/s</text>
+    <text x="405" y="56">100 Mb/s</text>
+    <text x="155" y="105">时延带宽积 1000 b</text>
+    <text x="405" y="105">时延带宽积 1000 b</text>
+  </g>
+</svg>
