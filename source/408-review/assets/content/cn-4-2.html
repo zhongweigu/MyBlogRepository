@@ -1,0 +1,56 @@
+<div class="article-content">
+<h2 id="overview">一、TCP 概述</h2>
+<ul>
+<li><mark class="exam-key">面向连接、点对点</mark>。传输前建立连接，结束后释放。每条连接由一对套接字标识。</li>
+<li><mark class="exam-key">可靠交付</mark>。向应用提供无差错、不丢失、不重复、按序的字节流服务，连接失败时报告错误。</li>
+<li><mark class="exam-key">全双工</mark>。两个方向均可发送数据，各自维护序号和状态。</li>
+<li><mark class="exam-key">面向字节流</mark>。TCP 视应用交下来的数据为一串字节，应用写入边界需要应用协议自行识别。</li>
+</ul>
+<h2 id="header">二、TCP 首部</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-header.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-header.svg" data-caption="TCP 首部与 IPv4 封装"><img class="article-img" src="/408-review/assets/img/cn4-tcp-header.svg" alt="TCP 首部与 IPv4 封装"></a><figcaption>按讲义的六标志位布局标注。TCP 数据是 MSS 的计量对象，整个 TCP 报文段是 IP 的载荷。</figcaption></figure>
+<table><thead><tr><th>字段</th><th>位宽与判读</th></tr></thead><tbody>
+<tr><td>源端口、目的端口</td><td>各 16 位，定位传输层的两端。</td></tr>
+<tr><td>序号 seq</td><td>32 位，按字节编号，按模 2³² 循环。普通数据段写<strong>本段首个数据字节</strong>的编号，SYN 报文写初始序号。</td></tr>
+<tr><td>确认号 ack</td><td>32 位。<mark class="exam-key">ACK=1 时有效，ack=N 表示下一个期望收到的是字节 N</mark>，此前连续字节已收到。链路层有些题用 ACK<sub>n</sub> 表示确认帧 n，须按题意读。TCP 的 N 是字节序号。</td></tr>
+<tr><td>数据偏移</td><td>4 位，<mark class="exam-key">单位为 4 B，表示 TCP 首部长度</mark>。取值 5～15，对应 20～60 B。</td></tr>
+<tr><td>保留、标志位</td><td>讲义图六标志口径下为 6 位保留并置 0。现行 TCP 还定义了 ECE、CWR 等标志，按题图判读。常考六个标志见下表。</td></tr>
+<tr><td>窗口</td><td>16 位，本方通告自己的接收窗口，供对方设置发送窗口。未使用窗口扩大时，从确认号起允许的字节数为 0～65535。例如 ack=800、窗口=1000，通告范围为 800～1799。</td></tr>
+<tr><td>检验和</td><td>16 位，校验 TCP 首部和数据，并把 IP 伪首部纳入计算。IPv4 下伪首部中的协议号为 TCP 6（UDP 为 17），长度为 TCP 首部与数据之和。接收者也用伪首部计算，详算留到 UDP。</td></tr>
+<tr><td>紧急指针</td><td>16 位，是相对 seq 的偏移，仅 URG=1 时解释。</td></tr>
+<tr><td>选项和填充</td><td>合计最多 40 B，填充使首部长度是 4 B 的整数倍。常见选项包括 MSS、窗口扩大、时间戳等。</td></tr>
+</tbody></table>
+<table><thead><tr><th>标志</th><th>作用</th></tr></thead><tbody>
+<tr><td>URG</td><td>使紧急指针有效，提示接收端处理字节流中的紧急区域。</td></tr>
+<tr><td>ACK</td><td>使确认号有效。连接建立后的正常数据和控制报文段一般置 1。</td></tr>
+<tr><td>PSH</td><td>推送提示，例如交互式命令希望尽快送达应用。接收端尽快交付已有的按序数据。</td></tr>
+<tr><td>RST</td><td>复位异常连接，或拒绝无匹配连接的报文、拒绝建立连接。</td></tr>
+<tr><td>SYN</td><td>同步初始序号，主动请求 SYN=1、ACK=0，接受时回复 SYN=1、ACK=1。</td></tr>
+<tr><td>FIN</td><td>表示本方向发送完毕，另一方向仍可发送。</td></tr>
+</tbody></table>
+<p><strong>紧急指针怎样读。</strong>从 seq 加上指针偏移得到边界。RFC 9293 指向最后一个紧急字节<strong>的下一个字节</strong>，指针前的区域属于紧急数据。例：seq=1000、指针=3 时，边界为 1003，1000～1002 是本例的紧急前缀。若题目明定指向最后一个紧急字节，就把边界字节也算进去。紧急数据仍属于同一序号空间，交付以实现的紧急通知机制为准。</p>
+<h3 id="mss">MSS、MTU、分段与分片</h3>
+<table><thead><tr><th></th><th>TCP 分段</th><th>IPv4 分片</th></tr></thead><tbody>
+<tr><td>切什么</td><td>发送端把应用字节流切成数据段。<mark class="exam-key">MSS 只约束每段 TCP 数据</mark>，TCP/IP 首部另计。</td><td>把已经生成的 IP 数据报的数据区切片。<mark class="exam-key">MTU 限制能在某链路直接承载的整个 IP 包</mark>。</td></tr>
+<tr><td>在哪里做</td><td>发送端 TCP 在 IP 封装前决定段长。SYN 可通告本端愿接收的 MSS。</td><td>IPv4 在源端或路由器遇到出链路 MTU 限制时，DF=0 才可分片。DF=1 时丢弃并可回报需要分片。</td></tr>
+<tr><td>首部和编号</td><td>每段都带 TCP 首部，seq 指首个数据字节。</td><td>每片各有 IP 首部、同一 IP 标识、MF 与片偏移。TCP 首部已经在原 IP 数据中，各片不会复制 TCP 首部。</td></tr>
+<tr><td>接收方</td><td>按字节序号处理重排与缺口，向应用交付字节流。</td><td>目的端 IP 先重组原数据报，再把完整 TCP 报文段交给 TCP。丢片导致该 IP 数据报无法交付。</td></tr>
+</tbody></table>
+<p>例如 MTU=1500 B，IPv4 和 TCP 固定首部各 20 B，常见通告 MSS 为 1460 B。发送时还须考虑路径 MTU 和实际选项长度，例如 TCP 首部有 12 B 额外选项时，这条 1500 B 路径上单段最多装 1448 B 数据。</p>
+<h2 id="reliability">三、可靠传输</h2>
+<p>TCP 用<strong>检验、序号、确认和重传</strong>实现可靠传输。检验失败的段被丢弃。接收方可暂存失序数据，填补缺口后按序交付。</p>
+<ul><li><strong>累积确认。</strong>seq=1000、数据 200 B，且此前没有缺口时，回复 ack=1200。丢失 1200 开始的数据时，收到再往后的段也不能让累计确认号越过缺口。</li><li><strong>捎带确认。</strong>反向有数据时，可在同一个报文段中发送本方向数据，同时用 ACK=1 和 ack 确认对方的数据。窗口和 seq 仍属于发出该段的一方。</li><li><strong>超时重传。</strong>等待确认超过 RTO 时重传最早未确认的数据。教学可按未确认段理解计时，典型 TCP 用计时器跟踪最早的未确认数据。</li><li><strong>快重传。</strong>缺口后的段陆续到达，接收端重复报告同一个 ack。<mark class="exam-key">三个冗余 ACK 触发快重传，加上先前正常推进的一次 ACK，共收到四个相同确认号的 ACK</mark>。</li></ul>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-fast-retransmit.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-fast-retransmit.svg" data-caption="丢段后相同确认号累计到四次"><img class="article-img" src="/408-review/assets/img/cn4-tcp-fast-retransmit.svg" alt="丢段后相同确认号累计到四次"></a><figcaption>图中每段数据 100 B。接收端原本期望字节 200，后续三个失序段各触发一个 ack=200，发送端无需等到超时。</figcaption></figure>
+<h2 id="handshake">四、三次握手建立连接</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-handshake.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-handshake.svg" data-caption="三次握手的状态与携带字段"><img class="article-img" src="/408-review/assets/img/cn4-tcp-handshake.svg" alt="三次握手的状态与携带字段"></a><figcaption>时间向下，箭头从发送者指向接收者。蓝框是客户状态，绿框是服务端状态。x、y 分别是两端的初始序号。</figcaption></figure>
+<ol><li>A 主动打开，发 SYN=1、seq=x，从 CLOSED 进入 SYN-SENT。B 被动打开后在 LISTEN。</li>
+<li>B 收到 SYN 并接受，记录连接状态，回 SYN=1、ACK=1、seq=y、ack=x+1，进入 SYN-RCVD。</li>
+<li>A 收到后回 ACK=1、seq=x+1、ack=y+1，并进入 ESTABLISHED。B 收到有效 ACK 后才进入 ESTABLISHED。第三步可携带数据，纯 ACK 不占用序号。</li></ol>
+<p>按图的普通建连口径，前两步无应用数据，但 <mark class="exam-key">SYN 各占 1 个序号</mark>。第三步确认了 B 的初始序号，也让 B 知道自己的 SYN 已被 A 收到。</p>
+<h2 id="close">五、四次挥手释放连接</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-close.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-close.svg" data-caption="四次挥手的状态与携带字段"><img class="article-img" src="/408-review/assets/img/cn4-tcp-close.svg" alt="四次挥手的状态与携带字段"></a><figcaption>沿用 u、v、w。第一段按讲义只标 FIN 和 seq。已建立连接中该段通常也携带有效 ACK。图示 FIN 不带数据。</figcaption></figure>
+<ol><li>C 主动关闭发送方向，发 FIN=1、seq=u，进入 FIN-WAIT-1。S 收到后进入 CLOSE-WAIT。</li>
+<li>S 回 ACK=1、seq=v、ack=u+1。C 收到后进入 FIN-WAIT-2。连接半关闭，S 仍可向 C 发送数据，所以自己的下一序号可从 v 继续推进到 w。</li>
+<li>S 完成发送后发 FIN=1、ACK=1、seq=w、ack=u+1，进入 LAST-ACK。</li>
+<li>C 回 ACK=1、seq=u+1、ack=w+1，进入 TIME-WAIT。S 收到后进入 CLOSED，C 经过 2MSL 后关闭。若 S 未收到最终 ACK 而重发 FIN，C 在等待期间还能再确认。</li></ol>
+<p><mark class="exam-key">FIN 即使不带数据也占 1 个序号</mark>。如果 FIN 随 L 字节数据发出，确认时还要加上 L，即 ack=seq+L+1。没有待发数据时，对第一个 FIN 的确认可跟自己的 FIN 合并。<strong>2MSL</strong> 让旧连接的延时报文有机会消失，也留出回复重传 FIN 的时间。MSL 是报文段最大生存时间，截图中 1600 ms 属于特定取值下的示例，计算按题设。</p>
+</div>
