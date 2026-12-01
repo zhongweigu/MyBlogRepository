@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 271" role="img" aria-labelledby="title">
+  <title id="title">C/S 和 P2P 的业务通信路径</title>
+  <rect width="520" height="271" fill="#fffdf8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#314b61"/></marker>
+  </defs>
+  <g font-family="sans-serif" font-size="16" fill="#172d40" text-anchor="middle">
+    <text x="128" y="29" font-size="17" fill="#172d40" text-anchor="middle">客户/服务器（C/S）</text>
+    <text x="391" y="29" font-size="17" fill="#172d40" text-anchor="middle">对等模型（P2P）</text>
+    <path d="M260 18V249" fill="none" stroke="#b7bec6" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="83" y="54" width="90" height="38" fill="#faebcb" stroke="#314b61" stroke-width="1.5"/>
+    <text x="128.0" y="78.28" font-size="16" fill="#172d40" text-anchor="middle">服务器</text>
+    <rect x="24" y="169" width="87" height="38" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="67.5" y="193.28" font-size="16" fill="#172d40" text-anchor="middle">客户端 A</text>
+    <rect x="145" y="169" width="87" height="38" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="188.5" y="193.28" font-size="16" fill="#172d40" text-anchor="middle">客户端 B</text>
+    <path d="M65 163L105 99" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M119 99L79 163" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M190 163L151 99" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M165 99L204 163" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <text x="128" y="135" font-size="13" fill="#983c2d" text-anchor="middle">请求 / 响应</text>
+    <text x="128" y="237" font-size="15" fill="#172d40" text-anchor="middle">客户端向服务器请求</text>
+    <rect x="352" y="54" width="83" height="38" fill="#dceeea" stroke="#314b61" stroke-width="1.5"/>
+    <text x="393.5" y="78.28" font-size="16" fill="#172d40" text-anchor="middle">Peer A</text>
+    <rect x="291" y="169" width="83" height="38" fill="#dceeea" stroke="#314b61" stroke-width="1.5"/>
+    <text x="332.5" y="193.28" font-size="16" fill="#172d40" text-anchor="middle">Peer B</text>
+    <rect x="413" y="169" width="83" height="38" fill="#dceeea" stroke="#314b61" stroke-width="1.5"/>
+    <text x="454.5" y="193.28" font-size="16" fill="#172d40" text-anchor="middle">Peer C</text>
+    <path d="M373 99L339 162" fill="none" stroke="#314b61" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M416 99L448 162" fill="none" stroke="#314b61" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M382 188H405" fill="none" stroke="#314b61" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <text x="393" y="135" font-size="13" fill="#983c2d" text-anchor="middle">上传 / 下载</text>
+    <text x="393" y="237" font-size="15" fill="#172d40" text-anchor="middle">节点直接交换文件分块</text>
+  </g>
+</svg>

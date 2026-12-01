@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 577" role="img" aria-labelledby="title">
+  <title id="title">DNS 全递归与常见迭代的查询时序</title>
+  <rect width="540" height="577" fill="#fffdf8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#314b61"/></marker>
+  </defs>
+  <g font-family="sans-serif" font-size="16" fill="#172d40" text-anchor="middle">
+    <text x="270" y="26" font-size="18" fill="#172d40" text-anchor="middle">全递归：请求逐级委托</text>
+    <rect x="15" y="39" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="58.0" y="59.62" font-size="14" fill="#172d40" text-anchor="middle">主机</text>
+    <path d="M58 71V268" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="123" y="39" width="86" height="32" fill="#dceeea" stroke="#314b61" stroke-width="1.5"/>
+    <text x="166.0" y="59.62" font-size="14" fill="#172d40" text-anchor="middle">本地解析器</text>
+    <path d="M166 71V268" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="231" y="39" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="274.0" y="59.62" font-size="14" fill="#172d40" text-anchor="middle">根</text>
+    <path d="M274 71V268" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="339" y="39" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="382.0" y="59.62" font-size="14" fill="#172d40" text-anchor="middle">顶级域</text>
+    <path d="M382 71V268" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="447" y="39" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="490.0" y="59.62" font-size="14" fill="#172d40" text-anchor="middle">区权威</text>
+    <path d="M490 71V268" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path d="M58 93H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="64.0" y="76" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="112.0" y="88" font-size="12" fill="#172d40" text-anchor="middle">① 递归</text>
+    <path d="M166 116H274" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="172.0" y="99" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="220.0" y="111" font-size="12" fill="#172d40" text-anchor="middle">② 递归</text>
+    <path d="M274 139H382" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="280.0" y="122" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="328.0" y="134" font-size="12" fill="#172d40" text-anchor="middle">③ 递归</text>
+    <path d="M382 162H490" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="388.0" y="145" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="436.0" y="157" font-size="12" fill="#172d40" text-anchor="middle">④ 递归</text>
+    <path d="M490 185H382" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="388.0" y="168" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="436.0" y="180" font-size="12" fill="#983c2d" text-anchor="middle">⑤ 答案</text>
+    <path d="M382 208H274" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="280.0" y="191" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="328.0" y="203" font-size="12" fill="#983c2d" text-anchor="middle">⑥ 答案</text>
+    <path d="M274 231H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="172.0" y="214" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="220.0" y="226" font-size="12" fill="#983c2d" text-anchor="middle">⑦ 答案</text>
+    <path d="M166 254H58" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="64.0" y="237" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="112.0" y="249" font-size="12" fill="#983c2d" text-anchor="middle">⑧ 答案</text>
+    <text x="270" y="300" font-size="18" fill="#172d40" text-anchor="middle">常见方式：本地解析器追踪引荐</text>
+    <rect x="15" y="313" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="58.0" y="333.62" font-size="14" fill="#172d40" text-anchor="middle">主机</text>
+    <path d="M58 345V542" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="123" y="313" width="86" height="32" fill="#dceeea" stroke="#314b61" stroke-width="1.5"/>
+    <text x="166.0" y="333.62" font-size="14" fill="#172d40" text-anchor="middle">本地解析器</text>
+    <path d="M166 345V542" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="231" y="313" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="274.0" y="333.62" font-size="14" fill="#172d40" text-anchor="middle">根</text>
+    <path d="M274 345V542" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="339" y="313" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="382.0" y="333.62" font-size="14" fill="#172d40" text-anchor="middle">顶级域</text>
+    <path d="M382 345V542" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <rect x="447" y="313" width="86" height="32" fill="#e9f0f7" stroke="#314b61" stroke-width="1.5"/>
+    <text x="490.0" y="333.62" font-size="14" fill="#172d40" text-anchor="middle">区权威</text>
+    <path d="M490 345V542" fill="none" stroke="#8697a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path d="M58 367H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="64.0" y="350" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="112.0" y="362" font-size="12" fill="#172d40" text-anchor="middle">① 递归</text>
+    <path d="M166 390H274" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="172.0" y="373" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="220.0" y="385" font-size="12" fill="#172d40" text-anchor="middle">② 查根</text>
+    <path d="M274 413H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="172.0" y="396" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="220.0" y="408" font-size="12" fill="#983c2d" text-anchor="middle">③ 顶级域引荐</text>
+    <path d="M166 436H382" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="226.0" y="419" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="274.0" y="431" font-size="12" fill="#172d40" text-anchor="middle">④ 查顶级域</text>
+    <path d="M382 459H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="226.0" y="442" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="274.0" y="454" font-size="12" fill="#983c2d" text-anchor="middle">⑤ 区权威引荐</text>
+    <path d="M166 482H490" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="280.0" y="465" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="328.0" y="477" font-size="12" fill="#172d40" text-anchor="middle">⑥ 查区权威</text>
+    <path d="M490 505H166" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="280.0" y="488" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="328.0" y="500" font-size="12" fill="#983c2d" text-anchor="middle">⑦ 最终答案</text>
+    <path d="M166 528H58" fill="none" stroke="#314b61" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="64.0" y="511" width="96" height="15" fill="#fffdf8" stroke="none" stroke-width="1.5"/>
+    <text x="112.0" y="523" font-size="12" fill="#983c2d" text-anchor="middle">⑧ 最终答案</text>
+    <text x="270" y="566" font-size="14" fill="#172d40" text-anchor="middle">时间向下 · 回应不计为另一条查询</text>
+  </g>
+</svg>

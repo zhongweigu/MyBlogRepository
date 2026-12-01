@@ -1,0 +1,42 @@
+<div class="article-content">
+<p><strong>DNS（域名系统）</strong>是分布式的层次命名系统。它把便于人记忆的名字解析为网络通信所需的地址，也可查询邮件服务器、别名、委派等记录。DNS 查询采用 <strong>C/S</strong> 模型。普通查询常用 <mark class="exam-key">UDP 53</mark>，传统 DNS 也支持 <strong>TCP 53</strong>，例如 UDP 响应被截断后可改用 TCP，区传送也使用 TCP。</p>
+
+<h2 id="namespace">一、从右向左读域名</h2>
+<p>域名空间是一棵树，根写作 <code>.</code>。以 <code>mail.cctv.com.</code> 为例，从根往下依次是 <code>com</code>（顶级）、<code>cctv</code>（二级）、<code>mail</code>（三级）。末尾的根点在日常写法中通常省略。<code>.com</code>、<code>.org</code>、<code>.edu</code> 是常见通用顶级域，<code>.cn</code>、<code>.uk</code> 是国家或地区顶级域。例如在 <code>www.126.com.cn.</code> 中，从右往左读作根、<code>cn</code>、<code>com</code>、<code>126</code>、<code>www</code>，其中 <code>com</code> 在这个名字里是二级标签。</p>
+
+<h2 id="zones">二、域、区与委派</h2>
+<p><strong>域</strong>是<mark class="exam-key">某节点及其全部后代组成的子树</mark>。例如 <code>abc.com.</code> 域包含 <code>x.abc.com.</code> 和 <code>y.abc.com.</code> 及两者所有后代。<strong>区</strong>是一份权威管理的数据范围，<mark class="exam-key">从区顶点到各处委派边界为止</mark>。一个域可以整体设成一个区，也可以把部分子域委派出去。委派后，父区保留指向子区的 NS 委派记录及必要的地址胶水记录，子区的权威服务器负责子区内的记录。</p>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn5-dns-zones.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn5-dns-zones.svg" data-caption="同一 DNS 域的两种划区方式"><img class="article-img" src="/408-review/assets/img/cn5-dns-zones.svg" alt="abc.com 域的范围始终相同。可以让父区包含 y 及其后代，也可以将 y.abc.com 委派成独立子区。"></a>
+  <figcaption>两幅图的域范围相同。右图增加一次委派，父区对 y 分支提供指路，子区提供该分支的权威记录。</figcaption>
+</figure>
+<p>查 <code>t.y.abc.com.</code> 时，假设无缓存、从根出发、引荐中有下一跳地址，也没有别名或重试。<strong>未委派</strong>时，本地解析器查根、<code>.com</code>、<code>abc.com</code> 权威，共 <strong>3 次</strong>。<strong>委派且父区只返回子区引荐</strong>时，还要查 <code>y.abc.com</code> 权威，共 <strong>4 次</strong>。这里数的是<strong>本地解析器发往外部的请求</strong>。</p>
+<p>两个区可以由同一个权威服务器托管，也可以由不同服务器托管。一台服务器可以权威回答多个区，一个区也可由多台权威服务器共同提供服务。若父子区的共同权威服务器收到完整查询名即可给出子区的最终答案，就不必另发一次查询。若实际得到的是引荐，就还要继续查。<mark class="exam-key">按实际要访问的服务器与返回的内容计数，域名标签数只用于判断可能的层级</mark>。缓存命中最终记录可直接返回，缓存只有某级委派时也可能跳过根或中间层。</p>
+
+<h2 id="servers">三、四类服务器各知道什么</h2>
+<div class="article-table" tabindex="0" role="region" aria-label="DNS 域名服务器职责">
+  <table>
+    <thead><tr><th>角色</th><th>负责的数据或服务</th><th>查 www.abc.com 时的典型动作</th></tr></thead>
+    <tbody>
+      <tr><td>根域名服务器</td><td>根区的权威服务器，发布各顶级域的委派信息。</td><td>返回 <code>.com</code> 的 NS 和相关地址信息，给解析器指路。</td></tr>
+      <tr><td>顶级域名服务器</td><td>对某个顶级域的区有权威，管理该区的数据和下级域的委派。</td><td><code>.com</code> 的服务器通常返回 <code>abc.com</code> 的委派。若所查记录就在其权威区内，可以直接给答案。</td></tr>
+      <tr><td>权限域名服务器（权威域名服务器）</td><td>发布所托管区的权威记录，例如 A、AAAA、MX 等，负责区内需要公布的名字，并可提供已委派子区的引荐。</td><td><code>abc.com</code> 的权威可直接返回区内 <code>www.abc.com</code> 的地址记录。</td></tr>
+      <tr><td>本地域名服务器（通常为递归解析器）</td><td>主机发起 DNS 查询的第一站，通常由网络配置指定，利用缓存并代主机取得答案。</td><td>先查本地可用记录或缓存。未命中时追踪外部引荐，再把结果返回给主机。</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>根、顶级域和普通区服务器都能对各自管理的区给出权威响应。本地解析器是按服务角色划分，可以不在主机所在的局域网，也可以和某个区的权威服务器部署在同一设备上。教材说的 <strong>13 个根服务器</strong>指 A 到 M 共 13 个逻辑标识，实际由全球多处实例提供服务。</p>
+
+<h2 id="resolution">四、递归和迭代，谁发下一条请求</h2>
+<p><strong>递归查询</strong>把查找任务交给被查询方。被查询方对这一请求返回最终答案或失败结果，需要继续查询时由它负责。<strong>迭代查询</strong>由查询者负责追踪。当被查服务器只有委派信息时，它返回下一站的引荐，查询者据此另发请求。两者的区别可以用一句话记住，<mark class="exam-key">递归看被询问方怎样代查，迭代看原查询者怎样继续查</mark>。</p>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn5-dns-resolution.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn5-dns-resolution.svg" data-caption="DNS 递归查询和迭代查询时序"><img class="article-img" src="/408-review/assets/img/cn5-dns-resolution.svg" alt="全递归示例中主机、本地、根、顶级域逐层发请求，答案沿原路返回。典型实际流程中主机递归问本地，本地分别向根、顶级域和权威服务器发起迭代查询。"></a>
+  <figcaption>时间向下。上图用于理解全递归题设，下图对应常见解析部署。每条请求箭头计一次查询，回复箭头不另计。</figcaption>
+</figure>
+<ol>
+  <li><strong>全递归的教材模型。</strong>主机问本地，本地问根，根代查 <code>.com</code>，<code>.com</code> 再代查 <code>abc.com</code> 权威。查到后沿原路返回。主机发 1 条，本地也只发 1 条，根和顶级域服务器各自发出的请求不归到本地名下。</li>
+  <li><strong>常见部署。</strong><mark class="exam-key">主机 → 本地通常用递归，本地 → 外部权威通常用迭代</mark>。主机把 <code>www.abc.com</code> 交给本地。本地向根查询并收到 <code>.com</code> 引荐，再向 <code>.com</code> 查询并收到 <code>abc.com</code> 的引荐，最后向该区权威查询并得到地址。本地把结果回给主机，并按有效期缓存。这时主机发 1 条，本地对外发 3 条。</li>
+  <li><strong>计数先看起点。</strong>主机自己的缓存命中，可能连本地解析器都不用问。本地解析器的最终记录命中时，它对外发 <strong>0 条</strong>，但主机到本地的请求可以依然发生。题目只问本地域名服务器发出的次数时，从本地的出站查询数起。求 RTT 时再按题设计入需要计时的链路和应用交互。</li>
+</ol>
+<p>区、委派和查询方式见 <a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034</a>。TCP 支持见 <a href="https://datatracker.ietf.org/doc/html/rfc7766">RFC 7766</a>，根服务器标识见 <a href="https://www.iana.org/domains/root/servers">IANA</a>。</p>
+</div>
