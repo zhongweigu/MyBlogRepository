@@ -1,0 +1,43 @@
+<div class="article-content">
+<p>做 IPv4 转发题，每一跳写出三项：<mark class="exam-key">最终目的 IP、所选出接口、本跳实际接收者</mark>。先按目的 IP 查路，再用 ARP 找本跳接收者的 MAC。以下采用普通以太网、单播及无 NAT 场景。</p>
+<h2 id="topology">一、读拓扑与转发表</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-forward-topology.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-forward-topology.svg" data-caption="三个 /26 网段与两个路由器"><img class="article-img" src="/408-review/assets/img/cn3-forward-topology.svg" alt="三个 /26 网段与两个路由器"></a><figcaption>沿用《3-分组转发过程》中的接口和主机地址。每个蓝框是一段局域网，交换机省略。H1 的默认网关为 N1 上的 R1 接口。</figcaption></figure>
+<table><thead><tr><th>R1 的目的前缀</th><th>交付方式</th><th>出口</th></tr></thead><tbody>
+<tr><td>128.1.2.192/26</td><td>直连 N1</td><td>接口 0</td></tr><tr><td>128.1.2.128/26</td><td>直连 N2</td><td>接口 1</td></tr><tr><td>128.1.3.64/26</td><td>经 R2 的 128.1.2.130</td><td>接口 1</td></tr>
+</tbody></table>
+<h2 id="host">二、主机判断：直接交付，还是先交网关？</h2>
+<p>对本机 IP 和目的 IP 分别与<strong>本接口的掩码</strong>按位与。结果相同，目的主机在本子网，查缓存或 ARP 得到目的主机 MAC 后直接封装。例：H1 发给 N1 中假设的 128.1.2.195，二者算出同一个 128.1.2.192，交换机按目的 MAC 转发，全程没有路由器减 TTL。</p>
+<p>讲义主例：H1 的地址是 <code>128.1.2.194/26</code>，H2 为 <code>128.1.2.132</code>。掩码为 <code>255.255.255.192</code>，前三个八位组全部保留，最后一组如下：</p>
+<table><thead><tr><th>末字节</th><th>与掩码 11000000 相与</th><th>归属</th></tr></thead><tbody>
+<tr><td>194 = 11000010</td><td>11000000 = 192</td><td>N1</td></tr>
+<tr><td>132 = 10000100</td><td>10000000 = 128</td><td>N2</td></tr>
+</tbody></table>
+<p>网络地址不同。假定没有更具体的主机静态路由，H1 选择默认网关 <code>128.1.2.193</code>，解析 R1 接口 0 的 MAC。发出的帧以 R1 为本跳接收者，<mark class="exam-key">IPv4 目的地址仍然是 H2 的 128.1.2.132</mark>。若没有任何适用路由，主机本地报告不可达。</p>
+<h2 id="lookup">三、路由器查表：先匹配，再选最长</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-forward-decision.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-forward-decision.svg" data-caption="路由查找与交付分支"><img class="article-img" src="/408-review/assets/img/cn3-forward-decision.svg" alt="路由查找与交付分支"></a><figcaption>出接口和本跳接收者由转发表确定；ARP 在该接口所在的链路完成。</figcaption></figure>
+<ol>
+<li>从 IPv4 首部取最终目的地址 <code>D</code>。目的确为本路由器自己的接口地址时交给本机协议栈。对其他可转发单播地址继续查表。</li>
+<li>对每个候选前缀 <code>P/n</code>，用该表项自己的掩码 <code>M(n)</code> 计算 <code>D AND M(n)</code>，等于 <code>P</code> 才算匹配。手算时可依前缀长度从大到小检查，首个命中就是最长匹配。若表未排序，须比较全部命中项。</li>
+<li><mark class="exam-key">/32 特定主机路由只匹配一个完整的目的 IP</mark>，命中即优先。普通网络前缀之间取最长。<mark class="exam-key">默认路由 0.0.0.0/0 匹配任何 IPv4 地址</mark>，因此只在没有更长匹配时使用。没有任何匹配则丢弃，通常按 ICMP 规则向源端报告目的网络不可达。</li>
+<li>直连项在出接口解析 <code>D</code> 的 MAC。间接项先取网关地址，在出接口解析<strong>下一跳路由器</strong>的 MAC。题表若只写 R2，应找 R2 在共同链路上的接口地址。</li>
+</ol>
+<p>例如附加 <code>128.1.2.132/32 → R2</code> 后，发往 .132 就按该主机路由走 R2，而原来直连的 <code>128.1.2.128/26</code> 仍覆盖其他相符地址。又如 <code>203.0.113.8</code> 匹配不到原表三项，只有配置了 <code>/0</code> 才按默认下一跳发，否则丢弃。</p>
+<h2 id="walk">四、沿拓扑逐跳走两遍</h2>
+<h3>H1 → H2：从 R1 直接交付</h3>
+<p>R1 取出目的 IP <code>128.1.2.132</code>，独立执行查表。三条候选都是 /26，按位与结果都是 <code>128.1.2.128</code>，所以只命中第二项，走接口 1 直接交付 H2。R1 解析 H2 的 MAC，以自己的接口 1 MAC 为源 MAC 发新帧。R2 虽然也在 N2，此包无需经过 R2。</p>
+<h3>H1 → H3：R1 先交 R2，R2 再直接交付</h3>
+<p>H1 用 /26 算出 H3 属于 <code>128.1.3.64/26</code>，不在 N1，先把帧发给 R1。R1 算出 <code>66 AND 192 = 64</code>，命中第三项，在 N2 解析 R2 的 <code>128.1.2.130</code>。R2 收到后以相同目的 IP 查自己的表，命中直连 N3，于是解析 H3 的 <code>128.1.3.66</code> 并发帧。</p>
+<table><thead><tr><th>分组</th><th>发送者与链路</th><th>ARP 查询地址（缓存未命中时）</th><th>帧目的 MAC</th></tr></thead><tbody>
+<tr><td>到 H2 或 H3</td><td>H1 → N1</td><td>128.1.2.193</td><td>R1 接口 0</td></tr>
+<tr><td>到 H2</td><td>R1 → N2</td><td>128.1.2.132</td><td>H2</td></tr>
+<tr><td>到 H3</td><td>R1 → N2</td><td>128.1.2.130</td><td>R2 的 N2 侧接口</td></tr>
+<tr><td>到 H3</td><td>R2 → N3</td><td>128.1.3.66</td><td>H3</td></tr>
+</tbody></table>
+<p><mark class="exam-key">普通路由转发保持源、目的 IP；每跳重新封装源、目的 MAC</mark>。源 MAC 属于发送设备的本跳出接口，目的 MAC 属于本跳接收设备。经过 R1、R2 时 TTL 分别减 1，并更新 IPv4 首部校验和。</p>
+<h2 id="exceptions">五、查表成功也可能发不出去</h2>
+<ul>
+<li><strong>TTL 不够。</strong>路由器先减 1，再决定转发。TTL=1 的包减到 0 就丢弃，适用时返回 ICMP 时间超过。</li>
+<li><strong>分组长于出链路 MTU。</strong>DF=0 且能分片时按出链路 MTU 分片；DF=1 时丢弃，适用时报告 ICMP 需要分片。</li>
+<li><strong>出链路下一跳解析失败。</strong>先查缓存；未命中则在出链路发 ARP 请求。等待解析后仍得不到 MAC，就无法完成该跳发送。与“转发表无匹配”区分。</li>
+</ul>
+</div>
