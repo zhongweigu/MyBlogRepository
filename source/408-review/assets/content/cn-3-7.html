@@ -1,0 +1,42 @@
+<div class="article-content">
+<p>RIP 和 OSPF 都是自治系统内部使用的路由选择协议。区别在交换的内容：<mark class="exam-key">RIP 通告自己算出的距离，OSPF 通告链路状态，各路由器据此自己算路</mark>。</p>
+<h2 id="compare">一、RIP 与 OSPF 对照</h2>
+<table><thead><tr><th>项目</th><th>RIP</th><th>OSPF（以 IPv4 的 OSPFv2 为例）</th></tr></thead><tbody>
+<tr><td>算法</td><td>距离向量，按跳数</td><td>链路状态，按累计路径代价运行 SPF</td></tr>
+<tr><td>发送范围</td><td>仅与相邻路由器交换</td><td>与邻居交换并沿邻接关系洪泛，区域内 LSA 传播到该区域</td></tr>
+<tr><td>发送内容</td><td>周期通告整张可通告的路由表，受水平分割等规则限制</td><td>本地产生的局部链路状态等 LSA，接收方也转发其他路由器产生的 LSA</td></tr>
+<tr><td>何时更新</td><td>约 30 s 周期交换，也支持触发更新</td><td>链路状态变化触发更新，另有 Hello 和 LSA 定期刷新</td></tr>
+<tr><td>封装</td><td><mark class="exam-key">应用层协议，UDP 520</mark></td><td><mark class="exam-key">网络层控制协议，直接封装于 IP，协议号 89</mark></td></tr>
+</tbody></table>
+<h2 id="rip-update">二、RIP 怎样更新路由表</h2>
+<p>每个路由器维护目的网络、距离、下一跳。按 408 口径，<mark class="exam-key">直接交付的距离为 1，15 是最大可达距离，16 代表不可达</mark>。因此 RIP 实现简单，适用范围受跳数限制。</p>
+<ol><li>收到邻居 X 的通告后，对目的网络 N 生成一条经 X 的候选路由。候选下一跳设为 X，距离取通告距离加 1，最多为 16。</li>
+<li>表中没有 N，且候选可达，就新增。</li><li>表中到 N 的下一跳就是 X，<mark class="exam-key">按 X 的新距离更新，变大也更新</mark>。距离变成 16 时标为不可达。</li><li>原下一跳是别的邻居，比较候选距离，严格更短才替换（基本做题口径）。</li><li>经原邻居学到的路由约 180 s 未获刷新时标为 16，随后按清除计时移除。</li></ol>
+<p>比如 X 通告到 N 距离 4。候选是经 X、距离 5。若原表是经 X、距离 3，就更新为 5；若是经 Y、距离 3，就保留经 Y。</p>
+<h3 id="rip-loop">坏消息传得慢：数到无穷</h3>
+<p>设 R2—R3—N，N 最初直连 R3。以下用关闭防环措施、且 R2 的旧通告先到达的简化场景：</p>
+<table><thead><tr><th>事件</th><th>R3 到 N</th><th>R2 到 N</th></tr></thead><tbody>
+<tr><td>正常时</td><td>直连，1</td><td>经 R3，2</td></tr>
+<tr><td>R3 发现到 N 的链路断开</td><td>不可达，16</td><td>仍记旧路由 2</td></tr>
+<tr><td>R2 先把旧距离 2 告诉 R3</td><td>误信经 R2 可达，3</td><td>仍经 R3，2</td></tr>
+<tr><td>R3 通告 3，R2 更新后又通告 4</td><td>从 3 变为 5</td><td>经 R3，4</td></tr>
+<tr><td>后续重复</td><td>与 R2 互指，距离继续升高</td><td>直到达到 16</td></tr>
+</tbody></table>
+<p>R2 的距离本来就依赖 R3，通告中只有距离，没有完整路径，R3 看不出 R2 的路径会绕回自己。<mark class="exam-key">触发更新</mark>可提前通告断链；<strong>水平分割</strong>避免向学来该路由的邻居再通告它，<strong>毒性逆转</strong>则向该邻居通告距离 16。它们能抑制此类两节点环路，复杂拓扑仍可能产生暂时环路。</p>
+<h2 id="ospf-areas">三、OSPF 的区域、LSDB 与选路</h2>
+<p><strong>自治系统（AS）</strong>由一个管理主体按共同路由策略运营。OSPF 将 AS 内部拓扑划成多个<strong>区域</strong>，以 <code>0.0.0.0</code>（Area 0）为骨干。<strong>区域边界路由器（ABR）</strong>连接多个区域，维护所连各区的 LSDB。<strong>自治系统边界路由器（ASBR）</strong>把外部路由引入 OSPF 域。两个角色可以由同一台路由器承担。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ospf-areas.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ospf-areas.svg" data-caption="OSPF 区域、骨干和两种边界路由器"><img class="article-img" src="/408-review/assets/img/cn3-ospf-areas.svg" alt="OSPF 区域、骨干和两种边界路由器"></a><figcaption>顺着图看两个范围：区域 1 内部的拓扑 LSA 在本区传播，跨区可达信息由 ABR 经骨干通告给其他区域。图下方的 ASBR 负责引入外部路由。</figcaption></figure>
+<p>以区内 Router-LSA 为例，新 LSA 在区内经邻接逐跳传播，到达该区所有路由器。ABR 根据区内结果生成跨区摘要通告。常规跨区业务也经骨干转发。<mark class="exam-key">同一区域同步到一致的区域 LSDB，每台路由器以自己为根运行 Dijkstra</mark>，得到最短路径树，再生成该去哪些前缀、走哪个下一跳的路由表。因此共享拓扑的路由器也可有不同的下一跳。</p>
+<p>可以为接口设定代价，路径按代价之和比较，等价的多条路径可负载均衡。OSPFv2 支持报文鉴别，路由通告携带掩码，支持 VLSM 和 CIDR。</p>
+<h2 id="ospf-sync">四、五种分组怎样同步 LSDB</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ospf-sync.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ospf-sync.svg" data-caption="从 Hello 到 LSA 确认"><img class="article-img" src="/408-review/assets/img/cn3-ospf-sync.svg" alt="从 Hello 到 LSA 确认"></a><figcaption>图中两台路由器建立邻接。DBD 交换摘要，LSR 点名要哪些条目，LSU 携带完整 LSA。另一方向缺条目时也可发起请求。</figcaption></figure>
+<table><thead><tr><th>类型</th><th>分组与用途</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Hello</strong>，发现并维持邻居。看到对方的 Hello 列出自己，确认双向可达；超过失效时间未收到 Hello 则判邻居失效。</td></tr>
+<tr><td>2</td><td><strong>DBD（数据库描述）</strong>，交换 LSDB 中 LSA 的首部摘要，找出缺失或过旧的条目。</td></tr>
+<tr><td>3</td><td><strong>LSR（链路状态请求）</strong>，向邻居请求这些条目的完整 LSA。</td></tr>
+<tr><td>4</td><td><strong>LSU（链路状态更新）</strong>，携带一条或多条完整 LSA，可用于回应请求和洪泛。</td></tr>
+<tr><td>5</td><td><strong>LSAck（链路状态确认）</strong>，确认收到相应 LSA，可靠洪泛时也要确认。协议还允许隐式确认，未获确认的 LSA 可重传。</td></tr>
+</tbody></table>
+<p>初始时，路由器只掌握本地链路，Hello 让它发现直连邻居。需要建立邻接的邻居再交换 DBD 并各自比较 LSDB，随后请求、接收并确认缺失的 LSA。LSA 是链路状态通告，LSU 是装载 LSA 的 OSPF 分组。链路状态变化后源路由器产生新 LSA，由相邻路由器按洪泛范围继续传播。</p>
+<p>比较同一条 LSA 的实例时，<mark class="exam-key">序号越大越新</mark>，相同序号还要比较校验和和年龄。正常运行时，<mark class="exam-key">自发 LSA 每 30 分钟刷新，最大年龄 60 分钟</mark>。因此拓扑不变也会看到 LSU，定期 Hello 同样一直存在。</p>
+</div>
