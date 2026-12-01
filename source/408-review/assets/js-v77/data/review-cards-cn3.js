@@ -1,0 +1,540 @@
+export const CN3_CARDS = [
+  {
+    "id": "T-CN3-001",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "比较",
+    "title": "四种交换方式",
+    "question": "四种交换方式各以什么为转发单位？哪两种需要建立连接？哪些可以流水传送分组？",
+    "answer": "电路预建并预留资源，连续传送比特流；报文逐站收齐整份再转发。虚电路预建逻辑路径、按虚电路号转发；数据报按目的地址独立转发。两种分组方式均可流水传输。",
+    "goal": "按连接、转发单位和寻址依据辨析四种方式。",
+    "checkpoints": [
+      "电路与虚电路均有建立阶段",
+      "整份报文与单个分组的等待粒度不同",
+      "虚电路号与数据报目的地址"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "switch",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-002",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "异构网络互连",
+    "question": "IP 分组从以太网经路由器进入另一种链路时，旧帧和分组分别怎样处理？",
+    "answer": "路由器解除入链路的帧封装，检查网络层首部并选择出口，再用出链路的帧格式封装。两段链路可采用不同地址和 MTU。",
+    "goal": "逐跳更换链路层封装，以共同的网络层协议贯通路径。",
+    "checkpoints": [
+      "逐跳更换链路层封装",
+      "以共同的网络层协议贯通路径"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "interconnect",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-003",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "比较",
+    "title": "路由与转发",
+    "question": "路由协议收敛与路由器收到一个 IP 分组，各属于哪个平面？",
+    "answer": "路由协议在控制平面维护可达性并影响转发表；数据平面按目的地址匹配转发表，选择下一跳或输出接口。",
+    "goal": "路由选择生成到达信息，转发按现有表项处理当前分组。",
+    "checkpoints": [
+      "路由选择生成到达信息",
+      "转发按现有表项处理当前分组"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "router",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-004",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "虚电路",
+    "question": "虚电路为什么能在数据阶段用短标识转发？相邻两跳的标识必须相同吗？",
+    "answer": "建立时沿途安装映射。交换结点用入接口和入虚电路号查出接口与出虚电路号，标识可逐跳改变；释放时删除状态。",
+    "goal": "建立、传输、释放；中间结点保存连接状态。",
+    "checkpoints": [
+      "建立、传输、释放",
+      "中间结点保存连接状态"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "service",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-005",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "数据报",
+    "question": "同一源和目的连续发送两个 IP 数据报，路径和到达次序有什么保证？",
+    "answer": "每个分组独立查表。表项稳定时可能同路，路由变化时可能异路；IP 尽力而为，允许丢失、乱序。",
+    "goal": "每个分组携带目的地址并独立转发。",
+    "checkpoints": [
+      "每个分组携带目的地址并独立转发"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "service",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-006",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "比较",
+    "title": "服务边界",
+    "question": "已知网络提供虚电路，能否直接推出保证可靠交付和独占带宽？",
+    "answer": "能推出预建连接和沿途状态。差错恢复、流量控制、资源预留及故障恢复取决于具体服务约定。",
+    "goal": "连接状态、可靠交付和带宽预留是不同属性。",
+    "checkpoints": [
+      "连接状态、可靠交付和带宽预留是不同属性"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "compare",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-007",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "SDN 接口",
+    "question": "按通信双方判断接口：应用提交隔离策略、设备上报端口状态、两个控制器交换可达信息。",
+    "answer": "依次为北向、南向、东西向。接口方向描述层次关系；设备上报虽然向上发送，仍走南向接口。",
+    "goal": "北向连接应用与控制器，南向连接控制器与设备，东西向用于控制器协作。",
+    "checkpoints": [
+      "北向连接应用与控制器",
+      "南向连接控制器与设备",
+      "东西向用于控制器协作"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "sdn",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-008",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "SDN 取舍",
+    "question": "SDN 的逻辑集中为什么可以用多个控制器实现？这样引入了什么代价？",
+    "answer": "对应用提供统一控制视图，物理上可分布部署以提高容量和可用性。多个实例需同步状态，并处理控制链路故障、时延和安全风险。",
+    "goal": "集中编程便于统一管理，控制系统要处理时延、可用性与状态一致性。",
+    "checkpoints": [
+      "集中编程便于统一管理",
+      "控制系统要处理时延、可用性与状态一致性"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "sdn",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-009",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "比较",
+    "title": "流量与拥塞",
+    "question": "接收缓存很空，中间路由器的输出队列却持续增长，应解决哪种问题？反过来呢？",
+    "answer": "前者是网络拥塞；接收方处理慢而路径畅通时要做流量控制。两类限制可以同时存在。",
+    "goal": "前者保护接收方，后者保护网络中的共享资源。",
+    "checkpoints": [
+      "前者保护接收方",
+      "后者保护网络中的共享资源"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "congestion",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-010",
+    "topic": "cn-3-1",
+    "kind": "term",
+    "taskType": "比较",
+    "title": "开环与闭环",
+    "question": "发送前按约定速率整形，以及收到拥塞标记后降低速率，各是哪类控制？",
+    "answer": "预先按约定整形属于开环预防；检测拥塞、反馈并调整速率构成闭环。判据是决策是否依赖当前拥塞反馈。",
+    "goal": "开环提前预防；闭环根据运行反馈调整。",
+    "checkpoints": [
+      "开环提前预防",
+      "闭环根据运行反馈调整"
+    ],
+    "source": {
+      "topic": "cn-3-1",
+      "section": "congestion",
+      "path": "/408-review/assets/content/cn-3-1.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-IP4-1",
+    "topic": "cn-3-2",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "三个长度单位",
+    "question": "IHL、总长度、片偏移分别计量什么？",
+    "answer": "IHL 以 4 B 计整个首部，总长度以 1 B 计本片首部和数据，片偏移以 8 B 计本片数据在原数据区中的起点。",
+    "goal": "三个长度单位",
+    "checkpoints": [
+      "4、1、8 B",
+      "指出三个计量对象"
+    ],
+    "source": {
+      "topic": "cn-3-2",
+      "section": "header",
+      "path": "/408-review/assets/content/cn-3-2.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-IP4-2",
+    "topic": "cn-3-2",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "逐跳首部变化",
+    "question": "普通路由转发时，为何需要更新首部校验和？",
+    "answer": "路由器先减 TTL 再决定是否转发。TTL=1 的分组减至 0 后直接丢弃。转发时更新 IPv4 首部校验和，其范围仅为 IP 首部。以太网 FCS 则覆盖 MAC 帧头和数据。",
+    "goal": "逐跳首部变化",
+    "checkpoints": [
+      "TTL 减至零丢弃",
+      "区分 IP 校验与帧 FCS"
+    ],
+    "source": {
+      "topic": "cn-3-2",
+      "section": "header",
+      "path": "/408-review/assets/content/cn-3-2.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-IP4-3",
+    "topic": "cn-3-2",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "MTU 的计量边界",
+    "question": "以太网 MTU 为 1500 B 时，哪些首部计入这 1500 B？",
+    "answer": "IPv4 首部与 IP 数据均计入，传输层首部也在 IP 数据内；以太网帧头、FCS 在边界外。",
+    "goal": "MTU 的计量边界",
+    "checkpoints": [
+      "IP 首部在内",
+      "帧头帧尾在外"
+    ],
+    "source": {
+      "topic": "cn-3-2",
+      "section": "mtu",
+      "path": "/408-review/assets/content/cn-3-2.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "F-CN3-IP4-4",
+    "topic": "cn-3-2",
+    "kind": "flow",
+    "taskType": "流程",
+    "title": "按 MTU 分片",
+    "question": "怎样由 MTU 写出各片的长度、偏移和 MF？",
+    "answer": [
+      "用原总长扣原首部得到待分数据量。",
+      "非末片用本片 MTU 余量向下取 8 B 的倍数；每片总长加回本片首部。",
+      "偏移用此前已切走的原始数据字节数除以 8，各片继承同一个标识号，原报最后一片 MF=0。"
+    ],
+    "goal": "按 MTU 分片",
+    "checkpoints": [
+      "非末片对齐",
+      "偏移不计首部"
+    ],
+    "source": {
+      "topic": "cn-3-2",
+      "section": "fragment",
+      "path": "/408-review/assets/content/cn-3-2.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-IP4-5",
+    "topic": "cn-3-2",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "再分片与重组",
+    "question": "已有分片再拆时怎样延续偏移和 MF？哪里重组？",
+    "answer": "子片偏移从父片偏移继续累计；最后子片继承父片 MF，其余为 1。目的主机按源、目的、协议和 ID 归组，所有数据字节到齐才重组。",
+    "goal": "再分片与重组",
+    "checkpoints": [
+      "偏移基于原报",
+      "末子片继承 MF",
+      "目的主机重组"
+    ],
+    "source": {
+      "topic": "cn-3-2",
+      "section": "fragment",
+      "path": "/408-review/assets/content/cn-3-2.html",
+      "version": "2026-11-30"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-01",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "传统分类",
+    "question": "A/B/C 的类别位和主机位各是多少？",
+    "answer": "类别位为 0、10、110，含类别位的网络部分为 8、16、24 位，主机位为 24、16、8 位。D 为 1110 多播，E 为 1111 保留。",
+    "goal": "能判读传统分类相关情形。",
+    "checkpoints": [
+      "类别位为 0、10、110，含类别位的网络部分为 8、16、24 位，主机位为 24、16、8 位。D 为 1110 多播，E 为 1111 保留。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "classful",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-02",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "特殊地址",
+    "question": "主机位全 0、全 1 和 127/8 各表示什么？",
+    "answer": "普通子网全 0 标识网络，全 1 为广播；127/8 在本机环回。0.0.0.0 可作初始化源，255.255.255.255 为本链路有限广播。",
+    "goal": "能判读特殊地址相关情形。",
+    "checkpoints": [
+      "普通子网全 0 标识网络，全 1 为广播；127/8 在本机环回。0.0.0.0 可作初始化源，255.255.255.255 为本链路有限广播。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "classful",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-03",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "默认网关与 ARP",
+    "question": "同网段与走默认网关时分别 ARP 查询谁？",
+    "answer": "同网段查询目的主机，走默认路由时查询网关接口。IP 目的地址仍是最终目的。",
+    "goal": "能判读默认网关与 ARP相关情形。",
+    "checkpoints": [
+      "同网段查询目的主机，走默认路由时查询网关接口。IP 目的地址仍是最终目的。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "gateway",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-04",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "点到点 /31",
+    "question": "/31 点到点链路的两个地址怎样分配？",
+    "answer": "两个地址都可分给端点，不保留网络地址或定向广播地址。点到点链路也可按条件采用无编号接口。",
+    "goal": "能判读点到点 /31相关情形。",
+    "checkpoints": [
+      "两个地址都可分给端点，不保留网络地址或定向广播地址。点到点链路也可按条件采用无编号接口。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "gateway",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-05",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "CIDR 地址块",
+    "question": "怎样从 IP/p 求块起止及地址总数？",
+    "answer": "与高 p 位全 1 的掩码按位与得起点，低 32−p 位全置 1 得终点，地址总数为 2^(32−p)。",
+    "goal": "能判读CIDR 地址块相关情形。",
+    "checkpoints": [
+      "与高 p 位全 1 的掩码按位与得起点，低 32−p 位全置 1 得终点，地址总数为 2^(32−p)。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "cidr",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "F-CN3-ADDR-06",
+    "topic": "cn-3-3",
+    "kind": "flow",
+    "taskType": "流程",
+    "title": "路由聚合",
+    "question": "什么条件下可汇总？不同下一跳怎样保留？",
+    "answer": [
+      "先核对下一跳、出接口与须保留的属性，再提取共同前缀。",
+      "核对汇总新覆盖的空间；严格等价时不得把空洞交给汇总下一跳。",
+      "允许扩大覆盖时，保留不同下一跳的更具体路由，用最长前缀匹配保证优先。"
+    ],
+    "goal": "能判读路由聚合相关情形。",
+    "checkpoints": [
+      "先核对下一跳、出接口与须保留的属性，再提取共同前缀。",
+      "核对汇总新覆盖的空间；严格等价时不得把空洞交给汇总下一跳。",
+      "允许扩大覆盖时，保留不同下一跳的更具体路由，用最长前缀匹配保证优先。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "summary",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "T-CN3-ADDR-07",
+    "topic": "cn-3-3",
+    "kind": "term",
+    "taskType": "概念",
+    "title": "定长子网划分",
+    "question": "定长子网划分怎样同时满足设备数和子网数？",
+    "answer": "按最大主机需求取满足 2^h−2 的最小 h，再检查借位能否提供足够的等大子块。",
+    "goal": "能判读定长子网划分相关情形。",
+    "checkpoints": [
+      "按最大主机需求取满足 2^h−2 的最小 h，再检查借位能否提供足够的等大子块。"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "subnet",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  },
+  {
+    "id": "F-CN3-ADDR-08",
+    "topic": "cn-3-3",
+    "kind": "flow",
+    "taskType": "流程",
+    "title": "变长子网划分",
+    "question": "如何用前缀树分配主机，并分别检查连续分配与完整划分？",
+    "answer": [
+      "先按需求求块大小，按块从大到小分配。左接 0、右接 1，容量合适即封为叶子。",
+      "连续分配检查相邻已用块的末地址加 1 等于下一块首地址。",
+      "完整划分要求任意根到原始叶子的路径恰好经过一个选定节点，即无重叠也无遗漏。"
+    ],
+    "goal": "能判读变长子网划分相关情形。",
+    "checkpoints": [
+      "从大到小分配",
+      "已用块首尾相接",
+      "完整划分的所有路径恰好命中一次"
+    ],
+    "source": {
+      "topic": "cn-3-3",
+      "section": "vlsm",
+      "path": "/408-review/assets/content/cn-3-3.html",
+      "version": "2026-12-01"
+    },
+    "aliases": [],
+    "related": [],
+    "prereq": []
+  }
+];

@@ -31,13 +31,17 @@
 <table><thead><tr><th>需求</th><th>主机位／借位</th><th>子网号</th><th>子网起点与前缀</th><th>掩码</th><th>可用主机区间（末组）</th></tr></thead><tbody><tr><td>51</td><td>6／2</td><td>00</td><td>.0/26</td><td>255.255.255.192</td><td>.1～.62</td></tr><tr><td>21</td><td>5／3</td><td>010</td><td>.64/27</td><td>255.255.255.224</td><td>.65～.94</td></tr><tr><td>6</td><td>3／5</td><td>01100</td><td>.96/29</td><td>255.255.255.248</td><td>.97～.102</td></tr></tbody></table>
 <p>表中省略共同的 <code>193.115.21</code>。三块的末地址依次为 <code>.63、.95、.103</code>，均为各自子网的广播地址。</p>
 <h4>用二叉树分配子网号</h4>
-<p><strong>两条原则。</strong><mark class="exam-key">子网号互不为前缀</mark>，保证各块不重叠。<mark class="exam-key">“泼水原则”要求全部叶子覆盖整个父块</mark>，暂时没分配给部门的地址也要作为待用块保留。如果题目要求全部分给指定子网，待用块也须纳入最终分配。</p>
-<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-vlsm-tree-v2.svg" data-src="/408-review/assets/img/cn3-vlsm-tree-v2.svg" data-caption="VLSM 完整划分树和分配顺序"><img class="article-img" src="/408-review/assets/img/cn3-vlsm-tree-v2.svg" alt="VLSM 完整划分树和分配顺序"></a><figcaption>图横向展开。根不借位，每沿上分支追加 0，相当于左子树，每沿下分支追加 1，相当于右子树。绿色叶子按 ①②③ 分配给部门，浅色叶子是同一次切分留下的待用块。</figcaption></figure>
+<table><thead><tr><th>题目类型</th><th>地址上怎样验算</th><th>树上怎样验算</th></tr></thead><tbody>
+<tr><td>给各组主机分配子网</td><td>按题目要求连续分配时，<mark class="exam-key">前一已用块的末地址 + 1 = 后一已用块的起始地址</mark>。备用空间可留在已用区之外。</td><td>按地址从小到大读叶子，所选区间之间没有待用叶子。兄弟、叔侄等关系可帮助找相邻候选，最终用地址边界确认。</td></tr>
+<tr><td>将父网完整划分成指定数量的子网</td><td>各子网互不重叠，且覆盖父块中的每个地址。</td><td><mark class="exam-key">每条从根到原始叶子的路径恰好经过一个所选节点</mark>。选了父节点就封住其整个子树。若一条路径走到底仍未命中任何所选节点，就漏了地址。</td></tr>
+</tbody></table>
+<p>“泼水原则”可用来检查第二类题。把地址块看成从根向下分流的水，选定的子网要兜住每一条分支。第一类题里所说的连续是指分给各组的<strong>整个子网块</strong>首尾相接，块内仍有网络地址和广播地址。</p>
+<figure class="article-figure"><a class="figure-link" data-action="zoom-image" href="/408-review/assets/img/cn3-vlsm-tree-v3.svg" data-src="/408-review/assets/img/cn3-vlsm-tree-v3.svg" data-caption="VLSM 完整划分树和分配顺序"><img class="article-img" src="/408-review/assets/img/cn3-vlsm-tree-v3.svg" alt="VLSM 完整划分树和分配顺序"></a><figcaption>图自上而下展开。xx 省略共同的前三个八位组，点号后的 · 表示可变主机位。向左追加 0，向右追加 1，每走一层前缀加 1。底部区间条按地址顺序核对，三个已分配块相邻，完整划分则还要把三个待用叶子算在内。</figcaption></figure>
 <ol>
 <li><strong>先定块大小再排序。</strong>51、21、6 个主机地址分别需要 64、32、8 个地址的块。先分 64，再分 32，最后分 8。</li>
 <li><strong>从根开始切。</strong>根是 <code>193.115.21.0/24</code>，含 256 个地址。每次把一个空闲块平分，左半追加 0、右半追加 1，前缀都加 1。沿左侧切到 64 个地址时得到 <code>00</code>，基址末组为 <code>00 000000</code>，即 <code>.0/26</code>。分配后该节点封为叶子，停止往下切。</li>
 <li><strong>回到最靠左、容量足够的空闲块。</strong>对 <code>01</code> 再切一层，取 <code>010</code>，基址末组为 <code>010 00000</code>，即 <code>.64/27</code>。再从 <code>011</code> 朝左切两层，取 <code>01100</code>，基址末组为 <code>01100 000</code>，即 <code>.96/29</code>。</li>
-<li><strong>核对覆盖。</strong>待用块为 <code>01101</code>（<code>.104/29</code>）、<code>0111</code>（<code>.112/28</code>）和 <code>1</code>（<code>.128/25</code>）。连同已分配块，6 个叶子互不重叠，地址数相加正好是 256。</li>
+<li><strong>核对覆盖。</strong>主机分配题到此已用 .0～.103，三个块首尾相接。完整划分题还要核对所有分支。待用块为 <code>01101</code>（<code>.104/29</code>）、<code>0111</code>（<code>.112/28</code>）和 <code>1</code>（<code>.128/25</code>）。连同已分配块，6 个叶子互不重叠，地址数相加正好是 256。</li>
 </ol>
 <p><strong>联系哈夫曼树。</strong>两者都利用根到叶子的前缀性质。走到一个已用叶子就停，所以用过 <code>00</code> 后，不能再给另一个部门分配 <code>000</code>。哈夫曼树按权值合并，VLSM 按所需容量从父块向下切分。</p>
 </div>
