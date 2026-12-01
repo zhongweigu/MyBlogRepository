@@ -1,0 +1,26 @@
+<div class="article-content">
+<p>流量控制保护接收端的缓冲区，拥塞控制保护网络中的链路与路由器。TCP 发送端同时受两个窗口约束，<mark class="exam-key">发送窗口上限 = min(rwnd, cwnd)</mark>。</p>
+<h2 id="flow">一、流量控制与零窗口探测</h2>
+<p>TCP 用<strong>滑动窗口</strong>限制未确认的数据量。接收端按缓冲区余量通告 <strong>rwnd</strong>，窗口从累计确认号所指字节开始。发送端另按网络反馈计算 <strong>cwnd</strong>。在窗口边界稳定的简化题中，还能发送的字节数为两者取小后扣除已在途未确认的字节数，最低为 0。例：rwnd=3000 B，cwnd=5000 B，已有 2000 B 在途，最多再发 1000 B。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-zero-window.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-zero-window.svg" data-caption="零窗口探测时序"><img class="article-img" src="/408-review/assets/img/cn4-tcp-zero-window.svg" alt="零窗口探测时序"></a><figcaption>B 先通告 rwnd=0，随后窗口更新丢失。A 探测时 B 已有 2 B 空间，接受 1 B 后回复 ack=8、rwnd=1。</figcaption></figure>
+<p><mark class="exam-key">收到零窗口后启动持续计时器</mark>。普通新数据暂停发送。若窗口重开通知丢失，A 在计时到期后发零窗口探测，B 回 ACK 通告当前窗口。窗口仍为 0 时继续安排探测，收到非零窗口后按约束继续发送。这个过程用于防止双方互等。</p>
+<h2 id="slow-start">二、慢开始与拥塞避免</h2>
+<p>窗口在 TCP 中按字节计，以下按 <strong>MSS</strong> 和传输轮次作教材近似。假设 rwnd 足够大、有数据可发、每个新段各收到一个确认。初始 cwnd=1 MSS。<mark class="exam-key">慢开始时每确认一个新段增加 1 MSS，一整轮约翻倍</mark>。第一轮发 1 段并收到 1 个 ACK，窗口变成 2。下一轮发 2 段并收到 2 个 ACK，变成 4，再下一轮变成 8。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-slow-start.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-slow-start.svg" data-caption="慢开始的逐轮数据与确认"><img class="article-img" src="/408-review/assets/img/cn4-tcp-slow-start.svg" alt="慢开始的逐轮数据与确认"></a><figcaption>图中画出每段对应的确认。整轮收到的确认越多，下一轮可以发送的段数越多。</figcaption></figure>
+<p>达到慢开始门限 <strong>ssthresh</strong> 后，切换到<strong>拥塞避免</strong>，按 408 轮次模型，每 RTT 增约 1 MSS。<mark class="exam-key">慢开始这一轮最多增长到门限</mark>。按轮更新可记 <code>min(2 × cwnd, ssthresh)</code>，下一轮再以拥塞避免增长。</p>
+<h2 id="congestion">三、超时、快重传与快恢复</h2>
+<table><thead><tr><th>丢失信号</th><th>立即做什么</th><th>下一轮怎样增长</th></tr></thead><tbody>
+<tr><td>RTO 超时</td><td>重传最早未确认的数据。教材轮次题将 ssthresh 设为事发 cwnd 的一半，<strong>cwnd 回到 1 MSS</strong>。</td><td>慢开始，达到新门限后进入拥塞避免。</td></tr>
+<tr><td>3 个冗余 ACK</td><td>快重传缺口的数据，不等 RTO。前面那 1 个正常 ACK 加 3 个冗余 ACK，合计 4 个相同确认号。门限同样调整为事发 cwnd 的一半。</td><td><mark class="exam-key">教材快恢复模型从新 ssthresh 起步，直接进入线性增长</mark>。</td></tr>
+</tbody></table>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" data-caption="从慢开始到超时和快恢复的 cwnd 折线"><img class="article-img" src="/408-review/assets/img/cn4-tcp-cwnd-rounds.svg" alt="从慢开始到超时和快恢复的 cwnd 折线"></a><figcaption>横轴用轮初编号，第 0 轮为初始点。第 12 轮以 24 遭遇超时，下一轮从 1 重来。第 16 轮从 8 增到新门限 12，第 17 轮以 12 起步。第 21 轮以 16 遇到三个冗余 ACK，第 22 轮从 8 起步并线性增长。</figcaption></figure>
+<p>做题时先判断丢失信号。图中超时后的曲线为 <strong>1 → 2 → 4 → 8 → 12 → 13</strong>，快恢复后的曲线则为 <strong>8 → 9 → 10</strong>。第 16 轮从 8 起步，虽然翻倍会得到 16，但应先停在 <strong>门限 12</strong>。</p>
+<p><strong>协议细节。</strong>题图采用 Reno 风格的按轮简化。RFC 5681 的门限按实际在途数据 FlightSize 计算，通常取 <code>max(FlightSize/2, 2 × SMSS)</code>。Reno 快恢复期间可先用 <code>ssthresh + 3 × SMSS</code> 临时膨胀窗口，收到确认新数据的 ACK 后，退出恢复并收回到 ssthresh。题目没有给这些细节时，折线直接画恢复后的值。</p>
+<h2 id="arq">四、TCP 与 GBN、SR 的重传比较</h2>
+<table><thead><tr><th>机制</th><th>确认与失序处理</th><th>发生丢失时重传什么</th></tr></thead><tbody>
+<tr><td>GBN</td><td>按帧累积确认，通常丢弃失序帧。</td><td>超时后，从最早未确认帧开始，把后续已发而未确认的帧一起重传。</td></tr>
+<tr><td>SR</td><td>逐帧确认，可缓存失序帧。</td><td>独立跟踪各帧，只重传未收到确认而超时的帧。</td></tr>
+<tr><td>TCP</td><td>按字节累积确认，接收方通常缓存失序数据。协商 SACK 时还能通告已收到的非连续字节块。</td><td><mark class="exam-key">超时重传最早未确认的数据，三个冗余 ACK 可先快重传缺口</mark>。无需像 GBN 一次回退重传整个未确认窗口。随后根据确认或 SACK 修复其余缺口。</td></tr>
+</tbody></table>
+<p>例如按序的 1、2、3、4 号发送单位中，只有 2 丢失。GBN 的接收方丢掉 3、4，发送方超时重发 2～4。SR 留下已到的 3、4 并单独确认，通常只补发 2。TCP 若已缓存 3、4，补齐 2 后累计确认可跳过 3、4。仅有这两个后续段触发的两个冗余 ACK 还不够快重传，在本题的传统模型中需要等待超时或更多反馈。</p>
+</div>
