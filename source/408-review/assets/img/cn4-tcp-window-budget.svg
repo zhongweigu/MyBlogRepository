@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 220" role="img">
+<title>确认第一个段后，发送窗口包含一个在途段和两个可发段</title>
+<rect width="432" height="220" fill="#fffdf8"/>
+<g fill="#172d40" font-family="sans-serif" font-size="15" text-anchor="middle">
+<text x="216" y="25">每格 1 MSS · 序号从左往右增大</text>
+<text x="216" y="51">先连续发送第 1、2 段，再收到第 1 段的 ACK</text>
+<rect x="20" y="80" width="98" height="60" fill="#e8e9ea" stroke="#677887"/>
+<rect x="118" y="80" width="98" height="60" fill="#f2dfad" stroke="#677887"/>
+<rect x="216" y="80" width="98" height="60" fill="#d3e9df" stroke="#677887"/>
+<rect x="314" y="80" width="98" height="60" fill="#d3e9df" stroke="#677887"/>
+<text x="69" y="105">第 1 段</text><text x="69" y="126">已确认</text>
+<text x="167" y="105">第 2 段</text><text x="167" y="126">在途未确认</text>
+<text x="265" y="105">第 3 段</text><text x="265" y="126">可发</text>
+<text x="363" y="105">第 4 段</text><text x="363" y="126">可发</text>
+<path d="M118 164v9H412v-9 M118 159V143l-4 5m4-5 4 5" stroke="#2c596c" fill="none" stroke-width="2"/>
+<text x="265" y="195">ACK 后的发送窗口：3 MSS</text>
+<text x="265" y="214" font-size="13">窗口从第 2 段起，共 1 格已占用、2 格可发</text>
+</g></svg>

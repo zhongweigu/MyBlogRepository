@@ -2,6 +2,20 @@
 <p><strong>流量控制</strong>使发送速率适应接收端的处理与缓存能力。<strong>拥塞控制</strong>根据发送方对网络拥塞程度的估计，<mark class="exam-key">限制注入网络的数据量，防止链路和路由器过载</mark>。输入负载超过网络资源的处理能力时，排队延时上升，缓冲区也可能溢出丢包。TCP 发送端同时受两个窗口约束，<mark class="exam-key">发送窗口上限 = min(rwnd, cwnd)</mark>。</p>
 <h2 id="flow">一、流量控制与零窗口探测</h2>
 <p>TCP 用<strong>滑动窗口</strong>限制未确认的数据量。接收端按缓冲区余量通告 <strong>rwnd</strong>，窗口从累计确认号所指字节开始。发送端另按网络反馈计算 <strong>cwnd</strong>。在窗口边界稳定的简化题中，还能发送的字节数为两者取小后扣除已在途未确认的字节数，最低为 0。例：rwnd=3000 B，cwnd=5000 B，已有 2000 B 在途，最多再发 1000 B。</p>
+<h3 id="window-budget">三个窗口与还能发送的数据量</h3>
+<table><thead><tr><th>概念</th><th>由谁决定</th><th>约束什么</th></tr></thead><tbody>
+<tr><td>接收窗口 rwnd</td><td>接收方按缓冲区可用情况通告，发送方读 ACK 中的窗口字段。</td><td>从确认号开始，接收端当前愿意接收多少字节。</td></tr>
+<tr><td>拥塞窗口 cwnd</td><td>发送方根据网络反馈在本地维护。</td><td>网络允许本连接保留多少未确认数据。</td></tr>
+<tr><td>发送窗口 swnd</td><td>发送方同时考虑上述两个约束。</td><td><strong>整个窗口上限</strong>为 min(rwnd, cwnd)。窗口内可以同时有已发未确认和尚未发送的数据。</td></tr>
+</tbody></table>
+<p><mark class="exam-key">还能发的新数据量 = max(0, 发送窗口上限 − 已发未确认量)</mark>。以下假设 A 有足够的应用数据，每段恰好为 1 MSS，并用收到 ACK 后的有效 cwnd 计算。</p>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-window-budget.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-window-budget.svg" data-caption="ACK 到达后的发送窗口"><img class="article-img" src="/408-review/assets/img/cn4-tcp-window-budget.svg" alt="第 1 段已确认，第 2 段占用新窗口一格，第 3、4 段可发。"><figcaption>左边界随 ACK 移到第 2 段的首字节。黄色格仍占窗口，绿色两格可以发送新数据。</figcaption></figure>
+<ol>
+<li><strong>先记下已发数据。</strong>A 连续发了第 1、2 段，共 2 MSS。</li>
+<li><strong>收到确认，先扣掉已确认的数据。</strong>ACK 确认第 1 段，并通告 rwnd=3 MSS。第 1 段滑出窗口，还剩第 2 段的 <strong>1 MSS</strong> 已发未确认。接收方的 3 MSS 从第 2 段起算。</li>
+<li><strong>对两个场景分别取小并扣除占用。</strong>cwnd=4 MSS 时，min(3,4)=3 MSS，接收窗口更紧；cwnd=3 MSS 时，min(3,3)=3 MSS，两者一样紧。两种情况都要扣掉第 2 段占用的 1 MSS，所以<strong>都还能发 2 个 MSS</strong>，即第 3、4 段。</li>
+</ol>
+<p>如果题目给的 4 或 3 是 ACK 到达前的 cwnd，并要求按拥塞算法更新，则先求出更新后的 cwnd，再代入公式。本例中，若这次正常 ACK 使 cwnd 增长，rwnd=3 MSS 仍是上限，结果仍为 2 MSS。</p>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" data-caption="零窗口探测时序"><img class="article-img" src="/408-review/assets/img/cn4-tcp-zero-window-v2.svg" alt="零窗口探测时序"></a><figcaption>B 先发 ACK=1、ack=7、rwnd=0，表示已按序收到字节 6。B 腾出 1 B 后发出的 rwnd=1 更新丢失，双方互等。A 探测发送 seq=7 的 1 B 数据。图中假定 B 到回复时又腾出 1 B，故接收探测后可回 ack=8、rwnd=1。</figcaption></figure>
 <p><mark class="exam-key">收到零窗口后启动持续计时器</mark>。普通新数据暂停发送。若窗口重开通知丢失，A 在计时到期后发零窗口探测，B 回 ACK 通告当前窗口。窗口仍为 0 时继续安排探测，收到非零窗口后按约束继续发送。这个过程用于防止双方互等。</p>
 <h2 id="slow-start">二、慢开始与拥塞避免</h2>
