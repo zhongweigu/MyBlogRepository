@@ -1,0 +1,18 @@
+<div class="article-content">
+<h2 id="mobile-terms">一、地址与代理</h2>
+<table><thead><tr><th>概念</th><th>作用</th></tr></thead><tbody>
+<tr><td>归属网络／永久地址 H</td><td>原来所属的网段。H 是移动站在该网段中的地址，漫游期间保持。</td></tr>
+<tr><td>归属代理 HA</td><td>通常为归属网络上的路由器，保存移动站登记信息，截取发往 H 的报文并送入隧道。</td></tr>
+<tr><td>被访网络／外地代理 FA</td><td>移动站当前接入的网络。FA 通常是该网的路由器，可提供转交地址并接收隧道报文。</td></tr>
+<tr><td>转交地址 CoA</td><td>反映当前位置的临时地址，供归属代理作为隧道终点。外地代理型使用 FA 地址，也可由移动站自身取得并终结隧道。</td></tr></tbody></table>
+<p><strong>发现与登记。</strong>移动站可由代理通告发现外地网络和可用 CoA，也可主动请求代理通告。在讲义的外地代理模式，移动站向 FA 发注册请求，FA 转给 HA。HA 验证请求并登记 <mark class="exam-key">永久地址 → 转交地址</mark> 及有效期，再经 FA 返回注册应答。此绑定随位置更新，回到归属网络可注销。</p>
+<h2 id="tunnel">二、通信者 B 与移动站 A 怎样收发</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-mobile-ip-original.png" data-action="zoom-image" data-src="/408-review/assets/img/cn3-mobile-ip-original.png" data-caption="讲义原图：同一被访网络仍可能绕归属代理"><img class="article-img" src="/408-review/assets/img/cn3-mobile-ip-original.png" alt="讲义原图：同一被访网络仍可能绕归属代理"></a><figcaption>图示三角路由的特殊情形，B 和 A 已位于同一被访网络，B 发往 A 永久地址的报文仍先路由到归属网络。</figcaption></figure>
+<table><thead><tr><th>方向与位置</th><th>源 IP → 目的 IP</th><th>谁处理</th></tr></thead><tbody>
+<tr><td>B 发往 A</td><td>B → A 的永久地址 H</td><td>按 H 的前缀到归属网络，由 HA 截取。</td></tr>
+<tr><td>HA 发入隧道</td><td>外层：HA → CoA<br>内层：B → H</td><td>HA 将整个原始 IP 数据报放入外层 IP 的载荷。</td></tr>
+<tr><td>隧道出口交付</td><td>拆外层后仍是 B → H</td><td>FA 解封，向移动站 A 交付原报文。若使用同址型 CoA，由 A 自行解封。</td></tr>
+<tr><td>A 回给 B（基本模型）</td><td>H → B</td><td>经被访网络普通路由直接去 B。若网络要求反向隧道，可先隧道送 HA 再转发。</td></tr>
+</tbody></table>
+<p><strong>三角形路由。</strong>B 到 A 经 HA 绕行，A 回 B 可以直达，两方向路径不对称。即使两者都在同一个被访网，B 仍按 A 永久地址的归属前缀发包，因此会多走到归属网络的一段路径。</p>
+</div>

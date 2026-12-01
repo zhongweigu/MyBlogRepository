@@ -1,0 +1,12 @@
+<div class="article-content">
+<h2 id="multicast">一、IPv4 多播的交付方式</h2>
+<p>多播面向<strong>一组接收者</strong>。源发送一份分组，沿多播分发树转发，<mark class="exam-key">在路径分叉点为不同输出链路复制</mark>。共用路径只传一份。IPv4 多播采用尽力而为交付，可能丢失、重复或乱序。</p>
+<ul><li><strong>源地址</strong>使用单播地址。<code>224.0.0.0/4</code> 的 D 类多播地址用作目的地址。</li><li><strong>ICMP</strong>。通常不因发往多播目的的 IPv4 分组生成 ICMP 差错报告，避免大量接收端同时回报。IGMP 等控制报文可使用多播地址。</li><li><strong>传输层</strong>。408 常考 TCP 与 UDP 的对照，<mark class="exam-key">多播应用通常用 UDP，TCP 连接只服务一对端点</mark>。IPv4 多播目的本身并不限制 IP 协议号为 UDP。</li></ul>
+<h2 id="mapping">二、多播 IP 到以太网 MAC 的映射</h2>
+<figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-multicast-map.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-multicast-map.svg" data-caption="D 类地址低 23 位如何对应以太网地址"><img class="article-img" src="/408-review/assets/img/cn3-multicast-map.svg" alt="D 类地址低 23 位如何对应以太网地址"></a><figcaption>D 类前缀占 4 位，剩余 28 位里再舍掉高 5 位，只复制低 23 位。</figcaption></figure>
+<p>IPv4 多播对应的以太网地址范围是 <code>01-00-5E-00-00-00</code> 到 <code>01-00-5E-7F-FF-FF</code>。前 25 位固定，<mark class="exam-key">最多 2⁵＝32 个 IPv4 多播地址共用一个 MAC</mark>。第四个 MAC 字节用 IP 的第二个字节与 <code>0x7f</code> 按位与，后两字节直接复制。</p>
+<p>讲义例：<code>224.128.64.32</code> 与 <code>224.0.64.32</code> 的低 23 位相同，都映射为 <code>01-00-5E-00-40-20</code>。链路层仅按目的 MAC 处理时会把两组视作同一个地址，匹配该 MAC 的接口可能收到两组帧。主机仍按完整目的 IP 和组成员资格过滤，支持 IGMP Snooping 的交换机也可进一步限制转发。</p>
+<h2 id="igmp">三、IGMP 的作用</h2>
+<p><mark class="exam-key">IGMP 管理 IPv4 主机与直连多播路由器之间的组成员关系，直接封装在 IP 中，协议号 2</mark>。路由器据此知道本链路是否还有组成员，域间或路由器之间的多播路径由其他机制建立。</p>
+<p>补充阅读：主机加入组时发送成员报告。多播路由器定期查询，组成员响应。若在规定时间内一直没有成员报告，路由器可将该链路的成员状态老化。</p>
+</div>
