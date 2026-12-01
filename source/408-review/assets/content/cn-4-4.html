@@ -1,0 +1,74 @@
+<div class="article-content">
+<p><strong>UDP（用户数据报协议）</strong>在 IP 的数据报服务上增加了<mark class="exam-key">复用、分用和差错检测</mark>。复习时要能画出固定 8 字节的首部，并从原始字节写出 IPv4 伪首部，手算发送端的校验和与接收端的校验结果。</p>
+
+<h2 id="overview">一、UDP 服务与复用分用</h2>
+<ul>
+<li><strong>无连接、尽最大努力交付。</strong>发送前无需建立连接。UDP 本身不保证到达、按序或不重复，也没有确认和重传机制。应用需要这些能力时，要自行实现或选用提供相应能力的协议。</li>
+<li><strong>面向报文。</strong><mark class="exam-key">保留应用报文的边界</mark>。发送方 UDP 给一份应用报文加首部后交给 IP，既不与其他报文合并，也不在 UDP 层拆开。若 IPv4 层发生分片，目的 IP 层先重组，UDP 再处理整个数据报。</li>
+<li><strong>没有内建拥塞控制。</strong>网络拥塞时，UDP 不会自行降低应用的发送速率。应用可以按网络反馈主动限速。</li>
+<li><strong>支持多种通信关系。</strong>可以一对一、一对多、多对一或多对多通信。一对多的交付可借助 IP 广播或多播。</li>
+</ul>
+<p><strong>复用</strong>发生在发送端。不同应用进程可同时使用同一个 UDP 协议实体发送各自的数据报。<strong>分用</strong>发生在接收端。IP 层根据协议号 <strong>17</strong> 把数据交给 UDP，UDP 按<mark class="exam-key">目的端口</mark>找到本地接收端点，去掉首部后向相应应用交付完整的数据部分。</p>
+
+<h2 id="header">二、UDP 用户数据报结构</h2>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn4-udp-datagram.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-udp-datagram.svg" data-caption="UDP 用户数据报结构"><img class="article-img" src="/408-review/assets/img/cn4-udp-datagram.svg" alt="UDP 首部固定 8 字节，四个 16 位字段依次为源端口、目的端口、UDP 长度和校验和，其后是应用数据。"></a>
+  <figcaption>每行首部有两个 16 位字段，共两行。长度字段按字节计，覆盖图中的首部与应用数据。</figcaption>
+</figure>
+<div class="article-table" tabindex="0" role="region" aria-label="UDP 首部字段">
+<table>
+  <thead><tr><th>首部字段</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td>源端口 · 16 位</td><td>供对方标识发送端应用和回信。按 IPv4 UDP 定义，无需提供回信端口时可填 0。</td></tr>
+    <tr><td>目的端口 · 16 位</td><td>接收端分用时必须使用。对正常到达的单播数据报，若相应端口无接收者，则丢弃，通常由接收主机向发送方返回 ICMP「端口不可达」。</td></tr>
+    <tr><td>长度 · 16 位</td><td><mark class="exam-key">UDP 长度 = 8 B + 应用数据长度，最小为 8 B</mark>。例如应用数据为 7 B，UDP 长度为 15 B。</td></tr>
+    <tr><td>校验和 · 16 位</td><td>用于检测 UDP 首部和数据的传输差错，计算还纳入伪首部。校验失败时丢弃数据报。</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="pseudo-header">三、IPv4 伪首部与校验范围</h2>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn4-udp-checksum.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-udp-checksum.svg" data-caption="IPv4 UDP 校验和的输入"><img class="article-img" src="/408-review/assets/img/cn4-udp-checksum.svg" alt="IPv4 伪首部为源地址 32 位、目的地址 32 位、全零 8 位、协议号 17 占 8 位、UDP 长度 16 位。校验还覆盖 UDP 首部和数据，奇数数据长度在末尾补一个零字节。"></a>
+  <figcaption>虚线画出仅用于计算的伪首部与填充字节。实线区域才计入 UDP 长度，也就是网络上携带的 UDP 数据报。</figcaption>
+</figure>
+<p><strong>IPv4 伪首部</strong>依次是<strong>源 IPv4 地址 32 位、目的 IPv4 地址 32 位、全 0 的 8 位、协议号 17 的 8 位、UDP 长度 16 位</strong>，共 <strong>12 B</strong>。最后一行按 16 位划分就是 <code>0x0011</code> 和 UDP 长度。这个长度与真正 UDP 首部里的长度相同，所以同一个数会参与两次求和。</p>
+<p><mark class="exam-key">校验范围 = 伪首部 + UDP 首部 + 原应用数据 + 必要的末尾补零</mark>。伪首部把地址和协议也纳入校验，有助于发现地址或协议相关的错误交付。收发两端各自构造伪首部，<strong>伪首部和补零只参与计算</strong>，既不作为 UDP 字节向下传送，也不随应用数据向上递交。</p>
+<p>IPv4 首部校验和只覆盖 IPv4 首部。UDP 则同时校验首部和数据，并通过伪首部检查上述 IP 信息。TCP 也使用伪首部和 16 位反码算法，IPv4 伪首部里 TCP 的协议号为 6，UDP 为 17。</p>
+
+<h2 id="checksum">四、发送端计算与接收端验证</h2>
+<h3 id="checksum-send">发送方</h3>
+<ol>
+  <li>根据应用数据的原长度填好 UDP 首部，先把<mark class="exam-key">校验和字段置为全 0</mark>。根据源、目的 IPv4 地址和 UDP 长度构造伪首部。</li>
+  <li>按图拼接各部分。若数据部分字节数为奇数，在末尾<mark class="exam-key">临时补一个全 0 字节</mark>。按网络字节序将相邻两个字节组成一个 16 位字，先出现的字节是高 8 位。</li>
+  <li>用<strong>16 位反码加法</strong>累加。出现最高位进位时，把进位加回低 16 位，仍有进位就继续折回。例如 <code>0xFFFF + 0x0002 = 0x10001</code>，折回后为 <code>0x0002</code>。</li>
+  <li>把最终的 16 位和<mark class="exam-key">逐位取反</mark>，写入校验和字段。计算结果若为 <code>0x0000</code>，实际写 <code>0xFFFF</code>。将填好校验和的 UDP 首部和原数据交给 IP 封装发送。</li>
+</ol>
+<h3 id="checksum-receive">接收方</h3>
+<ol>
+  <li>IP 层按协议号把数据报交给 UDP。对携带校验和的数据报，UDP 根据收到的 IP 地址等信息重建伪首部，并按同样规则给奇数长度的数据临时补零。</li>
+  <li><mark class="exam-key">保留报文中收到的校验和</mark>，将它和其余 16 位字一起做反码加法。和为 <mark class="exam-key">全 1（0xFFFF）</mark>时通过检验。若采用「求和后再取反」的验算写法，则应得到全 0。</li>
+  <li>校验失败时直接丢弃，UDP 不发确认，也不请求重传。通过后按目的端口分用，有接收者时仅交付原应用数据。端口无接收者与校验失败是两种不同情形。</li>
+</ol>
+<p><strong>校验和字段的两个特殊值。</strong>IPv4 中，字段为 <code>0x0000</code> 表示发送方省略校验和，接收方据此跳过这一项检验。已计算的结果恰好为全 0 时，用全 1 编码，避免和「省略校验」混淆。</p>
+<p><strong>IPv6 拓展。</strong>IPv6 使用自己的伪首部格式，常规 IPv6 UDP 必须计算校验和。</p>
+
+<h2 id="checksum-example">五、按图逐字验算 7 字节数据</h2>
+<p>源地址为 <strong>153.19.8.104</strong>，目的地址为 <strong>171.3.14.11</strong>，源端口为 <strong>1087</strong>，目的端口为 <strong>13</strong>。数据是图中 7 个字节 <code>54 45 53 54 49 4E 47</code>（<code>TESTING</code>）。因此 UDP 长度是 <strong>15 B（0x000F）</strong>。计算时最后一个 <code>47</code> 与补入的 <code>00</code> 配成 <code>0x4700</code>。</p>
+<div class="article-table" tabindex="0" role="region" aria-label="UDP 校验算例的 16 位字">
+<table>
+  <thead><tr><th>输入部分</th><th>按顺序组成的 16 位字（十六进制）</th></tr></thead>
+  <tbody>
+    <tr><td>伪首部</td><td><code>9913 0868 AB03 0E0B 0011 000F</code></td></tr>
+    <tr><td>UDP 首部</td><td><code>043F 000D 000F 0000</code></td></tr>
+    <tr><td>应用数据与补零</td><td><code>5445 5354 494E 4700</code></td></tr>
+  </tbody>
+</table>
+</div>
+<ol>
+  <li><strong>发送方求和。</strong>例如前三个字相加得 <code>0x14C7E</code>，把进位 <code>1</code> 加到 <code>0x4C7E</code>，得 <code>0x4C7F</code>。也可先累加全部 14 个字得到 <code>0x296EB</code>，再把高位 <code>0x0002</code> 加回低 16 位 <code>0x96EB</code>，得 <strong>0x96ED</strong>。</li>
+  <li><strong>发送方取反并发送。</strong><code>0x96ED</code> 对应 <code>10010110 11101101</code>，逐位取反得 <code>01101001 00010010</code>，即<mark class="exam-key">校验和 0x6912</mark>。写回后 IP 实际携带的 UDP 数据报仍是 <strong>15 B</strong>。参与运算的是 12 B 伪首部 + 15 B UDP 数据报 + 1 B 填充，共 28 B。</li>
+  <li><strong>接收方验证并交付。</strong>按相同顺序还原求和输入，收到的第四个 UDP 首部字为 <code>0x6912</code>。本例 <code>0x96ED + 0x6912 = 0xFFFF</code>，通过检验。目的端口有接收者时交付原来的 <strong>7 B</strong>。</li>
+</ol>
+<p>协议与算法见 <a href="https://www.rfc-editor.org/rfc/rfc768.html">RFC 768</a>、<a href="https://www.rfc-editor.org/rfc/rfc1071.html">RFC 1071</a>、<a href="https://www.rfc-editor.org/rfc/rfc1122.html#section-4.1.3.1">RFC 1122 §4.1.3.1、§4.1.3.4</a> 与 <a href="https://www.rfc-editor.org/rfc/rfc8200.html#section-8.1">RFC 8200 §8.1</a>。</p>
+</div>

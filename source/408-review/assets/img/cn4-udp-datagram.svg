@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 246" role="img" aria-labelledby="title desc">
+  <title id="title">UDP 用户数据报结构</title>
+  <desc id="desc">首部固定 8 字节。源端口、目的端口、长度、校验和各 16 位，后接可变长度的应用数据。</desc>
+  <rect width="440" height="246" fill="#fffdf8"/>
+  <g font-family="sans-serif" fill="#172d40" text-anchor="middle">
+    <text x="104" y="30" font-size="16">高 16 位</text>
+    <text x="280" y="30" font-size="16">低 16 位</text>
+    <g stroke="#314b61" stroke-width="1.5">
+      <rect x="16" y="44" width="352" height="96" fill="#e9f0f7"/>
+      <rect x="16" y="92" width="352" height="48" fill="#fbebca"/>
+      <path d="M192 44V140"/>
+      <rect x="16" y="140" width="352" height="62" fill="#dceeea"/>
+      <path d="M382 44h8v96h-8" fill="none"/>
+    </g>
+    <g font-size="17">
+      <text x="104" y="74">源端口</text>
+      <text x="280" y="74">目的端口</text>
+      <text x="104" y="122" fill="#8b3221">UDP 长度</text>
+      <text x="280" y="122" fill="#8b3221">校验和</text>
+      <text x="192" y="176">应用数据（可变长，可为 0 字节）</text>
+    </g>
+    <text x="412" y="87" font-size="14">首部</text>
+    <text x="412" y="108" font-size="14">8 B</text>
+    <text x="192" y="229" font-size="16" fill="#8b3221">UDP 长度 = 8 B + 应用数据长度</text>
+  </g>
+</svg>
