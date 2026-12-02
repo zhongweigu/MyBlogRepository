@@ -241,3 +241,14 @@ mark.kw {
 .memo-card h2 { margin: 0 0 8px; font-size: 17px; color: var(--accent-deep, var(--red)); }
 .memo-card p { margin: 6px 0; font-size: 14px; line-height: 1.9; color: var(--ink-2); }
 .memo-card b { display: inline-block; min-width: 3.4em; color: var(--accent, var(--red)); }
+
+/* 卡片细节补充（仅史纲会议类） */
+.card-supplement {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--accent, var(--red));
+  border-radius: var(--radius-sm);
+  background: var(--card-2);
+}
+.card-supplement h2 { margin: 0 0 8px; font-size: 17px; color: var(--accent-deep, var(--red)); }
+.card-supplement p { margin: 8px 0; font-size: 14px; line-height: 1.9; color: var(--ink-2); }
