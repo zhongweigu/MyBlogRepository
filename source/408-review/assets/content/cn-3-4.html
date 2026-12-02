@@ -1,5 +1,6 @@
 <div class="article-content">
-<p><strong>DHCP</strong>分配配置与租约，<strong>ARP</strong>解析本链路下一跳的 MAC，<strong>ICMP</strong>报告 IP 差错或用于诊断，<strong>NAT</strong>在网络边界转换地址。</p>
+<p>主机刚接入网络，先通过 DHCP 获取 IP 地址、默认网关等配置，并按租约使用地址。准备发送时，主机用 ARP 查本链路下一跳的 MAC。</p>
+<p>沿途设备可以用 ICMP 报告转发差错，主机也可用它诊断连通性。经过配置了 NAT 的边界设备时，报文地址还会被转换。</p>
 <h2 id="dhcp">一、DHCP：动态配置与地址租用</h2>
 <p>DHCP 是<strong>应用层协议</strong>，基于 UDP，<mark class="exam-key">客户用 68，服务器用 67</mark>。服务器可提供 IPv4 地址、掩码、网关、DNS 等。地址只在租期内有效，客户可以请求期望时长，实际租期由服务器决定。</p>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-dhcp-dora.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-dhcp-dora.svg" data-caption="初次分配的四次 DHCP 报文"><img class="article-img" src="/408-review/assets/img/cn3-dhcp-dora.svg" alt="初次分配的四次 DHCP 报文"></a><figcaption>两个 Offer 可以同时存在。第三步广播选择结果，服务器 B 得知自己的 Offer 未被选中。</figcaption></figure>

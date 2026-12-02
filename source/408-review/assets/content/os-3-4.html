@@ -6,7 +6,7 @@
 <div class="toc"><ul>
 <li><a href="#ph-problem">一、问题与死锁根因</a></li>
 <li><a href="#ph-one">二、方法 1：最多 4 人</a></li>
-<li><a href="#ph-two">三、方法 2：原子拿两只</a></li>
+<li><a href="#ph-two">三、方法 2：串行申请两只</a></li>
 <li><a href="#ph-three">四、方法 3：奇偶顺序</a></li>
 <li><a href="#ph-compare">五、三种方法对比</a></li>
 <li><a href="#ph-check">六、怎么判断方案对不对</a></li>
@@ -16,7 +16,7 @@
 
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="哲学家进餐的资源环与三种防死锁策略" data-src="/408-review/assets/img/os-philosopher-graph.svg" href="/408-review/assets/img/os-philosopher-graph.svg">
-<img alt="五位哲学家与五把叉子的循环等待，以及最多四人、原子拿两只、奇偶顺序三种策略" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/os-philosopher-graph.svg"/>
+<img alt="五位哲学家与五把叉子的循环等待，以及最多四人、串行申请两只、奇偶顺序三种策略" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/os-philosopher-graph.svg"/>
 </a>
 <figcaption>死锁来自“每人拿左叉等右叉”的循环等待；三种方案分别破坏人数、请求原子性或等待方向。</figcaption>
 </figure>
@@ -27,7 +27,7 @@
 <li>每个人再请求右筷子，而右筷子在右边的人手里；</li>
 <li>形成 P0 等 P1、P1 等 P2……P4 等 P0 的循环等待。</li>
 </ul>
-<p>死锁四条件里，互斥（筷子只能一个人用）通常不能破坏；真正要破坏的是<strong>请求并保持</strong>或<strong>循环等待</strong>。三种经典解法分别从“限制人数”“原子拿两只”“改变申请顺序”入手。</p>
+<p>死锁四条件里，互斥（筷子只能一个人用）通常不能破坏；真正要破坏的是<strong>请求并保持</strong>或<strong>循环等待</strong>。三种经典解法分别从“限制人数”“串行申请两只”“改变申请顺序”入手。</p>
 
 <h2 id="ph-one">二、方法 1：最多 4 人</h2>
 <p>增加一个计数信号量 <code>count=4</code>，限制同时参与抢筷子的人数：</p>
@@ -49,8 +49,8 @@ philosopher(int i) {
 <p>为什么不会死锁？五个人里最多四个能同时参与，至少一个人拿不到左筷子；不可能出现“五个人各持一根左筷子”的闭环。最终至少有一人能拿到两只、吃完释放，其他人再继续。</p>
 <p>代价：限制并发度；它不保证公平，某个哲学家仍可能长期抢不到。</p>
 
-<h2 id="ph-two">三、方法 2：原子拿两只</h2>
-<p>用一个 <code>mutex</code> 把“拿左 + 拿右”包成原子操作：要么两只都拿到，要么不拿：</p>
+<h2 id="ph-two">三、方法 2：串行申请两只</h2>
+<p>用一个入口锁 <code>mutex</code> 串行申请两只筷子。进入者依次执行两个 P 操作，取齐后释放入口锁。吃饭和归还筷子在入口锁外完成。</p>
 <pre><code class="language-c">semaphore chopsticks[5] = {1,1,1,1,1};
 semaphore mutex = 1;                 // 保护“拿两只”的过程
 
@@ -66,7 +66,7 @@ philosopher(int i) {
         V(chopsticks[(i + 1) % 5]);
     }
 }</code></pre>
-<p>它破坏“请求并保持”：哲学家不会拿着一只筷子去等另一只，因为拿两只的过程被串行化了。代价是拿筷子阶段完全串行，并发度低；如果右筷子不可用，当前哲学家会持有 mutex 阻塞，其他人也不能尝试，直到筷子释放。</p>
+<p>若第二只筷子被占用，持有入口锁的人可以拿着第一只等待。但此时只有他在申请筷子，其他等入口锁的人还没拿筷子，已取齐者又能直接归还，所以等待链无法闭环。代价是其他申请者也要等入口锁。</p><p>若题目另外提供“一次取得两只，否则一只也不占”的原子资源申请，它才直接破坏请求并保持。</p>
 
 <h2 id="ph-three">四、方法 3：奇偶顺序</h2>
 <p>奇数号哲学家先左后右，偶数号先右后左：</p>
@@ -94,7 +94,7 @@ philosopher(int i) {
 <thead><tr><th>方法</th><th>破坏什么</th><th>优点</th><th>代价</th></tr></thead>
 <tbody>
 <tr><td>最多 4 人</td><td>限制同时竞争，避免五人各持一根</td><td>简单，易记</td><td>并发度降低，不保证公平</td></tr>
-<tr><td>原子拿两只</td><td>请求并保持</td><td>不会出现“拿一只等另一只”</td><td>拿筷子串行，吞吐低</td></tr>
+<tr><td>串行申请两只</td><td>循环等待</td><td>同时最多一人处在申请阶段</td><td>拿筷子串行，吞吐低</td></tr>
 <tr><td>奇偶顺序</td><td>循环等待</td><td>并发较好，代码简单</td><td>依赖编号，不保证公平</td></tr>
 </tbody>
 </table></div>
@@ -113,9 +113,9 @@ philosopher(int i) {
 <ul>
 <li><strong>“最多 4 人一定公平”</strong>：只保证不死锁；某个哲学家仍可能饥饿。</li>
 <li><strong>“奇偶顺序改变了筷子数量”</strong>：筷子仍是 5 根，每人仍要 2 根；改变的是申请顺序。</li>
-<li><strong>“原子拿两只没有代价”</strong>：mutex 串行化拿筷子，并发度下降。</li>
+<li><strong>“串行申请两只没有代价”</strong>：mutex 串行化拿筷子，并发度下降。</li>
 <li><strong>“哲学家问题只考死锁”</strong>：也可能问资源数量、P/V 顺序、饥饿与公平。</li>
 </ul>
-<p>把这一节收成一句话：<strong>哲学家死锁的根因是“持有并等待 + 循环等待”；限制人数、原子拿两只、奇偶顺序分别从不同角度破环。</strong></p>
+<p>把这一节收成一句话：<strong>哲学家死锁的根因是“持有并等待 + 循环等待”；限制人数、串行申请两只、奇偶顺序分别从不同角度破环。</strong></p>
 </div>
 <p class="article-source">内容整理自《PV 专题》导图与 PPT；代码为教学用简化模型。</p>

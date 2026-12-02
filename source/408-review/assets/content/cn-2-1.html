@@ -45,7 +45,8 @@
 </tbody>
 </table></div>
 <p>四种方法的核心区别是“<strong>按什么单位找边界</strong>”：字符计数按长度，字节填充按字节，零比特填充按比特，违规编码按物理层编码。考试里最容易混的是字节填充和零比特填充：前者面向字节（PPP），后者面向任意比特流（HDLC）。</p>
-<p><strong>字符计数法</strong>的隐患可以用一个例子说明：第一帧计数字段写错，接收端就会把第二帧的开头当成第一帧的剩余部分，之后每一帧都跟着错位，这叫“错误传播”。<strong>字节填充</strong>要在数据中遇到 0x7E/0x7D 时插入 0x7D；<strong>零比特填充</strong>则是在数据中每出现 5 个连续 1 后插入一个 0，接收端每看到 5 个连续 1 就删掉后面的 0，二者不能互换。</p>
+<p>字符计数法用长度字段定位下一帧。如果第一帧的长度读错，接收端就可能把下一帧开头当成上一帧的数据，后续帧也会错位。</p>
+<p>使用标志定界时，数据中的标志要转义。异步 PPP 遇到 0x7E 或 0x7D，先插入 0x7D，再把原字节与 0x20 异或。按比特填充时，发送端在连续五个 1 后插入 0，接收端识别后去掉这个填充位。</p>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="字符计数法：计数字段写错会导致后续帧错位" data-src="/408-review/assets/img/cn-char-count.svg" href="/408-review/assets/img/cn-char-count.svg">
 <img alt="字符计数法的计数字段示例" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/cn-char-count.svg"/>

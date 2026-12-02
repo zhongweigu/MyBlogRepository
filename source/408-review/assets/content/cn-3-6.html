@@ -1,5 +1,6 @@
 <div class="article-content">
-<p>IPv6 地址从 32 位扩展到 <mark class="exam-key">128 位</mark>，可用更长的层次前缀支持地址分配和路由聚合。做题先记住三件事：<strong>基本首部固定 40 B、地址写成 8 组十六进制、任播只交付给一个成员</strong>。</p>
+<p>IPv4 地址占 32 位，IPv6 地址占 128 位。读一个 IPv6 地址时，先还原八组十六进制数，再按前缀判断其范围。较大的地址空间也便于层次分配和路由聚合。</p>
+<p>读 IPv6 分组时，从固定的 40 B 基本首部开始。地址类型决定交付范围，例如任播地址对应多个接口，但一次分组只交付其中一个。</p>
 <h2 id="header">一、IPv6 基本首部与 IPv4 的区别</h2>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ipv6-header.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ipv6-header.svg" data-caption="IPv6 基本首部的各字段"><img class="article-img" src="/408-review/assets/img/cn3-ipv6-header.svg" alt="IPv6 基本首部的各字段"></a><figcaption>前两行各 32 位，源、目的地址各 128 位，合计 320 位，即 40 B。有效载荷从基本首部之后开始。</figcaption></figure>
 <table><thead><tr><th>比较项</th><th>IPv4</th><th>IPv6</th></tr></thead><tbody>

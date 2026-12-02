@@ -1,5 +1,6 @@
 <div class="article-content">
-<p><strong>DNS（域名系统）</strong>是分布式的层次命名系统。它把便于人记忆的名字解析为网络通信所需的地址，也可查询邮件服务器、别名、委派等记录。DNS 查询采用 <strong>C/S</strong> 模型。普通查询常用 <mark class="exam-key">UDP 53</mark>，传统 DNS 也支持 <strong>TCP 53</strong>，例如 UDP 响应被截断后可改用 TCP，区传送也使用 TCP。</p>
+<p>DNS 用分层、分布式的名字空间组织记录。主机常用它把域名解析为 IP 地址，也可查询别名、邮件服务器和域的委派信息。</p>
+<p>一次查询采用 C/S 模型，DNS 服务器使用 <mark class="exam-key">53 号端口</mark>。普通查询常用 UDP，响应被截断后可以改用 TCP；区传送使用 TCP。</p>
 
 <h2 id="namespace">一、从右向左读域名</h2>
 <p>域名空间是一棵树，根写作 <code>.</code>。以 <code>mail.cctv.com.</code> 为例，从根往下依次是 <code>com</code>（顶级）、<code>cctv</code>（二级）、<code>mail</code>（三级）。末尾的根点在日常写法中通常省略。<code>.com</code>、<code>.org</code>、<code>.edu</code> 是常见通用顶级域，<code>.cn</code>、<code>.uk</code> 是国家或地区顶级域。例如在 <code>www.126.com.cn.</code> 中，从右往左读作根、<code>cn</code>、<code>com</code>、<code>126</code>、<code>www</code>，其中 <code>com</code> 在这个名字里是二级标签。</p>

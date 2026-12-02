@@ -1,5 +1,6 @@
 <div class="article-content">
-<p><strong>BGP（边界网关协议）</strong>是在自治系统之间交换可达性的外部网关协议。<mark class="exam-key">BGP 是路径向量；RIP 是距离向量；OSPF 是链路状态</mark>。BGP 按策略在可达且无 AS 环路的候选中选路，选出的路径可以比另一条路由的物理距离更长、延迟更高。</p>
+<p>BGP 在自治系统之间交换可达性信息。路由通告携带经过的自治系统序列，接收方据此识别 AS 环路。</p>
+<p>在可用候选中，BGP 还要依据策略选路。因此选中的路径未必距离最短或时延最低。与 RIP 的距离向量、OSPF 的链路状态相比，BGP 的判据是路径向量及策略。</p>
 <h2 id="path">一、会话与路由通告</h2>
 <p>按 408 分层口径，BGP 是<strong>应用层协议</strong>。双方通过长期保持的 <mark class="exam-key">TCP 连接（服务端口 179）</mark>交换消息。跨 AS 的会话为 <strong>eBGP</strong>，同一 AS 内为 <strong>iBGP</strong>。BGP 报文（通用首部＋特定类型内容）作为 TCP 载荷，TCP 报文段再封入 IP 数据报。</p>
 <p><mark class="exam-key">会话建立后先同步可向该邻居通告的路由，稳定后随变化增量通告或撤销</mark>。教材将初始同步概括为“交换整个 BGP 路由表”，可通告范围由出口策略和选路结果决定。</p>

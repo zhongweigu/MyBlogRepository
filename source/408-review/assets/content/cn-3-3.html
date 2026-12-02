@@ -8,7 +8,8 @@
 <table><thead><tr><th>目的地址判断</th><th>ARP 查询谁</th><th>帧的目的 MAC</th></tr></thead><tbody><tr><td>与本机掩码按位与后，网络地址相同</td><td>目的主机 IPv4 地址</td><td>目的主机 MAC，直接交付</td></tr><tr><td>目标在子网外，且匹配默认路由</td><td>默认网关的 IPv4 地址</td><td>网关接口 MAC，经路由器转发</td></tr></tbody></table>
 <p>已有有效 ARP 缓存时可直接取用。经网关交付时，<mark class="exam-key">以太网帧发给网关，IP 目的地址仍是最终目的主机</mark>。ARP 细节归后续考点。</p>
 <h2 id="cidr">三、CIDR、掩码与路由聚合</h2>
-<p><strong>CIDR</strong>使用 <code>IPv4 地址/前缀长度</code> 表示地址和前缀，<mark class="exam-key">前缀长度由 /p 指定，无需按 A、B、C 类推断</mark>。掩码为高 p 位 1、低 32−p 位 0。IP 与掩码按位与得块起点，余位全置 1 得块终点，块含 <strong>2<sup>32−p</sup> 个地址</strong>。例如 <code>172.18.133.77/21</code> 的掩码为 <code>255.255.248.0</code>，所属地址块为 <code>172.18.128.0/21</code>，到 <code>172.18.135.255</code> 为止，共 2048 个地址。</p>
+<p><strong>CIDR</strong>使用 <code>IPv4 地址/前缀长度</code> 表示地址和前缀，<mark class="exam-key">前缀长度由 /p 指定，无需按 A、B、C 类推断</mark>。掩码为高 p 位 1、低 32−p 位 0。IP 与掩码按位与得块起点，余位全置 1 得块终点，块含 <strong>2<sup>32−p</sup> 个地址</strong>。</p>
+<p>例如 <code>172.18.133.77/21</code> 的掩码为 <code>255.255.248.0</code>，所属地址块为 <code>172.18.128.0/21</code>，到 <code>172.18.135.255</code> 为止，共 2048 个地址。</p>
 <p>“CIDR 不使用子网”是说全局地址格式只规定<strong>前缀与其余位</strong>，没有预先给“子网号”划固定位置。组织拿到 <code>/24</code> 后仍可借本块余位延长前缀，如内部划出 <code>/26</code>。传统分类以类别决定的网络号为起点，CIDR 以已获得的前缀为起点，两者都可划分子网。普通广播型子网的主机位全 0 和全 1 分别用于网络地址和广播，点到点 <code>/31</code> 按前述例外计算。</p>
 <h3 id="summary">路由聚合和最长前缀匹配</h3>
 <p><strong>路由聚合</strong>用较短的公共前缀代表多条明细路由。<mark class="exam-key">合并前先核对下一跳、出接口及需要保留的路由属性</mark>，再按位找共同前缀。若同一目的前缀已有不同下一跳，须先按路由规则处理竞争或等价多路径，不能任意用一条聚合路由抹掉差异。</p>

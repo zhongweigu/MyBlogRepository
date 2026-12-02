@@ -1,5 +1,6 @@
 <div class="article-content">
-<p><strong>流量控制</strong>使发送速率适应接收端的处理与缓存能力。<strong>拥塞控制</strong>根据发送方对网络拥塞程度的估计，<mark class="exam-key">限制注入网络的数据量，防止链路和路由器过载</mark>。输入负载超过网络资源的处理能力时，排队延时上升，缓冲区也可能溢出丢包。TCP 发送端同时受两个窗口约束，<mark class="exam-key">发送窗口上限 = min(rwnd, cwnd)</mark>。</p>
+<p>接收端来不及处理时，会通告较小的接收窗口 rwnd，让发送方少发一些。网络路径过载时，即使接收端还有缓存，发送方也要用拥塞窗口 cwnd 限制在途数据，以免队列继续增长、缓冲区溢出。</p>
+<p>两个约束同时生效。<mark class="exam-key">发送窗口上限取 min(rwnd, cwnd)</mark>。若题目问“现在还能发多少新数据”，还要扣除已发未确认的数据。</p>
 <h2 id="flow">一、流量控制与零窗口探测</h2>
 <p>TCP 用<strong>滑动窗口</strong>限制未确认的数据量。接收端按缓冲区余量通告 <strong>rwnd</strong>，窗口从累计确认号所指字节开始。发送端另按网络反馈计算 <strong>cwnd</strong>。在窗口边界稳定的简化题中，还能发送的字节数为两者取小后扣除已在途未确认的字节数，最低为 0。例：rwnd=3000 B，cwnd=5000 B，已有 2000 B 在途，最多再发 1000 B。</p>
 <h3 id="window-budget">三个窗口与还能发送的数据量</h3>
@@ -29,7 +30,7 @@
 </tbody></table>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" data-caption="从慢开始到超时和快恢复的 cwnd 折线"><img class="article-img" src="/408-review/assets/img/cn4-tcp-cwnd-rounds-v2.svg" alt="从慢开始到超时和快恢复的 cwnd 折线"></a><figcaption>横轴标记轮次起点。第 12 轮以 cwnd=24 发送，图中在第 13 轮起点画出检测超时以及从 24 降为 1 的瞬时变化。第 16 轮从 8 增到门限 12。第 21 轮以 16 发送，图中在第 22 轮起点用垂直线画快恢复后的降窗，从 8 开始线性增长。</figcaption></figure>
 <h3 id="read-cwnd">读图易错：峰值轮先发送，检测到拥塞才降窗</h3>
-<p>上一轮的 ACK 正常到达，窗口才能增到 24。第 12 轮开头的点表示<strong>此轮可用 24 MSS 发送</strong>，按图的满窗口假设发出 24 个段。随后若最早未确认的数据迟迟没得到确认，RTO 在图示轮次边界到期，<mark class="exam-key">超时检测与 cwnd 由 24 降为 1 是同一时刻</mark>。折线上的水平段表示发出数据后等待反馈，竖线表示窗口立即调整，没有专门用一轮来执行减窗。真实 RTO 由计时器决定，不一定等于一个 RTT。第三个冗余 ACK 到达时也是先检测，再快重传并进入快恢复，图中按教材口径直接标出恢复后的窗口。</p>
+<p>第 12 轮开始时，上一轮的 ACK 已使窗口增至 24 MSS。发送方用满窗口后开始等待反馈，图中用水平段表示这段等待。</p><p>最早未确认的数据等到 RTO 到期，发送方立即重传并把窗口降至 1 MSS。<mark class="exam-key">超时发生在下降处，不在窗口刚增至 24 的时刻。</mark>图上的竖线表示立即调整窗口。真实 RTO 由计时器决定，可以与一个 RTT 不同。</p><p>另一种下降由第三个冗余 ACK 触发。此时发送方执行快重传并进入快恢复，图中按教材口径给出恢复后的窗口。</p>
 <p>做题时先判断丢失信号。图中超时后的曲线为 <strong>1 → 2 → 4 → 8 → 12 → 13</strong>，快恢复后的曲线则为 <strong>8 → 9 → 10</strong>。第 16 轮从 8 起步，虽然翻倍会得到 16，但应先停在 <strong>门限 12</strong>。</p>
 <p><strong>协议细节。</strong>题图采用 Reno 风格的按轮简化。RFC 5681 的门限按实际在途数据 FlightSize 计算，通常取 <code>max(FlightSize/2, 2 × SMSS)</code>。Reno 快恢复期间可先用 <code>ssthresh + 3 × SMSS</code> 临时膨胀窗口，收到确认新数据的 ACK 后，退出恢复并收回到 ssthresh。题目没有给这些细节时，折线直接画恢复后的值。</p>
 <h2 id="arq">四、TCP 与 GBN、SR 的重传比较</h2>

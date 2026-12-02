@@ -51,7 +51,8 @@
 <p><strong>IMAP</strong>提供更丰富的服务器侧邮箱管理。用户可以在服务器创建文件夹，切换选中的邮箱，远程搜索邮件，也可以只下载邮件头、指定部分或附件。服务器需跟踪认证状态、所选邮箱和会话操作等，还可持久保存文件夹与邮件标记，方便多端同步。</p>
 
 <h2 id="mime">五、MIME 如何承载中文和附件</h2>
-<p><strong>MIME（多用途互联网邮件扩展）</strong>规定邮件内容的媒体类型、多个正文部分的组织方式及传送编码。发送端可把中文、图片、音频、可执行文件或其他二进制对象编码成适合传输的形式，再用 SMTP 发送。接收端依首部解码并显示或保存。<mark class="exam-key">MIME 规定内容的表示与编码，SMTP 负责投递</mark>。例如二进制附件可用 Base64，含少量非 ASCII 字节的文本可用 quoted-printable，多部分邮件可用 multipart 组织正文和附件。</p>
+<p>MIME 说明邮件里有什么内容，以及接收端应怎样还原它。发送端给中文、图片或其他二进制附件标明媒体类型，选择传送编码，再由 SMTP 投递。接收端依 MIME 首部解码并显示或保存。</p>
+<p>例如，二进制附件可用 Base64，只有少量非 ASCII 字节的文本可用 quoted-printable。一封信同时包含正文和附件时，用 multipart 标出各部分的边界。</p>
 <div class="article-table" tabindex="0" role="region" aria-label="五个 MIME 首部字段">
   <table><thead><tr><th>MIME 首部字段</th><th>作用</th></tr></thead><tbody>
     <tr><td><code>MIME-Version</code></td><td>MIME 版本，常见值为 <code>1.0</code>。</td></tr>

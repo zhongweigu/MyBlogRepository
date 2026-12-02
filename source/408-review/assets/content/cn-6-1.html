@@ -21,4 +21,5 @@
 <tr><td>链路层</td><td>Ethernet／802.1Q</td><td>MAC、类型／标签 0x8100</td><td>成帧、交换、划分广播域</td></tr>
 <tr><td>链路层</td><td>PPP</td><td>协议字段 0x0021／0x0057</td><td>点对点链路承载 IPv4／IPv6，LCP 配置链路，NCP 配置网络层</td></tr>
 <tr><td>链路层</td><td>802.11／STP</td><td>无线帧控制／桥协议数据单元</td><td>无线介质访问／生成树消除二层环路</td></tr>
-<tr><td>物理层</td><td>以太网 PHY 等</td><td>介质、码元、编码</td><td>传输比特信号，无端口号</td></tr></tbody></table></div><p>HTML 描述文档，URL 标识资源，MIME 定义内容格式，Cookie 是 HTTP 状态管理机制。它们各自沿所属应用传递，无独立监听端口。ping 常用 ICMP 回显。traceroute 利用逐步增加的 TTL 和 ICMP 超时回答，探测包可用 UDP、ICMP 或 TCP。</p></div>
+<tr><td>物理层</td><td>以太网 PHY 等</td><td>介质、码元、编码</td><td>传输比特信号，无端口号</td></tr></tbody></table></div><p>HTML 描述文档，URL 标识资源，MIME 规定内容格式。Cookie 随 HTTP 报文传递。这些名称均不对应独立的监听端口。</p>
+<p>诊断工具要按实际探测报文判断。ping 常用 ICMP 回显；traceroute 逐步增大 TTL，利用沿途返回的 ICMP 超时消息定位各跳。它发送的探测包可采用 UDP、ICMP 或 TCP。</p></div>

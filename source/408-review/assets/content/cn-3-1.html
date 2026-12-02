@@ -1,5 +1,6 @@
 <div class="article-content">
-<p><strong>网络层</strong>负责跨网络的主机到主机分组交付。交换方式按资源分配与转发单位分为电路交换、报文交换和分组交换；分组交换按网络层服务又分为虚电路和数据报。四种方式可用同一组判据比较。</p>
+<p>网络层把分组从源主机送到其他网络中的目的主机。比较交换方式时，先看网络是否预留通路，再看中间结点每次转发整份报文还是一个分组。</p>
+<p>对于分组交换，还要看转发前是否建立虚电路。采用数据报服务时，每个分组携带目的地址，路由器可以独立选择下一跳。</p>
 <h2 id="switch">一、四种交换方式</h2>
 <table><thead><tr><th>方式</th><th>转发依据与单位</th><th>资源与时延特征</th></tr></thead><tbody>
 <tr><td><strong>电路交换</strong></td><td>先建立端到端电路，<mark class="exam-key">预留传输资源</mark>，数据按比特流连续通过。</td><td>有建立时延；传输期间资源专用，空闲时仍被占用，结束后释放。</td></tr>
@@ -40,7 +41,9 @@
 <h4>数据平面实例</h4>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-sdn-forward-original.png" data-action="zoom-image" data-src="/408-review/assets/img/cn3-sdn-forward-original.png" data-caption="讲义原图：规则指定转发路径"><img class="article-img" src="/408-review/assets/img/cn3-sdn-forward-original.png" alt="讲义原图：规则指定转发路径"></a><figcaption>H5、H6 到 H3、H4 的流量由 S3 的端口 3 发往 S1，再由 S1 的端口 4 送到 S2。S2 按目的地址分给端口 3 或 4。</figcaption></figure><figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-sdn-balance-original.png" data-action="zoom-image" data-src="/408-review/assets/img/cn3-sdn-balance-original.png" data-caption="讲义原图：按入端口分流"><img class="article-img" src="/408-review/assets/img/cn3-sdn-balance-original.png" alt="讲义原图：按入端口分流"></a><figcaption>目的都在 10.1.0.0/16 时，S2 对入端口 3（H3）选出口 2 直达 S1，对入端口 4（H4）选出口 1 经 S3 到 S1，以分担流量。</figcaption></figure><figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-sdn-firewall-original.png" data-action="zoom-image" data-src="/408-review/assets/img/cn3-sdn-firewall-original.png" data-caption="讲义原图：在 S2 实现防火墙"><img class="article-img" src="/408-review/assets/img/cn3-sdn-firewall-original.png" alt="讲义原图：在 S2 实现防火墙"></a><figcaption>匹配源 10.3.0.0/16 和目的 H3 或 H4，分别允许从 3 或 4 口送出；配置未命中丢弃即可执行其余流量的拒绝策略。</figcaption></figure>
 <h4>控制平面</h4>
-<p>控制器维护链路与拓扑、主机及交换机信息、流表和统计。北向接口（如 REST API、意图接口）将网络视图提供给路由、接入控制和负载均衡应用。中间的状态管理层维护网络范围的视图。南向通信层可用 OpenFlow 下发流表，并用设备支持的管理协议（如 SNMP）读取状态。东西向接口帮助控制器集群同步状态、提高可靠性和扩展性。已匹配的普通分组由设备本地高速处理。</p>
+<p>控制器维护链路与拓扑、主机及交换机信息、流表和统计。</p>
+<p>北向接口（如 REST API、意图接口）将网络视图提供给路由、接入控制和负载均衡应用。中间的状态管理层维护网络范围的视图。南向通信层可用 OpenFlow 下发流表，并用设备支持的管理协议（如 SNMP）读取状态。</p>
+<p>东西向接口帮助控制器集群同步状态、提高可靠性和扩展性。已匹配的普通分组由设备本地高速处理。</p>
 <h2 id="congestion">四、流量控制与拥塞控制</h2>
 <p><strong>流量控制</strong>使发送速率适应接收方的处理或缓存能力，典型依据是<a href="#/topic/cn-2-3">接收窗口</a>。<strong>拥塞控制</strong>使进入网络的负载适应共享资源的服务能力。多条流汇入同一出口时，即使接收方充裕，出口仍可能积压、增大时延甚至丢包。</p>
 <p><strong>开环控制</strong>按预定策略预防拥塞，如按约定速率整形。<strong>闭环控制</strong>根据运行中的拥塞反馈调节负载，如根据拥塞标记、丢包或时延变化降低发送速率。区分两者看反馈是否参与决策。</p>

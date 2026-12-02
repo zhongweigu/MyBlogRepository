@@ -26,7 +26,9 @@
 <h2 id="ospf-areas">三、OSPF 的区域、LSDB 与选路</h2>
 <p><strong>自治系统（AS）</strong>由一个管理主体按共同路由策略运营。OSPF 将 AS 内部拓扑划成多个<strong>区域</strong>，以 <code>0.0.0.0</code>（Area 0）为骨干。<strong>区域边界路由器（ABR）</strong>连接多个区域，维护所连各区的 LSDB。<strong>自治系统边界路由器（ASBR）</strong>把外部路由引入 OSPF 域。两个角色可以由同一台路由器承担。</p>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ospf-areas.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ospf-areas.svg" data-caption="OSPF 区域、骨干和两种边界路由器"><img class="article-img" src="/408-review/assets/img/cn3-ospf-areas.svg" alt="OSPF 区域、骨干和两种边界路由器"></a><figcaption>顺着图看两个范围：区域 1 内部的拓扑 LSA 在本区传播，跨区可达信息由 ABR 经骨干通告给其他区域。图下方的 ASBR 负责引入外部路由。</figcaption></figure>
-<p>以区内 Router-LSA 为例，新 LSA 在区内经邻接逐跳传播，到达该区所有路由器。ABR 根据区内结果生成跨区摘要通告。常规跨区业务也经骨干转发。<mark class="exam-key">同一区域同步到一致的区域 LSDB，每台路由器以自己为根运行 Dijkstra</mark>，得到最短路径树，再生成该去哪些前缀、走哪个下一跳的路由表。因此共享拓扑的路由器也可有不同的下一跳。</p>
+<p>以区内 Router-LSA 为例，新 LSA 在区内经邻接逐跳传播，到达该区所有路由器。</p>
+<p>ABR 根据区内结果生成跨区摘要通告。常规跨区业务也经骨干转发。</p>
+<p><mark class="exam-key">同一区域同步到一致的区域 LSDB，每台路由器以自己为根运行 Dijkstra</mark>，得到最短路径树，再生成该去哪些前缀、走哪个下一跳的路由表。因此共享拓扑的路由器也可有不同的下一跳。</p>
 <p>可以为接口设定代价，路径按代价之和比较，等价的多条路径可负载均衡。OSPFv2 支持报文鉴别，路由通告携带掩码，支持 VLSM 和 CIDR。</p>
 <h2 id="ospf-sync">四、五种分组怎样同步 LSDB</h2>
 <figure class="article-figure"><a class="figure-link" href="/408-review/assets/img/cn3-ospf-sync.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn3-ospf-sync.svg" data-caption="从 Hello 到 LSA 确认"><img class="article-img" src="/408-review/assets/img/cn3-ospf-sync.svg" alt="从 Hello 到 LSA 确认"></a><figcaption>图中两台路由器建立邻接。DBD 交换摘要，LSR 点名要哪些条目，LSU 携带完整 LSA。另一方向缺条目时也可发起请求。</figcaption></figure>

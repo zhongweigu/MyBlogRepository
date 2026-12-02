@@ -34,7 +34,8 @@ Host: www.example.org
 <p>A 先查路由。若 B 在同一链路上，下一跳就是 B；本例 B 在远端，因此 A 选中网关。A 在 ARP 缓存中查网关接口的 IPv4 地址，未命中才在本地广播请求，收到应答后取得网关 MAC。<mark class="exam-key">第一帧的目的 MAC 是网关接口，帧内的目的 IP 仍是 B。</mark></p>
 <figure class="article-figure"><a href="/408-review/assets/img/cn6-frame.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-frame.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-frame.svg" alt="按线上顺序读无标签以太网 II 帧。类型字段指明载荷种类，FCS 在帧尾检查本跳传输差错。"></a><figcaption>按线上顺序读无标签以太网 II 帧。类型字段指明载荷种类，FCS 在帧尾检查本跳传输差错。</figcaption></figure>
 <p>源 MAC 填 A 的出接口，类型填 0x0800 表示 IPv4。IPv6 和 ARP 分别用 0x86DD、0x0806。网卡把 IP 包放入数据字段，必要时补到最少 46 B，最后对目的 MAC 至数据及填充部分计算 CRC，附上 4 B 的 FCS。本例无需填充，帧长为 <strong>14＋95＋4＝113 B</strong>。若需填充，接收方仍能按 IP 总长度找出真正包尾。</p>
-<p>普通二层交换机根据目的 MAC 选端口，学习源 MAC 所在端口。路由器收到发给自己接口的帧，取出 IP 包，按目的地址最长前缀匹配决定出接口与下一跳，更新 TTL 后重新成帧。下一段若仍用以太网，源 MAC 换成路由器出接口的 MAC，目的 MAC 换成本跳接收者的 MAC，并重新计算 FCS。若出链路用 PPP，则换用 PPP 的成帧和协议字段。NAPT 是另一种边界情况，它还可能改写 IP 地址与传输层端口。</p>
+<p>普通二层交换机根据目的 MAC 选端口，学习源 MAC 所在端口。</p>
+<p>路由器收到发给自己接口的帧，取出 IP 包，按目的地址最长前缀匹配决定出接口与下一跳，更新 TTL 后重新成帧。下一段若仍用以太网，源 MAC 换成路由器出接口的 MAC，目的 MAC 换成本跳接收者的 MAC，并重新计算 FCS。若出链路用 PPP，则换用 PPP 的成帧和协议字段。NAPT 是另一种边界情况，它还可能改写 IP 地址与传输层端口。</p>
 <h2 id="physical">五、物理层把帧的比特变成介质上的信号</h2>
 <p>以太网发送帧前先送 7 B 前导码和 1 B 帧开始定界符，供接收端同步并识别帧起点。本例从前导码到 FCS 共 121 B。计算 MAC 帧长用 113 B，计算从前导码开始占用链路的发送时间则用 <code>121 × 8 / R</code>，其中 R 为链路比特率。帧间间隔另计。</p>
 <figure class="article-figure"><a href="/408-review/assets/img/cn6-wire.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-wire.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-wire.svg" alt="以 10 Mb/s 以太网的曼彻斯特编码为例。四个比特占四个位周期，每个周期中点都有跳变，接收方可据此恢复时钟。"></a><figcaption>以 10 Mb/s 以太网的曼彻斯特编码为例。四个比特占四个位周期，每个周期中点都有跳变，接收方可据此恢复时钟。</figcaption></figure>

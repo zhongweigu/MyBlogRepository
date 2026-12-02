@@ -37,7 +37,8 @@
 <p>传送开始时常见控制响应为 <code>150</code>，成功结束通常为 <code>226</code>。客户端还可继续在同一控制连接请求更多传输，直到用 <code>QUIT</code> 结束会话。</p>
 
 <h2 id="nat-nfs">三、NAT 与 NFS</h2>
-<p><strong>主动 FTP 与 NAT。</strong><mark class="exam-key">客户端在普通 NAT 后，PORT 模式通常不能直接工作</mark>。客户端可能在控制命令的内容里公布自己的私网地址和监听端口，外部服务器既无法直接到达该私网地址，也无法在缺少映射时向内发起新连接。只改 IP/TCP 首部并不能修正命令正文。FTP ALG 或明确配置的可达地址、端口映射等可以解决对应问题。被动模式让客户端对外发起两条连接，通常更容易穿过客户端侧的 NAT。</p>
+<p><strong>为什么主动 FTP 在普通 NAT 后容易失败？</strong>客户端在 PORT 命令中通告数据连接的监听地址和端口。若通告私网地址，外部服务器无法直接到达；即使地址可达，也需要入站端口映射。</p>
+<p>普通 NAT 改写 IP/TCP 首部，PORT 命令仍可能带有旧地址。FTP ALG 可以协助处理命令内容，也可以显式配置可达地址和映射。被动模式下两条连接均由客户端向外发起，通常更容易通过客户端一侧的 NAT。</p>
 <p><strong>NFS（网络文件系统）。</strong>NFS 将远程文件纳入本地文件访问方式。应用可以<mark class="exam-key">直接打开远程文件，按偏移读取或写入指定位置</mark>，例如只读一个文件中间的一段，或只改某个区间。FTP 的典型操作是明确请求上传或下载文件，NFS 提供的是远程文件访问语义。</p>
 <p>协议细节见 <a href="https://www.rfc-editor.org/rfc/rfc959.html">RFC 959</a>、<a href="https://www.rfc-editor.org/rfc/rfc1579.html">RFC 1579</a>、<a href="https://www.rfc-editor.org/rfc/rfc3022.html#section-4.4">RFC 3022 §4.4</a> 和 <a href="https://www.rfc-editor.org/rfc/rfc1813.html">RFC 1813</a>。</p>
 </div>

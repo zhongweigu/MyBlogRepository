@@ -1,5 +1,5 @@
 <div class="article-content">
-<p>用户代码里写一句 <code>read(fd, buf, n)</code>，看起来像调用了一个普通函数，实际上它可能跨越了用户态和内核态之间最硬的一条边界。理解系统调用，关键不是背“有哪些函数”，而是看清三件事：<strong>谁在用户态准备参数、哪条指令真正陷入内核、内核又怎样把结果送回来</strong>。</p>
+<p>用户程序执行 read(fd, buf, n) 请求读取数据。先由用户态的库函数准备系统调用号和参数，再执行陷入指令。CPU 转入内核后，才由相应的服务例程检查请求、执行读取并返回结果。</p>
 
 <details class="article-toc">
 <summary>本页目录 <span>8 节</span></summary>
