@@ -1,0 +1,24 @@
+<div class="article-content"><h2 id="ports">应用服务与两端端口</h2><p><mark class="exam-key">端口标识主机上相应传输协议的端点。</mark> 下表列出常见默认值。普通请求的客户端通常使用临时源端口，响应交换源、目的端点。动态映射、协商数据端口和双端固定端口要单独判断。</p><div class="article-table" tabindex="0"><table><thead><tr><th>服务／协议</th><th>承载</th><th>使用端口的角色</th><th>用途</th></tr></thead><tbody><tr><td>HTTP／HTTPS</td><td>TCP 80／443</td><td>Web 服务端</td><td>请求网页。HTTP/3 使用 QUIC over UDP，HTTPS 通常为 443</td></tr>
+<tr><td>DNS</td><td>UDP／TCP 53</td><td>应答的 DNS 服务器</td><td>普通查询常用 UDP，截断可改用 TCP，区传送用 TCP</td></tr>
+<tr><td>FTP</td><td>TCP 21／20</td><td>21 服务端监听控制，20 为主动模式服务端默认数据源端口</td><td>PASV 服务端另开数据端口，客户主动连</td></tr>
+<tr><td>TFTP</td><td>UDP 69</td><td>服务端接收初始请求</td><td>后续传输用协商的传输标识（端口）</td></tr>
+<tr><td>SMTP</td><td>TCP 25／587</td><td>服务器间投递用 25，提交服务用 587</td><td>推送邮件，隐式 TLS 提交通常用 465</td></tr>
+<tr><td>POP3／IMAP</td><td>TCP 110／143</td><td>收件服务器</td><td>拉取或同步。隐式 TLS 分别为 995／993</td></tr>
+<tr><td>DHCPv4</td><td>UDP 67／68</td><td>服务器 67，客户端 68</td><td>初次租约 Discover、Offer、Request、ACK</td></tr>
+<tr><td>DHCPv6</td><td>UDP 547／546</td><td>服务器及中继 547，客户端 546</td><td>IPv6 配置</td></tr>
+<tr><td>Telnet／SSH</td><td>TCP 23／22</td><td>远程登录服务器</td><td>SSH 加密，SFTP 通过 SSH</td></tr>
+<tr><td>SNMP</td><td>通常 UDP 161／162</td><td>代理在 161 接收查询，管理端在 162 接收通知</td><td>请求与告警的接收角色不同</td></tr>
+<tr><td>NTP</td><td>通常 UDP 123</td><td>时间服务器</td><td>时钟同步</td></tr>
+<tr><td>NFS</td><td>常用 TCP 2049</td><td>文件服务器</td><td>远程文件读写，旧版本也可用 UDP</td></tr>
+<tr><td>RIP／RIPng</td><td>UDP 520／521</td><td>参与交换的路由器</td><td>路由控制功能属于网络层，报文用 UDP 承载</td></tr>
+<tr><td>BGP</td><td>TCP 179</td><td>监听连接的 BGP 对等端</td><td>交换自治系统间可达信息</td></tr>
+<tr><td>BitTorrent</td><td>TCP 或 UDP</td><td>对等节点协商或公布端口</td><td>同一节点可同时提供和获取分块</td></tr></tbody></table></div><h2 id="numbers">网络层、链路层与分用字段</h2><div class="article-table" tabindex="0"><table><thead><tr><th>层次／功能</th><th>协议</th><th>上层或下层标识</th><th>交付特点</th></tr></thead><tbody><tr><td>传输层</td><td>TCP／UDP</td><td>IP 协议号 6／17</td><td>再按端口分用</td></tr>
+<tr><td>网络层</td><td>ICMPv4／ICMPv6</td><td>IP 协议号 1／58</td><td>差错与询问，IPv6 邻居发现也使用 ICMPv6</td></tr>
+<tr><td>网络层</td><td>IGMP</td><td>IPv4 协议号 2</td><td>本链路 IPv4 组成员管理</td></tr>
+<tr><td>网络层</td><td>OSPF</td><td>IP 协议号 89</td><td>邻居间交换链路状态，无 TCP／UDP 端口</td></tr>
+<tr><td>网络层</td><td>IPv4／IPv6</td><td>以太网类型 0x0800／0x86DD</td><td>跨网络寻址与转发</td></tr>
+<tr><td>地址解析</td><td>ARP</td><td>以太网类型 0x0806</td><td>直接封装在帧中，查询本跳 IPv4 对应 MAC</td></tr>
+<tr><td>链路层</td><td>Ethernet／802.1Q</td><td>MAC、类型／标签 0x8100</td><td>成帧、交换、划分广播域</td></tr>
+<tr><td>链路层</td><td>PPP</td><td>协议字段 0x0021／0x0057</td><td>点对点链路承载 IPv4／IPv6，LCP 配置链路，NCP 配置网络层</td></tr>
+<tr><td>链路层</td><td>802.11／STP</td><td>无线帧控制／桥协议数据单元</td><td>无线介质访问／生成树消除二层环路</td></tr>
+<tr><td>物理层</td><td>以太网 PHY 等</td><td>介质、码元、编码</td><td>传输比特信号，无端口号</td></tr></tbody></table></div><p>HTML 描述文档，URL 标识资源，MIME 定义内容格式，Cookie 是 HTTP 状态管理机制。它们各自沿所属应用传递，无独立监听端口。ping 常用 ICMP 回显。traceroute 利用逐步增加的 TTL 和 ICMP 超时回答，探测包可用 UDP、ICMP 或 TCP。</p></div>

@@ -41,8 +41,8 @@
 <tbody>
 <tr><td>处理时延</td><td>查表、校验、选路等</td><td>结点内部</td><td>CPU/协议/规则</td></tr>
 <tr><td>排队时延</td><td>等待发送的时间</td><td>结点内部队列</td><td>流量负载、调度；可能趋于无穷</td></tr>
-<tr><td>发送时延</td><td><code>L / R</code>（帧长/发送速率）</td><td>发送器</td><td>帧长、发送速率；与距离无关</td></tr>
-<tr><td>传播时延</td><td><code>d / v</code>（距离/传播速率）</td><td>机器外部链路</td><td>距离、介质；与帧长/发送速率无关</td></tr>
+<tr><td>发送时延</td><td><mark class="exam-key"><code>L / R</code></mark>（帧长/发送速率）</td><td>发送器</td><td>帧长、发送速率；与距离无关</td></tr>
+<tr><td>传播时延</td><td><mark class="exam-key"><code>d / v</code></mark>（距离/传播速率）</td><td>机器外部链路</td><td>距离、介质；与帧长/发送速率无关</td></tr>
 </tbody>
 </table></div>
 <p>一个结点的总时延约为四者之和；端到端还要沿路径把每段相加。注意“发送时延”不是“传播时延”：前者是把比特推上链路，后者是比特在介质中走。</p>
