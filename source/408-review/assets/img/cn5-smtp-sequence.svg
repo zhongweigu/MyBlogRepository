@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 595" role="img" aria-labelledby="title">
+  <title id="title">SMTP 会话时序与服务器响应</title>
+  <rect width="530" height="595" fill="#fffdf8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3d5870"/></marker>
+  </defs>
+  <g font-family="sans-serif" text-anchor="middle">
+    <rect x="20" y="16" width="124" height="34" fill="#faebcb" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="82.0" y="38.28" font-size="16" fill="#172d40">SMTP 客户</text>
+    <rect x="386" y="16" width="124" height="34" fill="#e9f0f7" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="448.0" y="38.28" font-size="16" fill="#172d40">SMTP 服务器</text>
+    <path d="M82 51L82 552" fill="none" stroke="#3d5870" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <path d="M448 51L448 552" fill="none" stroke="#3d5870" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <path d="M84 80L446 80" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="73" font-size="15" fill="#172d40">建立 TCP 连接（目的端口 25）</text>
+    <path d="M446 115L84 115" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="108" font-size="15" fill="#983c2d">220 Service ready</text>
+    <path d="M84 150L446 150" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="143" font-size="15" fill="#172d40">EHLO 或 HELO 发送方主机名</text>
+    <path d="M446 185L84 185" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="178" font-size="15" fill="#983c2d">250 OK（暂不可用时可回 421）</text>
+    <path d="M84 220L446 220" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="213" font-size="15" fill="#172d40">MAIL FROM:&lt;alice@example.com&gt;</text>
+    <path d="M446 255L84 255" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="248" font-size="15" fill="#983c2d">250 OK</text>
+    <path d="M84 290L446 290" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="283" font-size="15" fill="#172d40">RCPT TO:&lt;bob@example.org&gt;</text>
+    <path d="M446 325L84 325" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="318" font-size="15" fill="#983c2d">250 OK，或 550 邮箱不可用</text>
+    <path d="M84 360L446 360" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="353" font-size="15" fill="#172d40">DATA（至少一名收件人已被接受）</text>
+    <path d="M446 395L84 395" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="388" font-size="13" fill="#983c2d">354 Start mail input; end with &lt;CRLF&gt;.&lt;CRLF&gt;</text>
+    <path d="M84 430L446 430" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="423" font-size="14" fill="#172d40">邮件首部、空行、正文及 &lt;CRLF&gt;.&lt;CRLF&gt;</text>
+    <path d="M446 465L84 465" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="458" font-size="15" fill="#983c2d">250 OK（接受整封邮件）</text>
+    <path d="M84 500L446 500" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="493" font-size="15" fill="#172d40">QUIT</text>
+    <path d="M446 535L84 535" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="265" y="528" font-size="15" fill="#983c2d">221（关闭连接）</text>
+    <text x="265" y="578" font-size="14" fill="#172d40">时间向下 · 一次会话可重复 MAIL / RCPT / DATA</text>
+  </g>
+</svg>

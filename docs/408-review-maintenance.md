@@ -26,7 +26,7 @@ source/408-review/
 ├── index.html                     # 壳、主题启动；公式/图表库按需加载
 ├── assets/
 │   ├── css/app.css                # 设计系统 + 长文排版 + 今日页
-│   ├── js-v96/
+│   ├── js-v97/
 │   │   ├── app.js                 # 路由、动作、渲染入口
 │   │   ├── store.js               # localStorage 进度 / dailyQueue
 │   │   ├── article.js             # MathJax / Mermaid 按需增强
@@ -71,7 +71,7 @@ source/408-review/
 
 ### 3.1 选位置
 
-先看 `data/meta.js` 里的 `CHAPTERS`。计网已收录物理层、数据链路层和网络层九个考点及传输层四个考点。应用层已收录网络应用协议与应用模型、DNS。以下列表及数量用于描述收录范围：
+先看 `data/meta.js` 里的 `CHAPTERS`。计网已收录物理层、数据链路层和网络层九个考点及传输层四个考点。应用层已收录网络应用协议与应用模型、DNS、FTP、电子邮件。以下列表及数量用于描述收录范围：
 
 - 数据结构 6 章：`ds-1` 基本概念与复杂度、`ds-2` 线性、`ds-3` 树、`ds-4` 图、`ds-5` 查找、`ds-6` 排序
 - 组成原理 6 章：`coa-1` 概述、`coa-2` 数据表示、`coa-3` 存储、`coa-4` 指令与 CPU、`coa-5` 总线、`coa-6` 输入/输出

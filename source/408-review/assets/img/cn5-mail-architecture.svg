@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 282" role="img" aria-labelledby="title">
+  <title id="title">电子邮件系统原理图，按提供图的四个角色复绘</title>
+  <rect width="810" height="282" fill="#fffdf8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3d5870"/></marker>
+  </defs>
+  <g font-family="sans-serif" text-anchor="middle">
+    <text x="64" y="28" font-size="18" fill="#983c2d">发件人</text>
+    <text x="64" y="51" font-size="18" fill="#983c2d">用户代理</text>
+    <rect x="8" y="64" width="112" height="182" fill="none" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="270" y="28" font-size="18" fill="#983c2d">发件人</text>
+    <text x="270" y="51" font-size="18" fill="#983c2d">邮件服务器</text>
+    <rect x="214" y="64" width="112" height="182" fill="none" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="572" y="28" font-size="18" fill="#3d5870">接收方</text>
+    <text x="572" y="51" font-size="18" fill="#3d5870">邮件服务器</text>
+    <rect x="516" y="64" width="112" height="182" fill="none" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="744" y="28" font-size="18" fill="#3d5870">收件人</text>
+    <text x="744" y="51" font-size="18" fill="#3d5870">用户代理</text>
+    <rect x="688" y="64" width="112" height="182" fill="none" stroke="#3d5870" stroke-width="1.5"/>
+    <rect x="22" y="92" width="84" height="42" fill="#faebcb" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="64.0" y="117.29" font-size="13" fill="#172d40">SMTP 客户</text>
+    <rect x="228" y="92" width="84" height="42" fill="#faebcb" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="270.0" y="117.29" font-size="13" fill="#172d40">SMTP 服务器</text>
+    <rect x="228" y="171" width="84" height="42" fill="#faebcb" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="270.0" y="196.29" font-size="13" fill="#172d40">SMTP 客户</text>
+    <rect x="530" y="171" width="84" height="42" fill="#e9f0f7" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="572.0" y="196.29" font-size="13" fill="#172d40">SMTP 服务器</text>
+    <rect x="530" y="92" width="84" height="42" fill="#e9f0f7" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="572.0" y="117.29" font-size="13" fill="#172d40">POP3 服务器</text>
+    <rect x="702" y="92" width="84" height="42" fill="#e9f0f7" stroke="#3d5870" stroke-width="1.5"/>
+    <text x="744.0" y="117.29" font-size="13" fill="#172d40">POP3 客户</text>
+    <path d="M108 114L225 114" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="166.5" y="85" font-size="14" fill="#983c2d">发送邮件</text>
+    <text x="166.5" y="104" font-size="14" fill="#172d40">SMTP</text>
+    <text x="166.5" y="136" font-size="13" fill="#172d40">TCP 连接</text>
+    <path d="M314 193L525 193" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="419.5" y="165" font-size="14" fill="#983c2d">发送邮件</text>
+    <text x="419.5" y="183" font-size="14" fill="#172d40">SMTP</text>
+    <text x="419.5" y="215" font-size="13" fill="#172d40">TCP 连接</text>
+    <path d="M615 114L699 114" fill="none" stroke="#3d5870" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <text x="657.0" y="85" font-size="14" fill="#3d5870">读取邮件</text>
+    <text x="657.0" y="104" font-size="14" fill="#172d40">POP3</text>
+    <text x="657.0" y="136" font-size="13" fill="#172d40">TCP 连接</text>
+    <text x="405" y="268" font-size="15" fill="#172d40">箭头表示邮件内容的传输方向</text>
+  </g>
+</svg>

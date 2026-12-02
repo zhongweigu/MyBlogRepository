@@ -1,0 +1,65 @@
+<div class="article-content">
+<p>电子邮件系统由<strong>用户代理、邮件服务器和邮件协议</strong>组成。用户代理是用户用来撰写、发送、读取和管理邮件的软件。邮件服务器维护待发队列和用户邮箱。邮件传递各环节采用 C/S 模型，同一邮件服务器在不同 TCP 会话中可以同时承担客户端和服务器的角色。</p>
+
+<h2 id="workflow">一、从撰写邮件到收件人阅读</h2>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn5-mail-architecture.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn5-mail-architecture.svg" data-caption="电子邮件系统原理"><img class="article-img" src="/408-review/assets/img/cn5-mail-architecture.svg" alt="发件人用户代理通过 SMTP 把邮件提交给发送端服务器。发送端作为 SMTP 客户把邮件发给接收端服务器，接收端将邮件交给收件人的 POP3 客户端。"></a>
+  <figcaption>按所给原理图复绘，箭头沿邮件内容的流向。右侧邮件字节从服务器流向收件人，但 POP3 客户端先发请求。</figcaption>
+</figure>
+<ol>
+  <li>发件人在用户代理里撰写、编辑邮件。用户代理作为 SMTP 客户端，把邮件提交给发送端的邮件服务器。服务器把邮件放入<strong>待发队列</strong>。</li>
+  <li>发送端的 SMTP 客户进程发现待发送邮件后，主动连接接收端的 SMTP 服务器进程。典型跨域直投可先查收件域的 DNS MX 记录，找到接收邮件的服务器。</li>
+  <li>TCP 建立后，发送端可在一个 SMTP 会话里交付多封邮件，发送结束后关闭连接。接收端接收后把邮件存入<strong>收件人邮箱</strong>，收件人此时可以离线。</li>
+  <li>收件人需要阅读时，用用户代理发起 POP3 或 IMAP 会话，从接收端邮件服务器取信或同步。</li>
+</ol>
+<p><mark class="exam-key">SMTP 是推送（push），POP3 是拉取（pull）</mark>。发件人用户代理提交、发送端邮件服务器转交，都由有邮件要发送的一方主动发起 SMTP 会话。POP3 由收件端用户代理主动连接并请求读取，邮件内容随后由服务器发回。很多 Web 邮箱在浏览器与 Web 邮件服务之间用 <strong>HTTP/HTTPS</strong> 收发和管理邮件，邮件服务之间仍可通过 SMTP 交付。</p>
+
+<h2 id="format">二、电子邮件的信息格式</h2>
+<p>一封邮件的消息由<strong>首部、空行和正文</strong>组成。地址通常写成 <code>邮箱名@域名</code>，右边是管理该邮箱地址的域，可以通过 DNS MX 查找处理邮件的主机。</p>
+<div class="article-table" tabindex="0" role="region" aria-label="电子邮件常见首部字段">
+  <table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody>
+    <tr><td><code>To</code></td><td>一个或多个主要收件人的邮箱地址。</td></tr>
+    <tr><td><code>Subject</code></td><td>邮件主题，概括正文内容。</td></tr>
+    <tr><td><code>Cc</code></td><td>抄送地址，列出要收取邮件副本的人。</td></tr>
+    <tr><td><code>From</code>、<code>Date</code></td><td>分别表示作者的邮箱地址和消息写成或提交时的日期时间，通常由邮件软件填写。</td></tr>
+    <tr><td><code>Reply-To</code></td><td>回复时使用的地址，可与 From 不同。</td></tr>
+  </tbody></table>
+</div>
+<p>SMTP 还有单独的<strong>信封</strong>。<code>MAIL FROM</code> 描述退信路径，<code>RCPT TO</code> 指定投递目标。<mark class="exam-key">邮件首部在 DATA 阶段发送，信封在 DATA 前用命令传递</mark>。例如密送地址可以出现在信封里，实际送出的消息首部中可以省略该地址。</p>
+
+<h2 id="smtp">三、SMTP 会话与逐步响应</h2>
+<p><strong>SMTP（简单邮件传输协议）</strong>采用 C/S 模型，以 <mark class="exam-key">TCP 25</mark> 作为服务器间传递邮件的标准端口。下面采用教材中的直接投递，发送端服务器的 SMTP 客户直接连接接收端服务器，中间无需另一台 SMTP 服务器。协议允许通过配置的邮件中继逐跳转交。经典 SMTP 的消息传输使用 <strong>7 位 ASCII</strong>，非 ASCII 文本和二进制附件可通过 MIME 表示后传送，实际系统也可协商 SMTP 扩展。</p>
+<figure class="article-figure">
+  <a class="figure-link" href="/408-review/assets/img/cn5-smtp-sequence.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn5-smtp-sequence.svg" data-caption="SMTP 连接、传送和释放"><img class="article-img" src="/408-review/assets/img/cn5-smtp-sequence.svg" alt="SMTP 客户建立 TCP，服务器回 220。EHLO 或 HELO、MAIL FROM 获得 250，RCPT TO 获得 250 或 550。DATA 获得 354，发送邮件和结束行后获 250，再 QUIT 获 221。"></a>
+  <figcaption>时间向下。右向线是客户端请求，左向线是服务器响应。图中 550 拒收的是当前收件人。</figcaption>
+</figure>
+<ol>
+  <li><strong>建立 TCP 连接并问候。</strong>发送端 SMTP 客户从待发队列取出邮件，连接接收端服务器的 TCP 25。服务器就绪后发 <code>220 Service ready</code>。客户用 <code>EHLO</code> 或教材中的 <code>HELO</code> 声明自己的主机名，成功时服务器返回 <code>250</code>，对 EHLO 可同时列出支持的扩展。服务暂不可用并准备关闭连接时，服务器可返回 <code>421</code>。</li>
+  <li><strong>给出信封发件人。</strong>客户发 <code>MAIL FROM:&lt;alice@example.com&gt;</code>，服务器接受后回 <code>250 OK</code>。</li>
+  <li><strong>给出信封收件人。</strong>客户发 <code>RCPT TO:&lt;bob@example.org&gt;</code>。接受时回 <code>250 OK</code>，邮箱不可用（如用户不存在）可回 <code>550</code>。一封邮件可以重复发多条 RCPT TO。某个收件人被拒绝后，已接受的其他收件人仍可继续传送。至少有一名收件人被接受，才进入正常的数据阶段。</li>
+  <li><strong>发送邮件内容。</strong>客户发 <code>DATA</code>，服务器准备好后回 <code>354 Start mail input; end with &lt;CRLF&gt;.&lt;CRLF&gt;</code>。客户随后发送邮件首部、空行和正文，以单独一行的英文句点结束。正文行本身以点开头时，SMTP 在传输时再添一个点，接收方还原。服务器接受整封邮件后再回 <code>250 OK</code>。</li>
+  <li><strong>释放连接。</strong>还要发送时可在同一连接上开始下一封邮件的 <code>MAIL FROM</code>。全部发送完成后，客户发 <code>QUIT</code>，服务端回 <code>221</code>，关闭 TCP 连接。</li>
+</ol>
+
+<h2 id="pop3">四、POP3、IMAP 与 Web 邮箱</h2>
+<p><strong>POP3（邮局协议第 3 版）</strong>采用 C/S 模型，接收端用户代理运行 POP3 客户程序，接收端邮件服务器运行 POP3 服务。通常使用 <mark class="exam-key">TCP 110</mark>。基本响应以 <code>+OK</code> 或 <code>-ERR</code> 开头。</p>
+<ol>
+  <li><strong>授权。</strong>客户端建立 TCP 连接，服务器给出问候。客户端用 <code>USER</code>、<code>PASS</code> 等方式完成认证。</li>
+  <li><strong>事务。</strong><code>STAT</code> 或 <code>LIST</code> 查看邮箱统计或邮件列表，<code>RETR</code> 下载一封指定邮件，<code>DELE</code> 标记删除。下载并保留时不发送 DELE，之后仍可从服务器取这封邮件。</li>
+  <li><strong>更新。</strong>下载并删除时，客户端在下载后用 DELE 标记，再从事务阶段发 <code>QUIT</code>。服务器进入更新阶段，处理删除并回复。<mark class="exam-key">RETR 不会自动删除邮件</mark>。如果客户端在事务阶段发出 QUIT 前就断开，服务器不会提交本会话标记的删除。</li>
+</ol>
+<p><strong>IMAP</strong>提供更丰富的服务器侧邮箱管理。用户可以在服务器创建文件夹，切换选中的邮箱，远程搜索邮件，也可以只下载邮件头、指定部分或附件。服务器需跟踪认证状态、所选邮箱和会话操作等，还可持久保存文件夹与邮件标记，方便多端同步。</p>
+
+<h2 id="mime">五、MIME 如何承载中文和附件</h2>
+<p><strong>MIME（多用途互联网邮件扩展）</strong>规定邮件内容的媒体类型、多个正文部分的组织方式及传送编码。发送端可把中文、图片、音频、可执行文件或其他二进制对象编码成适合传输的形式，再用 SMTP 发送。接收端依首部解码并显示或保存。<mark class="exam-key">MIME 规定内容的表示与编码，SMTP 负责投递</mark>。例如二进制附件可用 Base64，含少量非 ASCII 字节的文本可用 quoted-printable，多部分邮件可用 multipart 组织正文和附件。</p>
+<div class="article-table" tabindex="0" role="region" aria-label="五个 MIME 首部字段">
+  <table><thead><tr><th>MIME 首部字段</th><th>作用</th></tr></thead><tbody>
+    <tr><td><code>MIME-Version</code></td><td>MIME 版本，常见值为 <code>1.0</code>。</td></tr>
+    <tr><td><code>Content-Description</code></td><td>可读的内容描述。</td></tr>
+    <tr><td><code>Content-ID</code></td><td>标识一个内容实体，可供其他部分引用。</td></tr>
+    <tr><td><code>Content-Transfer-Encoding</code></td><td>说明传送编码，让接收方能还原原始字节。</td></tr>
+    <tr><td><code>Content-Type</code></td><td>声明内容类型、子类型及参数，例如文本的字符集或 multipart 的分隔符。</td></tr>
+  </tbody></table>
+</div>
+<p>协议细节见 <a href="https://www.rfc-editor.org/rfc/rfc5321.html">RFC 5321</a>、<a href="https://www.rfc-editor.org/rfc/rfc5322.html">RFC 5322</a>、<a href="https://www.rfc-editor.org/rfc/rfc1939.html">RFC 1939</a>、<a href="https://www.rfc-editor.org/rfc/rfc9051.html">RFC 9051</a> 和 <a href="https://www.rfc-editor.org/rfc/rfc2045.html">RFC 2045</a>。</p>
+</div>
