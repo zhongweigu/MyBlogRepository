@@ -3,6 +3,7 @@ import {
 } from '../data/index.js';
 import { chapterStats } from '../stats.js';
 import { today } from '../store.js';
+import { BOOK_NOTES } from '../data/book-notes.js';
 import {
   icon, escapeHtml, importanceBars, tag, footer, sectionHead, segmentedLevel, dueLabel, markTerms,
 } from '../ui.js';
@@ -222,7 +223,7 @@ export async function hydrateTopicArticle(topicId) {
 
   // 手册类专题：正文直接来自数据，不需要 fetch。
   if (topic.handbook) {
-    host.innerHTML = topic.article ? articleFromData(topic) : handbookArticle(topic);
+    host.innerHTML = withBookNote(topicId, topic.article ? articleFromData(topic) : handbookArticle(topic));
     host.classList.add('is-loaded');
     await afterArticle(host);
     return;
@@ -233,11 +234,11 @@ export async function hydrateTopicArticle(topicId) {
     if (!res.ok) throw new Error(`article ${res.status}`);
     const html = await res.text();
     if (host.dataset.topicId !== topicId) return;
-    host.innerHTML = html;
+    host.innerHTML = withBookNote(topicId, html);
     host.classList.add('is-loaded');
   } catch (err) {
     if (host.dataset.topicId !== topicId) return;
-    host.innerHTML = fallbackArticle(topic);
+    host.innerHTML = withBookNote(topicId, fallbackArticle(topic));
     host.classList.add('is-loaded', 'is-fallback');
   }
 
@@ -279,4 +280,11 @@ function articleFromData(topic) {
   </div>` : '';
   return `<div class="article-content">${topic.article}${supplement}${memory}</div>
     <p class="article-source">正文为扩展讲解；<mark>高亮部分</mark>是《27 考研政治一页纸·知识点手册》${escapeHtml(topic.kicker || '')} 的背诵句，其余为背景与经过。</p>`;
+}
+
+/** 小橙书补充：追加在正文之后，高亮书中标粗/标红的重点。 */
+function withBookNote(topicId, html) {
+  const note = BOOK_NOTES[topicId];
+  if (!note) return html;
+  return `${html}<div class="book-note"><h2>提分笔记补充</h2>${note}</div>`;
 }
