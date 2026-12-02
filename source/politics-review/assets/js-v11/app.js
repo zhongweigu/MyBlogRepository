@@ -1,3 +1,5 @@
+import { recitationAction, recitationView } from './views/recitation.js';
+import { storageKey as recitationKey } from './recitation-store.js';
 import { Store, today } from './store.js';
 import { topicById, chapterById, topicsOfChapter, subjectOf, subjectById } from './data/index.js';
 import { yizhiView, filterYizhi } from './views/yizhi.js';
@@ -81,6 +83,10 @@ function render({ scroll = true } = {}) {
       html = yizhiView(store, route.query);
       nav = 'yizhi';
       title = '一页纸';
+    } else if (name === 'recite') {
+      html = recitationView(parts[1] === 'bank');
+      nav = 'recite';
+      title = parts[1] === 'bank' ? '错题库' : '一页纸背诵';
     } else if (name === 'map') {
       html = mapView(store, route.query);
       nav = 'map';
@@ -242,6 +248,11 @@ function handleAction(actionEl, e) {
 /* ---------------- 事件绑定 ---------------- */
 
 document.addEventListener('click', (e) => {
+  const memoryButton = e.target.closest('[data-memory]');
+  if (memoryButton) {
+    recitationAction(memoryButton, () => render({ scroll: false }));
+    return;
+  }
   const actionEl = e.target.closest('[data-action]');
   if (actionEl) {
     handleAction(actionEl, e);
@@ -279,6 +290,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+window.addEventListener('storage', event => {
+  if (event.key === recitationKey && parseHash().parts[0] === 'recite') render({ scroll: false });
+});
 window.addEventListener('hashchange', () => render());
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isOverlayOpen()) closeOverlay();

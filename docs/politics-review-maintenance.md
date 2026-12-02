@@ -10,11 +10,11 @@
 ## 1. 先记住这几件事
 
 1. **不编辑 `source/_posts/*.md`**。帖子是历史归档；新内容只进复习台。
-2. 三科并列，结构见 `assets/js-v10/data/meta.js`：
+2. 三科并列，结构见 `assets/js-v11/data/meta.js`：
    - **马原**：六板块 29 专题（`my-01`…`my-29`，长文在 `content/`）；
    - **史纲**：八板块 57 专题（`sx-038`…`sx-094`，来自《27 考研政治一页纸·知识点手册》）；
    - **新思想与法治**：两板块 6 专题（`xz-095`…`xz-100`，同一手册）。
-3. 三个模块：**一页纸**（`#/yizhi`，手册 100 个知识点的原卡片 + 彩色圈画，每卡链到知识库）、**知识地图**（`?subject=my|sx|xz`）、**术语库**（按科目筛）。原「今日」队列已撤销，不要再加回。用户明确不要真题、图解、评论、英文版。
+3. 四个模块：**背诵**（`#/recite`）、**一页纸**（`#/yizhi`，手册 100 个知识点的原卡片 + 彩色圈画，每卡链到知识库）、**知识地图**（`?subject=my|sx|xz`）、**术语库**（按科目筛）。原「今日」队列已撤销，不要再加回。用户明确不要真题、图解、评论、英文版。
 4. `topics-pending.js` 现在是空数组，留作以后扩展。
 5. 样式直接复用 `/408-review/assets/css/app.css`，本页只加载 `assets/css/politics.css` 做覆写（朱红/青/赭三色、待补标记）。
 
@@ -31,7 +31,7 @@ source/politics-review/
 │   ├── css/politics.css           # 覆写层（accent、pending、小节样式）
 │   ├── favicon.svg
 │   ├── content/my-XX.html         # 每篇长文，按需 fetch
-│   └── js-v10/
+│   └── js-v11/
 │       ├── app.js                 # 路由：yizhi / map / chapter / topic / glossary
 │       ├── store.js               # localStorage 进度、复习间隔（1/3/7/15 天）
 │       ├── stats.js               # 板块与专题统计（只算非 pending）
@@ -146,6 +146,12 @@ H('sx-038', 'sx-c1', 1, '三元里抗英与太平天国', '知识点 038',
 
 ---
 
+### 一页纸背诵
+
+- `data/recitation.js` 按原卡编号组织一问一答，保留原文圈画。每条使用独立且稳定的编号，补题时保留已有编号。037 原卡仅有阶段标签，背诵题结合其关联专题补足语境。
+- `recitation-store.js` 按作答条数安排复习。当前组、揭晓状态、每题熟悉度和手动错题库保存在当前浏览器的 `politics.recitation.v1`。
+- 在 `#/recite` 验证翻答案、改记、刷新续练和十条复盘，在 `#/recite/bank` 验证移出错题库。两页都要检查移动端。
+
 ## 6. 验证与发布
 
 ```powershell
@@ -168,7 +174,7 @@ git commit -m "…"
 git push origin main
 ```
 
-> **缓存**：Netlify / Cloudflare 对 `assets/*` 可能给 4 小时缓存。改 JS/CSS 必须递增 `assets/js-v10` 目录或 `politics.css?v=...` 与 `index.html` 里的引用。
+> **缓存**：Netlify / Cloudflare 对 `assets/*` 可能给 4 小时缓存。改 JS/CSS 必须递增 `assets/js-v11` 目录或 `politics.css?v=...` 与 `index.html` 里的引用。
 
 ---
 
