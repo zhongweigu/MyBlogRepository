@@ -26,7 +26,7 @@ source/408-review/
 ├── index.html                     # 壳、主题启动；公式/图表库按需加载
 ├── assets/
 │   ├── css/app.css                # 设计系统 + 长文排版 + 今日页
-│   ├── js-v98/
+│   ├── js-v99/
 │   │   ├── app.js                 # 路由、动作、渲染入口
 │   │   ├── store.js               # localStorage 进度 / dailyQueue
 │   │   ├── article.js             # MathJax / Mermaid 按需增强
@@ -450,4 +450,4 @@ Netlify 由 `npm run netlify`（`hexo clean && hexo generate`）构建，发布 
 - 后续加 OS 章节：在 `meta.js` 加章节、在 `os.js` / `os-extra.js` 加 `order` 唯一的考点、写 `content/os-*.html`；不要改已有 id。
 - 写作遵守 `AGENTS.md` 第 22 节「知识库编写原则」：先框架后细节，讲原理、做对比、写边界，不写成知识点罗列。
 
-计网第五章已收录万维网、电子邮件与 HTTP 真题。第六章收录协议端口、封装拆封和逐节复查。
+计网第五章已收录万维网、电子邮件与 HTTP 真题。第六章收录协议端口、封装拆封。逐节复查记录见 docs/408-cn-section-audit.html。

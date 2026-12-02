@@ -1,7 +1,49 @@
-<div class="article-content"><h2 id="stack">一条 GET 怎样到达服务器进程</h2><figure class="article-figure"><a class="figure-link" data-action="zoom-image" data-src="/408-review/assets/img/cn6-stack.svg" href="/408-review/assets/img/cn6-stack.svg"><img class="article-img" src="/408-review/assets/img/cn6-stack.svg" alt="由内向外读封装，由外向内读分用。FCS 位于以太网帧尾，线上发送时链路层首部在最前。"></a><figcaption>由内向外读封装，由外向内读分用。FCS 位于以太网帧尾，线上发送时链路层首部在最前。</figcaption></figure><p>假定明文 HTTP、以太网和 IPv4，无隧道、NAT 或分片。浏览器写入 GET 字节，TCP 可切段或合并应用写入。IPv4 封装一个段，网卡将包放在帧中并计算 FCS，物理层把比特编码成信号。接收时依次检查帧、按类型交给 IP、按协议号交给 TCP、按连接端点交给浏览器或服务器进程。应用按 HTTP 报文规则还原边界。</p><h2 id="headers">首部、尾部和字段边界</h2><div class="article-table" tabindex="0"><table><thead><tr><th>数据单元</th><th>新加的字段与长度</th><th>读题时看什么</th></tr></thead><tbody><tr><td>HTTP/1.x 报文</td><td>开始行、首部行、空行、可选主体，长度可变</td><td>Content-Length 只计消息体字节</td></tr>
-<tr><td>TCP 段</td><td>源／目的端口各 16 位，序号／确认号各 32 位，数据偏移、保留位、标志、窗口、校验和、紧急指针及选项</td><td>首部 20～60 B，数据偏移单位 4 B。序号按字节，SYN、FIN 各占一个序号。窗口字段 16 位</td></tr>
-<tr><td>UDP 数据报</td><td>源端口、目的端口、长度、校验和各 16 位</td><td>首部 8 B，长度含首部和数据。伪首部只参与校验</td></tr>
-<tr><td>IPv4 包</td><td>版本、IHL、服务字段、总长度、标识、标志、片偏移、TTL、协议、首部校验和、源／目的地址、选项及填充</td><td>首部 20～60 B。IHL 单位 4 B，总长度单位 B，片偏移单位 8 B；只校验首部</td></tr>
-<tr><td>IPv6 包</td><td>版本、流量类、流标签、有效载荷长度、下一首部、跳数限制、两个 128 位地址</td><td>基本首部固定 40 B，有效载荷长度不含基本首部；扩展首部成链</td></tr>
-<tr><td>以太网 II 帧</td><td>目的 MAC 6 B、源 MAC 6 B、类型 2 B、数据及必要填充、帧尾 FCS 4 B</td><td>无标签常规帧长 64～1518 B；前导码 7 B 和帧开始定界符 1 B 在帧长之外。VLAN 标签另占 4 B</td></tr>
-<tr><td>物理层</td><td>比特流转换成电、光或无线信号</td><td>没有可供 TCP 分用的端口或通用分组首部</td></tr></tbody></table></div><h2 id="hop">换一跳时哪些字段变化</h2><p>主机判断目标跨网后，通过 ARP 获取默认网关的 MAC。第一帧目的 MAC 是网关，IP 目的地址仍为远端服务器。路由器去掉入链路封装，检查目的 IP 并查最长前缀，TTL 减一，更新 IPv4 首部校验和，再按出接口封装新的帧并生成 FCS。普通二层交换机按 MAC 转发，不递减 TTL。跨越不同链路时也可能换成 PPP 等帧格式。</p><p><mark class="exam-key">普通路由转发保持端到端 IP 和 TCP 端口，换跳更新链路地址。</mark> NAPT 可同时改写地址和端口，并调整相关校验和。传输层确认、重组由端系统处理。</p><p>例：1000 B 应用数据加无选项 TCP 20 B 得 1020 B，再加 IPv4 20 B 得 1040 B。以太网 MTU 1500 B 足够容纳该包。加 14 B MAC 首部和 4 B FCS 得 1058 B 帧，计入前导码和定界符为 1066 B。帧间间隔另算。</p></div>
+<div class="article-content">
+<p>浏览器要取回 <code>http://www.example.org/bbs/index.html</code>。它知道网页的名字，网卡却只能在本地链路上发送信号。下面跟着同一个 GET，看每一层为交付数据补上什么信息，再到服务器端沿原路拆开。</p>
+<p>设浏览器位于客户机 A，Web 服务器 B 在另一网段，中间经过路由器。两端使用明文 HTTP/1.1、IPv4 和无标签以太网，路径上没有 NAT。先假定域名已解析、TCP 连接已建立，两端均无 TCP 和 IP 选项。这些条件用来固定报文长度，后文再讨论窗口、分片及其他链路。</p>
+<h2 id="stack">先看全貌：同一段数据有几层边界？</h2>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-stack.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-stack.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-stack.svg" alt="从内向外看，HTTP 字节先成为 TCP 的数据，整个 TCP 段再成为 IP 的数据。以太网在 IP 包前加首部、在末尾加 FCS。"></a><figcaption>从内向外看，HTTP 字节先成为 TCP 的数据，整个 TCP 段再成为 IP 的数据。以太网在 IP 包前加首部、在末尾加 FCS。</figcaption></figure>
+<p>应用层关心“取哪个网页”，传输层关心“交给哪个进程，数据是否完整有序”，网络层关心“目的主机在哪里”，链路层关心“这一跳交给谁”。到了物理层，发送的已是按时间排列的信号。<mark class="exam-key">一层交给下一层的完整协议数据单元，成为下一层的载荷</mark>。分段或分片时，这份载荷可以分批承载。</p>
+<h2 id="application">一、应用层把访问意图写成 HTTP 报文</h2>
+<p>浏览器从 URL 取出主机名和路径。主机名用于查地址，也要放入 HTTP/1.1 的 Host 字段，让同一 IP 上的 Web 服务器知道要访问哪个站点。浏览器把读取资源的操作写成 GET，把路径写入请求行。</p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-app.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-app.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-app.svg" alt="GET 的开始行、字段行和空行依次出现。HTTP 的首部按行解析，没有固定的字节长度。"></a><figcaption>GET 的开始行、字段行和空行依次出现。HTTP 的首部按行解析，没有固定的字节长度。</figcaption></figure>
+<pre>GET /bbs/index.html HTTP/1.1
+Host: www.example.org
+
+</pre><p>线上每行以两个字节 CR、LF 结束。第一行含行尾共 30 B，Host 行含行尾共 23 B，最后的空行再占 2 B，这份请求共 <strong>55 B</strong>。空行标记首部结束。本例没有正文。如果是提交表单的 POST，空行后可跟正文，Content-Length 可以说明正文占多少字节。服务器返回网页时，开始行改为状态行，例如 <code>HTTP/1.1 200 OK</code>，HTML 内容放在响应正文中。</p>
+<p>其他应用沿用各自的报文语法。DNS 查询有标识、标志、计数及问题区，问题区给出所查域名和记录类型；SMTP 则用命令、应答和邮件内容组织会话。应用协议决定对端怎样读这些字节，也决定应把它们交给 TCP 还是 UDP。</p>
+<h2 id="headers">二、传输层把数据交给远端进程</h2>
+<h3>沿主线走 TCP：给字节编号，用端口找到连接</h3>
+<p>假设 A 用临时端口 51000 连接 B 的 TCP 80。连接已在此前通过 SYN、SYN＋ACK、ACK 建立，两端各有自己的序号空间。浏览器向连接写入 55 B。此时可用窗口足够，TCP 用一个段装下全部请求。</p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-tcp.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-tcp.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-tcp.svg" alt="TCP 基本首部 20 B。前五行是固定字段，选项和填充跟在固定字段之后。"></a><figcaption>TCP 基本首部 20 B。前五行是固定字段，选项和填充跟在固定字段之后。</figcaption></figure>
+<p><strong>端口与序号。</strong>源、目的端口各 16 位，与两端 IP 地址共同标识本例连接。若该段首字节序号为 1001，则 55 B 占用 1001～1055。B 已按序收到此前数据时，收齐此段就可回 <code>ack=1056</code>，表示下一期待字节。确认号确认对方方向的数据，ACK 标志表明该字段有效。</p>
+<p><strong>控制字段。</strong>数据偏移按 4 B 计，值为 5 表示数据从第 20 B 首部之后开始。有选项时首部可增至 60 B。SYN 用于同步序号，FIN 表示一个方向发送结束，两者各占一个序号。RST 用于复位连接，PSH 提示尽快向应用交付，URG 表明紧急指针有效。</p>
+<p><strong>窗口与校验。</strong>首部的窗口字段通告本端还能接收多少数据。拥塞窗口由发送端自己维护。可新发的数据量要从两种窗口的较小值中扣除在途未确认量。校验和覆盖 TCP 首部、数据及参与计算的 IP 伪首部，伪首部不随段另发。</p>
+<p>本次得到 <strong>20＋55＝75 B</strong> 的 TCP 段。换成大网页时，TCP 可按 MSS 和可用窗口分段分批发送。MSS 只计 TCP 数据；一次应用写入可以跨段，相邻写入也可能同段。接收端靠 HTTP 自己的格式找出一条消息的结尾。</p>
+<h3>对照 UDP：发送一次 DNS 查询</h3>
+<p>如果浏览器事先没有缓存 B 的地址，通常先请本地 DNS 服务器解析。以普通 UDP 查询为例，客户从临时 UDP 端口向 DNS 服务器的 UDP 53 发送一份查询。DNS 和 HTTP 是访问过程中的两次独立交换。</p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-udp.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-udp.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-udp.svg" alt="UDP 把整份应用报文作为一个载荷。四个字段各 2 B，载荷紧跟在 8 B 首部之后。"></a><figcaption>UDP 把整份应用报文作为一个载荷。四个字段各 2 B，载荷紧跟在 8 B 首部之后。</figcaption></figure>
+<p>长度字段包含首部和数据。例如 DNS 查询为 33 B，UDP 长度便是 41 B。校验时把伪首部、UDP 首部和数据按 16 位字求反码和，奇数字节临时补零，填充不计入长度。对端收到完整数据报后，按目的端口交给 DNS 进程。UDP 保留报文边界，自身不提供确认、排序或重传。</p>
+<h2 id="network">三、网络层给段加上可跨网络使用的地址</h2>
+<p>回到这份 75 B 的 TCP 段。A 在前面加 IPv4 首部，填入 A、B 的 IP 地址。目的 IP 贯穿整个普通路由转发过程。协议字段写 6，B 才知道拆掉 IP 首部后应调用 TCP；若装的是上面的 UDP 查询，这里写 17。</p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-ip.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-ip.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-ip.svg" alt="IPv4 首部按 32 位分行。先用 IHL 找载荷起点，再用总长度找整个包的终点。"></a><figcaption>IPv4 首部按 32 位分行。先用 IHL 找载荷起点，再用总长度找整个包的终点。</figcaption></figure>
+<p><strong>读长度。</strong>版本为 4，IHL 为 5，即首部 20 B，总长度为 <strong>20＋75＝95 B</strong>。服务字段描述分组的服务处理信息，首部校验和只覆盖 IPv4 首部。每经一个路由器，TTL 至少减 1，首部校验和也随之更新。TTL 耗尽时丢包，通常用 ICMP 超时报文告知源端。</p>
+<p><strong>包过大怎么办？</strong>出接口 MTU 限制能装入一个链路帧的 IP 包大小。本例 95 B 小于常规以太网 MTU 1500 B。若 IPv4 包超限且允许分片，各片拥有自己的 IP 首部；标识用于关联同一原包，MF 标明后面还有片，片偏移按 8 B 定位原始数据。目的主机重组后才把完整载荷交给传输层。若 DF 禁止分片而又无法转发，路由器丢包并通常返回 ICMP 差错。</p>
+<p>遇到 IPv6 题，应换用固定 40 B 的基本首部。下一首部字段指向扩展首部或 TCP、UDP；载荷长度不含基本首部。跳数限制承担逐跳递减的作用，基本首部没有首部校验和，沿途路由器也不对 IPv6 包分片。</p>
+<h2 id="hop">四、链路层决定这一帧送给谁</h2>
+<p>A 先查路由。若 B 在同一链路上，下一跳就是 B；本例 B 在远端，因此 A 选中网关。A 在 ARP 缓存中查网关接口的 IPv4 地址，未命中才在本地广播请求，收到应答后取得网关 MAC。<mark class="exam-key">第一帧的目的 MAC 是网关接口，帧内的目的 IP 仍是 B。</mark></p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-frame.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-frame.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-frame.svg" alt="按线上顺序读无标签以太网 II 帧。类型字段指明载荷种类，FCS 在帧尾检查本跳传输差错。"></a><figcaption>按线上顺序读无标签以太网 II 帧。类型字段指明载荷种类，FCS 在帧尾检查本跳传输差错。</figcaption></figure>
+<p>源 MAC 填 A 的出接口，类型填 0x0800 表示 IPv4。IPv6 和 ARP 分别用 0x86DD、0x0806。网卡把 IP 包放入数据字段，必要时补到最少 46 B，最后对目的 MAC 至数据及填充部分计算 CRC，附上 4 B 的 FCS。本例无需填充，帧长为 <strong>14＋95＋4＝113 B</strong>。若需填充，接收方仍能按 IP 总长度找出真正包尾。</p>
+<p>普通二层交换机根据目的 MAC 选端口，学习源 MAC 所在端口。路由器收到发给自己接口的帧，取出 IP 包，按目的地址最长前缀匹配决定出接口与下一跳，更新 TTL 后重新成帧。下一段若仍用以太网，源 MAC 换成路由器出接口的 MAC，目的 MAC 换成本跳接收者的 MAC，并重新计算 FCS。若出链路用 PPP，则换用 PPP 的成帧和协议字段。NAPT 是另一种边界情况，它还可能改写 IP 地址与传输层端口。</p>
+<h2 id="physical">五、物理层把帧的比特变成介质上的信号</h2>
+<p>以太网发送帧前先送 7 B 前导码和 1 B 帧开始定界符，供接收端同步并识别帧起点。本例从前导码到 FCS 共 121 B。计算 MAC 帧长用 113 B，计算从前导码开始占用链路的发送时间则用 <code>121 × 8 / R</code>，其中 R 为链路比特率。帧间间隔另计。</p>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-wire.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-wire.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-wire.svg" alt="以 10 Mb/s 以太网的曼彻斯特编码为例。四个比特占四个位周期，每个周期中点都有跳变，接收方可据此恢复时钟。"></a><figcaption>以 10 Mb/s 以太网的曼彻斯特编码为例。四个比特占四个位周期，每个周期中点都有跳变，接收方可据此恢复时钟。</figcaption></figure>
+<p>在双绞线上，收发器把比特映射为电信号；在光纤上，光收发器把它们映射为光信号；无线链路则调制射频载波。线路编码或调制方式取决于具体物理层标准。码元是一个信号间隔内的状态，采用多种状态时一个码元可表示多个比特。接收端按相同规则判决码元并还原比特。</p>
+<p>发送时延描述把所有比特送上链路用了多久，传播时延描述信号经过距离 d 需要多久，后者为 d/v。每跳都要重新收发物理信号，端到端路径可以依次使用不同速率和介质。</p>
+<h2 id="receive">六、服务器怎样从信号还原出 GET？</h2>
+<figure class="article-figure"><a href="/408-review/assets/img/cn6-rx.svg" data-action="zoom-image" data-src="/408-review/assets/img/cn6-rx.svg" class="figure-link"><img class="article-img" src="/408-review/assets/img/cn6-rx.svg" alt="接收主机先恢复帧，按以太网类型分给 IP，再按 IP 协议号分给 TCP 或 UDP，最后定位应用端点。"></a><figcaption>接收主机先恢复帧，按以太网类型分给 IP，再按 IP 协议号分给 TCP 或 UDP，最后定位应用端点。</figcaption></figure>
+<ol><li><strong>物理层恢复比特，链路层收帧。</strong>网卡根据目的 MAC 判断是否接收，检查 FCS。坏帧通常直接丢弃。校验通过后去掉本跳帧首尾，类型 0x0800 指示按 IPv4 解释载荷。</li>
+<li><strong>IP 确认本地交付。</strong>检查版本、长度、首部校验和及目的地址，按 IHL 跳过首部，按总长度排除链路填充。若为分片，先重组，再按协议号 6 交给 TCP。此时上交的仍是那份 75 B 的段。</li>
+<li><strong>TCP 恢复字节流。</strong>校验段，再用本地和对端的地址、端口定位已建立的连接。按序号处理乱序、重复和缺口，只把连续的新字节交给应用，并累计确认。本例向服务端进程交付 55 B。如为 UDP，则校验并保留数据报边界，按端口等信息交给相应套接字。</li>
+<li><strong>HTTP 解析请求并作答。</strong>服务器从连接读取字节，解析 GET、路径和 Host，读到首部后的空行便收齐本例请求。它生成状态行、首部和 HTML 正文，再自上而下封装。响应时 TCP 源端口为 80，目的端口为 51000；双方各自维护发送序号。浏览器拆封并解析 HTML，发现图片引用后再请求相应资源。</li></ol>
+<p><mark class="exam-key">长度可逆向验算：113 B 帧 → 95 B IPv4 包 → 75 B TCP 段 → 55 B HTTP 请求。</mark> 这组数只对应本例的无选项、无分片、无填充条件。遇到题目更换首部、链路或对象大小时，应从发生变化的那一层重新计算。</p></div>
