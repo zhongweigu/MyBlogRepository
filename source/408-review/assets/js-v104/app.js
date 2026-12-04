@@ -1,6 +1,3 @@
-import {catalogView} from './views/recitation-catalog.js';
-import {recitationView, recitationAction} from './views/recitation.js';
-import {storageKey as recitationKey} from './recitation-store.js';
 import { Store, today } from './store.js';
 import { topicById, chapterById, topicsOfChapter, QUESTIONS, subjectOf, subjectById, SUBJECT_LIST } from './data/index.js';
 import { todayView } from './views/today.js';
@@ -88,6 +85,7 @@ function setDocTitle(title) {
 }
 
 function render({ scroll = true } = {}) {
+  if (parseHash().parts[0] === 'recite') history.replaceState(null, '', '#/glossary');
   const route = parseHash();
   const { parts, query } = route;
   const name = parts[0] || 'today';
@@ -126,10 +124,6 @@ function render({ scroll = true } = {}) {
       nav = 'questions';
       subjectId = subjectById.has(query.subject) ? query.subject : null;
       title = '真题';
-    } else if (name === 'recite') {
-      html = parts[1] === 'catalog' ? catalogView(query.subject) : recitationView(parts[1] === 'bank');
-      nav = 'recite';
-      title = '背诵';
     } else if (name === 'glossary') {
       html = glossaryView(store, query);
       nav = 'glossary';
@@ -174,7 +168,6 @@ function render({ scroll = true } = {}) {
     html.style.scrollBehavior = previous;
   }
   lastPath = route.path;
-  if (name === 'recite') renderMath(app.querySelector('.memory-view'));
   afterRender(route);
 }
 
@@ -571,11 +564,3 @@ if (!/Mac|iPhone|iPad/.test(navigator.platform || '')) {
 }
 updateThemeUI();
 render();
-
-document.addEventListener('click', event => {
-  const control = event.target.closest('[data-memory]');
-  if (control) recitationAction(control, () => render({scroll:false}));
-});
-window.addEventListener('storage', event => {
-  if (event.key === recitationKey && ['recite','recite/bank'].includes(parseHash().path)) render({scroll:false});
-});
