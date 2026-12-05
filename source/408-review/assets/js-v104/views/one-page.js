@@ -3,41 +3,53 @@ export function onePageView() {
     <h1>一页纸</h1>
     <article class="one-page-card">
       <h2>计组 1-1｜冯·诺依曼机与存储程序</h2>
+      <h3>五大部件</h3>
+      <p>运算器（算术、逻辑）｜控制器（译码、发控制信号）｜存储器（存指令和数据）｜输入设备｜输出设备。现代 CPU 集成运算器、控制器和寄存器。</p>
       <h3>存储程序</h3>
-      <p>程序和所需数据预先以二进制形式存入主存。程序入口地址送入 <strong>PC</strong>，CPU 反复完成<strong>取指 → 译码 → 执行</strong>。通常按地址顺序执行，遇到转移指令可改变执行顺序。</p>
-      <h3>五大功能部件</h3>
-      <table><thead><tr><th>部件</th><th>必记职责</th></tr></thead><tbody>
-        <tr><td>运算器</td><td>对数据进行算术运算和逻辑运算。</td></tr>
-        <tr><td>控制器</td><td>解释指令，按时序发出控制信号，协调各部件工作。</td></tr>
-        <tr><td>存储器</td><td>存放指令和数据。</td></tr>
-        <tr><td>输入设备</td><td>把外部信息转换为计算机可接收的形式并输入。</td></tr>
-        <tr><td>输出设备</td><td>把处理结果转换为外界可接收的形式并输出。</td></tr>
+      <ol>
+        <li><strong>预存</strong>　程序和所需数据，运行前装入主存。</li>
+        <li><strong>同存</strong>　指令、数据均用<b class="term">二进制</b>表示，共用主存。哈佛结构则将指令存储器与数据存储器分开。</li>
+        <li><strong>启动</strong>　程序入口地址 → <b class="term">PC</b>（程序计数器）。</li>
+        <li><strong>执行</strong>　<b class="key">取指 → 译码 → 执行</b>，循环往复。默认顺序取指，转移生效时改写 PC。</li>
+      </ol>
+      <h3>同一串二进制位，怎样区分指令和数据？</h3>
+      <table><thead><tr><th>用途</th><th>地址来源</th><th>读出后</th></tr></thead><tbody>
+        <tr><th scope="row" class="term">取指</th><td>PC → MAR</td><td>主存[MAR] → MDR → <strong>IR</strong>，按指令译码</td></tr>
+        <tr><th scope="row" class="term">取数</th><td>按寻址方式求有效地址 → MAR</td><td>主存[MAR] → MDR → 运算器或寄存器</td></tr>
       </tbody></table>
-      <p>现代 CPU 通常集成<strong>运算器、控制器和寄存器</strong>。外设通过 <strong>I/O 接口</strong>接入系统；CPU 查询设备是否就绪时读<strong>状态寄存器</strong>，取输入数据时读<strong>数据寄存器</strong>。</p>
-      <h3>取指与取数</h3>
-      <p>指令和数据同存于主存，<strong>单看二进制位串无法区分二者</strong>。在简化数据通路中，用途取决于 CPU 当前执行的操作：</p>
-      <table><thead><tr><th>访存目的</th><th>谁给出地址</th><th>主存读出的内容送到哪里</th></tr></thead><tbody>
-        <tr><td>取指令</td><td><strong>PC</strong> 给出待取指令地址</td><td>经 <strong>MDR</strong> 送入 <strong>IR</strong>，供控制器译码</td></tr>
-        <tr><td>从主存取操作数</td><td>按当前指令的寻址方式确定<strong>有效地址</strong></td><td>经 <strong>MDR</strong> 送往指令指定的位置，如通用寄存器</td></tr>
-      </tbody></table>
-      <p><strong>MAR 存本次访存地址，MDR 暂存本次读写的内容。</strong>取指可简写为 <code>MAR ← PC</code>，<code>MDR ← M[MAR]</code>，<code>IR ← MDR</code>。若操作数已在寄存器中，执行时可以直接送入运算器，无需为它再读一次主存。</p>
-      <h3>PC 怎样更新</h3>
-      <p>顺序执行时，<strong>下一条指令地址 = 当前指令地址 + 本条指令占用的可编址单元数</strong>。按字节编址、指令长 32 位，PC 就加 4；一条指令恰占一个编址单元时，PC 才加 1。转移生效时，下一次按<strong>转移目标地址</strong>取指。</p>
-      <h3>总线读写主存</h3>
-      <p><strong>地址总线</strong>传地址，<strong>数据总线</strong>传内容，<strong>控制总线</strong>传读写等控制信号。CPU 读、写主存时都由 CPU 给出地址；<strong>读</strong>时数据由主存送往 CPU，<strong>写</strong>时数据由 CPU 送往主存。</p>
+      <p><b class="distinction">看用途才能区分。</b>寄存器操作数可直接取用，省去一次主存读数。</p>
+      <p>顺序执行时，<b class="key">PC 增量＝本条指令占用的编址单元数</b>。按字节编址，32 位指令 → <strong>PC＋4</strong>；一条指令恰占一个编址单元 → <strong>PC＋1</strong>。</p>
       <a href="#/topic/coa-1-1">查看考点详解 →</a>
     </article>
     <article class="one-page-card">
       <h2>计组 1-2｜CPU、主存、I/O 与总线</h2>
-      <table><thead><tr><th>部件</th><th>必记要点</th></tr></thead><tbody>
-        <tr><td>CPU</td><td>ALU 运算，控制器译码并发控制信号。PC 存下条指令地址，IR 存当前指令；MAR 存访存地址，MDR 暂存读写数据。通用寄存器存操作数和结果，PSW 存状态标志，如零标志 ZF。</td></tr>
-        <tr><td>主存</td><td>地址译码选中单元，读写电路传送内容。<strong>存取时间</strong>指一次读写所需时间，<strong>存取周期</strong>指相邻两次独立访存的最短启动间隔，包含必要的恢复时间。</td></tr>
-        <tr><td>I/O 接口</td><td>连接外设，缓冲数据、适配格式和时序。<strong>查状态、传数据、发命令</strong>，分别用状态、数据、控制寄存器。</td></tr>
-        <tr><td>系统总线</td><td>地址线传地址，数据线传内容，控制线传读写命令、中断请求等信号。CPU 读写主存时均由 CPU 给地址；读时主存给数据，写时 CPU 给数据。</td></tr>
+      <h3>① CPU 寄存器</h3>
+      <table><thead><tr><th>对照</th><th>记忆点</th></tr></thead><tbody>
+        <tr><th scope="row" class="term">PC / IR</th><td>PC 存<strong>下一条待取指令的地址</strong>；IR 存<strong>当前整条指令</strong>。</td></tr>
+        <tr><th scope="row" class="term">MAR / MDR</th><td>MAR 存<strong>本次访存地址</strong>；MDR 暂存<strong>本次读写内容</strong>，可为指令或数据。</td></tr>
+        <tr><th scope="row" class="term">通用寄存器 / PSW</th><td>通用寄存器存操作数、地址、结果；PSW（程序状态字）存状态标志，如 <strong>ZF</strong>（零标志），供条件转移判断。</td></tr>
       </tbody></table>
-      <p><strong>存储层次</strong>　寄存器 → Cache → 主存 → 辅存，通常越往后越慢、容量越大。指令可指定通用寄存器；Cache 由硬件查有效位、比标记来判断命中。</p>
-      <p><strong>I/O 传送</strong>　查询靠 CPU 查就绪，中断靠设备发请求，两者都由 CPU 搬数据。DMA 由 CPU 设置传送参数，DMA 控制器在设备与主存间直接传送。</p>
-      <p><strong>总线宽度</strong>　<i>n</i> 根地址线可区分 2<sup>n</sup> 个地址，<strong>可寻址容量＝地址数 × 编址单位大小</strong>。<i>w</i> 根数据线一次最多并行传 <i>w</i> 位。</p>
+      <h3>② 主存与存储层次</h3>
+      <ol>
+        <li><strong>访存</strong>　地址译码选单元 → 读写电路传内容。</li>
+        <li><b class="distinction">存取时间</b>看一次读写的<strong>开始 → 完成</strong>；<b class="distinction">存取周期</b>看相邻两次独立访存的<strong>启动 → 启动</strong>，取最短间隔，含必要恢复时间。</li>
+        <li><strong>层次</strong>　寄存器 → Cache → 主存 → 辅存。通常速度↓、容量↑；辅存中的程序先调入主存再执行。</li>
+        <li><strong>访问</strong>　指令可指定通用寄存器；Cache 由硬件查找。<b class="key">候选行有效＋标记匹配＝命中</b>。</li>
+      </ol>
+      <h3>③ I/O 接口与传送</h3>
+      <p>接口负责地址译码、数据缓冲、格式与时序适配。<b class="key">查就绪 → 读状态；收发数据 → 读写数据；发命令 → 写控制。</b></p>
+      <table><thead><tr><th>方式</th><th>谁发起、谁搬数据</th></tr></thead><tbody>
+        <tr><th scope="row">查询</th><td>CPU 反复查就绪 → <b class="key">CPU 搬</b></td></tr>
+        <tr><th scope="row">中断</th><td>设备就绪发中断请求 → <b class="key">CPU 搬</b></td></tr>
+        <tr><th scope="row">DMA</th><td>CPU 设置地址、方向、长度 → <b class="key">DMA 控制器在设备与主存间成批搬</b> → CPU 收尾</td></tr>
+      </tbody></table>
+      <h3>④ 系统总线</h3>
+      <ol>
+        <li><b class="term">地址线</b>选主存单元或 I/O 端口。<i>n</i> 位地址 → 2<sup>n</sup> 个地址；<b class="key">可寻址容量＝2<sup>n</sup> × 编址单元大小</b>。</li>
+        <li><b class="term">数据线</b>传内容。<b class="key"><i>w</i> 位宽 → 一次最多并行传 <i>w</i> 位</b>。CPU 访存均由 CPU 给地址；读：主存 → CPU，写：CPU → 主存。</li>
+        <li><b class="term">控制线</b>传读写命令、中断请求、应答等信号。</li>
+      </ol>
+      <p><b class="distinction">按字节编址＝每个地址对应 1 B</b>；MDR 和数据总线的宽度需另看题设。</p>
       <a href="#/topic/coa-1-3">查看考点详解 →</a>
     </article>
   </section>`;

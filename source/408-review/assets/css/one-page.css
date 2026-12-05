@@ -6,3 +6,15 @@
 .one-page-card table { width: 100%; border-collapse: collapse; }
 .one-page-card th, .one-page-card td { text-align: left; vertical-align: top; padding: .35em .55em; border: 1px solid var(--line); }
 .one-page-card a { display: inline-block; margin-top: 1em; }
+
+.one-page-card + .one-page-card { margin-top: 1.25rem; }
+.one-page-card h3 { color: var(--ink); }
+.one-page-card ol { list-style: decimal outside; padding-inline-start: 1.65em; margin: .4em 0; }
+.one-page-card li + li { margin-top: .25em; }
+.one-page-card th[scope="row"] { min-width: 3em; }
+.one-page-card .term { color: #22598b; }
+.one-page-card .key { color: #a52d35; }
+.one-page-card .distinction { color: #91500c; }
+[data-theme="dark"] .one-page-card .term { color: #91c9f6; }
+[data-theme="dark"] .one-page-card .key { color: #ffaaaa; }
+[data-theme="dark"] .one-page-card .distinction { color: #f3bb76; }
