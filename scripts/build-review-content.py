@@ -120,7 +120,7 @@ MAPPING: dict[str, list[tuple[str, str, dict | None]]] = {
         ("coa", "总览：真值与机器数", None),
         ("coa", "无符号数与带符号数", None),
     ],
-    "coa-2-7": [("coa", "考点3-定点数的乘除法", None)],
+    # coa-2-7 的乘除法数据通路图与算例在复习台正文中维护。
     "coa-3-1": [("coa", "考点1-存储器概述", None)],
     "coa-3-2": [
         ("coa", "考点3-主存容量的扩展", None),

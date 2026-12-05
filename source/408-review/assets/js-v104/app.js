@@ -6,7 +6,7 @@ import { chapterView } from './views/chapter.js';
 import { topicView, hydrateTopicArticle } from './views/topic.js';
 import { renderMath } from './article.js';
 import { glossaryView, filterGlossary } from './views/glossary.js';
-import { onePageView } from './views/one-page.js?v=3';
+import { onePageView } from './views/one-page.js?v=7';
 import { diagramsView } from './views/diagrams.js';
 import { questionsView } from './views/questions.js';
 import { codeView, filterCode } from './views/code.js';

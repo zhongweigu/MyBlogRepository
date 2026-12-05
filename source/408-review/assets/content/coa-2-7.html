@@ -15,6 +15,12 @@
 <li>$P$ 与乘数一起逻辑右移一位；</li>
 <li>重复 $n$ 次，最后把 $P$ 与乘数拼接成数值部分，再补上符号位。</li>
 </ol>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="无符号乘法数据通路" data-src="/408-review/assets/textbook/coa-unsigned-multiply-datapath.png" href="/408-review/assets/textbook/coa-unsigned-multiply-datapath.png">
+<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-unsigned-multiply-datapath.png" alt="无符号乘法数据通路：乘数 Y 的最低位决定是否把 X 加入部分积 P。进位 C、P、Y 联合逻辑右移；原码乘法用这条通路计算绝对值。"/>
+</a>
+<figcaption><strong>无符号乘法。</strong>乘数 Y 的最低位决定是否把 X 加入部分积 P。进位 C、P、Y 联合逻辑右移；原码乘法用这条通路计算绝对值。</figcaption>
+</figure>
 <p><strong>补码一位乘法（Booth）。</strong></p>
 <ol>
 <li>符号位参加运算，乘数末位增设附加位 $y_{n+1}=0$；</li>
@@ -25,6 +31,12 @@
 <li>部分积、乘数、附加位一起算术右移一位；</li>
 <li>乘数连同符号位共 $n+1$ 位，重复 $n+1$ 次，得到 $2n+1$ 位补码乘积（含符号位）。</li>
 </ol>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="有符号乘法（Booth）数据通路" data-src="/408-review/assets/textbook/coa-signed-multiply-datapath.png" href="/408-review/assets/textbook/coa-signed-multiply-datapath.png">
+<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-signed-multiply-datapath.png" alt="有符号乘法（Booth）数据通路：控制器读 Y 的最低位和右侧黄色附加位：01 加 X，10 减 X，00 或 11 保持 P。随后 P、Y、附加位联合算术右移。"/>
+</a>
+<figcaption><strong>有符号乘法（Booth）。</strong>控制器读 Y 的最低位和右侧黄色附加位：01 加 X，10 减 X，00 或 11 保持 P。随后 P、Y、附加位联合算术右移。</figcaption>
+</figure>
 <hr/>
 <p><strong>原码除法。</strong></p>
 <ol>
@@ -34,6 +46,12 @@
 <li>若 $R\ge0$，商 1；若 $R&lt;0$，商 0，并恢复余数 $R=R+M$；</li>
 <li>重复 $n$ 次，最后补上商符。</li>
 </ol>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="无符号除法数据通路" data-src="/408-review/assets/textbook/coa-unsigned-divide-datapath.png" href="/408-review/assets/textbook/coa-unsigned-divide-datapath.png">
+<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-unsigned-divide-datapath.png" alt="无符号除法数据通路：除数保存在 Y。R、Q 联合左移，ALU 对部分余数试减除数，新商位写入 Q 的最低位；采用恢复余数法时，试减为负就加回除数。"/>
+</a>
+<figcaption><strong>无符号除法。</strong>除数保存在 Y。R、Q 联合左移，ALU 对部分余数试减除数，新商位写入 Q 的最低位；采用恢复余数法时，试减为负就加回除数。</figcaption>
+</figure>
 <p>恢复余数法每步都可能多做一次加法；实际更常用加减交替法：先做一次 $R-M$，之后根据上一次余数的符号决定加还是减——余数为正，商 1，下一步左移后减除数；余数为负，商 0，下一步左移后加除数。重复 $n$ 次，若最后余数为负，再加一次除数恢复。</p>
 <p><strong>补码除法（加减交替法）。</strong></p>
 <ol>
@@ -43,6 +61,12 @@
 <li>重复 $n$ 次（求出 $n$ 位数值位）；</li>
 <li>末位商恒置 1（校正），余数与被除数同号。</li>
 </ol>
+<figure class="article-figure">
+<a class="figure-link" data-action="zoom-image" data-caption="有符号除法（补码加减交替法）数据通路" data-src="/408-review/assets/textbook/coa-signed-divide-datapath.png" href="/408-review/assets/textbook/coa-signed-divide-datapath.png">
+<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-signed-divide-datapath.png" alt="有符号除法（补码加减交替法）数据通路：R、Q 联合左移，Y 保存除数。上商时比较部分余数与除数的符号：同号商 1、下一步减 Y，异号商 0、下一步加 Y。"/>
+</a>
+<figcaption><strong>有符号除法（补码加减交替法）。</strong>R、Q 联合左移，Y 保存除数。上商时比较部分余数与除数的符号：同号商 1、下一步减 Y，异号商 0、下一步加 Y。</figcaption>
+</figure>
 <blockquote>
 <p>原码除法符号位单独算，补码除法符号位参与；原码看“余数够不够减”，补码看“余数与除数是否同号”。两种除法都是余数左移。</p>
 </blockquote>
@@ -68,7 +92,7 @@
 <li>10：部分积加 $[-x]_{补}=1101$；</li>
 <li>00/11：加 0；然后算术右移。</li>
 </ul>
-<p>对乘数 <code>1110</code>（附加位初值 0），逐对看最低两位：10 → 加 1101；11 → 加 0；11 → 加 0；11 → 加 0。执行 4 次“加 + 算术右移”后，得到 8 位乘积 <code>11111010</code>，即 −6。Booth 的优点是把“符号位”一起纳入运算，不需要单独取绝对值。</p>
+<p>对乘数 <code>1110</code>（附加位初值 0），逐对看最低两位：00 → 加 0；10 → 加 1101；11 → 加 0；11 → 加 0。执行 4 次“加 + 算术右移”后，得到 8 位乘积 <code>11111010</code>，即 −6。Booth 的优点是把“符号位”一起纳入运算，不需要单独取绝对值。</p>
 
 <h3>算例三：原码恢复余数除法 7 ÷ 2</h3>
 <p>数值部分 4 位：被除数 0111，除数 0010。符号位单独处理，商符为 0。按“余数左移、减除数、看符号决定商位、负则恢复余数”重复 4 次，得到：</p>
