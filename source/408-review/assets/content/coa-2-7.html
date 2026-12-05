@@ -1,19 +1,19 @@
 <div class="article-content">
 <h2 id="3-">考点3-定点数的乘除法</h2>
-<p>定点数乘除法都是“加/减 + 移位”的循环。设数值部分有 $n$ 位，连同符号位共 $n+1$ 位；符号位按原码或补码的规则处理。</p>
+<p>定点数乘除法都是“加/减 + 移位”的循环。读图时用冒号表示寄存器拼接：P:Y 中 P 是高半，Y 是低半。乘法每轮消耗一个乘数位，除法每轮确定一个商位。以下原码的 n 指数值位数，Booth 的 w 指含符号位的总位数。</p>
 <figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="定点乘法与除法的寄存器迭代骨架" data-src="/408-review/assets/img/coa-mul-div-iteration.svg" href="/408-review/assets/img/coa-mul-div-iteration.svg">
-<img alt="原码一位乘法与恢复余数除法的 A/Q/M/C 寄存器迭代、移位和商位变化" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/coa-mul-div-iteration.svg"/>
+<a class="figure-link" data-action="zoom-image" data-caption="定点乘法与除法的寄存器迭代骨架" data-src="/408-review/assets/img/coa-mul-div-iteration.svg?v=2" href="/408-review/assets/img/coa-mul-div-iteration.svg?v=2">
+<img alt="原码一位乘法与恢复余数除法的寄存器迭代、进位和移位" class="article-img" decoding="async" loading="lazy" src="/408-review/assets/img/coa-mul-div-iteration.svg?v=2"/>
 </a>
-<figcaption>乘除法都是“加/减 + 移位 + 计数”的循环；图中先给骨架，具体算例再按题目位宽展开。</figcaption>
+<figcaption>乘除法都是“加/减 + 移位 + 计数”的循环；总览图上半的 A、Q、M 分别对应下方乘法图的 P、Y、X；C 是进位，Cn 是计数器。</figcaption>
 </figure>
-<p><strong>原码一位乘法。</strong></p>
+<h3 id="unsigned-mul">① 无符号乘法：看乘数最低位，加后联合右移</h3>
+<p>图中 X 始终保存被乘数，Y 起初装乘数，随后逐位腾出位置接收积的低半。原码乘法先取两数的绝对值，积符另算为两符号位异或。</p>
 <ol>
-<li>符号位单独处理：积符 $=x_s\oplus y_s$；</li>
-<li>部分积 $P$ 初值为 0，乘数取绝对值；</li>
-<li>从乘数最低位开始，当前位为 1 时 $P=P+|x|$，为 0 时加 0；</li>
-<li>$P$ 与乘数一起逻辑右移一位；</li>
-<li>重复 $n$ 次，最后把 $P$ 与乘数拼接成数值部分，再补上符号位。</li>
+<li><strong>装入。</strong>X、Y 各 n 位，部分积 P＝0，进位 C＝0，计数器置 n。</li>
+<li><strong>判断并累加。</strong>读移位前的 Y 最低位。为 1，把 P＋X 的进位写 C、低 n 位写 P；为 0，P 保持、C 置 0。</li>
+<li><strong>联合逻辑右移。</strong>把 C:P:Y 当作一个整体右移一位：C 进入 P 最高位，P 最低位进入 Y 最高位，原 Y 最低位移出。刚算出的进位也随之进入积。</li>
+<li><strong>结束。</strong>计数减 1；未到 0 就重新读 Y 最低位。n 轮后，P:Y 是完整的 2n 位无符号积；原码另配积符。</li>
 </ol>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="无符号乘法数据通路" data-src="/408-review/assets/textbook/coa-unsigned-multiply-datapath.png" href="/408-review/assets/textbook/coa-unsigned-multiply-datapath.png">
@@ -21,15 +21,21 @@
 </a>
 <figcaption><strong>无符号乘法。</strong>乘数 Y 的最低位决定是否把 X 加入部分积 P。进位 C、P、Y 联合逻辑右移；原码乘法用这条通路计算绝对值。</figcaption>
 </figure>
-<p><strong>补码一位乘法（Booth）。</strong></p>
+<h4>沿图走四轮：13 × 11（X＝1101，初始 P:Y＝0000:1011）</h4>
+<div class="article-table"><table><thead><tr><th>轮</th><th>旧 Y₀</th><th>加法后 C:P</th><th>右移后 P:Y</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>0:1101</td><td>0110:1101</td></tr>
+<tr><td>2</td><td>1</td><td>1:0011</td><td>1001:1110</td></tr>
+<tr><td>3</td><td>0</td><td>0:1001</td><td>0100:1111</td></tr>
+<tr><td>4</td><td>1</td><td>1:0001</td><td>1000:1111</td></tr>
+</tbody></table></div>
+<p>第 2 轮的进位进入 P 最高位。末态 10001111₂＝143。</p>
+<h3 id="signed-mul">② 有符号乘法：Booth 判两位，加减后算术右移</h3>
+<p>直接装入补码。右端附加位 b 记住上一轮移出的乘数位；它与当前位组成一个有顺序的位对。</p>
 <ol>
-<li>符号位参加运算，乘数末位增设附加位 $y_{n+1}=0$；</li>
-<li>看乘数最低位 $y_n$ 和附加位 $y_{n+1}$：
-   - 00 或 11：部分积加 0；
-   - 01：部分积加 $[x]_{\text{补}}$；
-   - 10：部分积加 $[-x]_{\text{补}}$；</li>
-<li>部分积、乘数、附加位一起算术右移一位；</li>
-<li>本图采用等宽寄存器的整数 Booth 写法：令 $w=n+1$ 为乘数总位宽，每轮处理一个乘数位（含符号位），共判位 $w$ 次、联合算术右移 $w$ 次。附加位只保存上一位，不多算一轮。完整整数积用 $2w$ 位表示。若被乘数可能是最小负数，先将被乘数和部分积运算通路加宽一位，以容纳取负的中间值。</li>
+<li><strong>装入。</strong>X＝被乘数，Y＝w 位乘数，P＝0，b＝0。若要覆盖最小负数，先将 X 符号扩展至 w＋1 位，P 和加减通路也用 w＋1 位，使 −X 可表示。</li>
+<li><strong>先判位，再改 P。</strong>按 <mark>（Y 最低位，b）</mark> 的次序读：01 → P＋X；10 → P−X；00 或 11 → P 保持。运算结果写回 P，X 保持。</li>
+<li><strong>联合算术右移。</strong>把 P:Y:b 一起右移一位。P 高端补自身符号位，P 最低位进入 Y 最高位，Y 最低位进入 b。下一轮使用更新后的位对。</li>
+<li><strong>取积。</strong>本页整数寄存器算法判位并右移 w 轮，舍弃 b，取 P:Y 的低 2w 位作完整补码积；加宽实现中多出的最高位为符号扩展位。</li>
 </ol>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="有符号乘法（Booth）数据通路" data-src="/408-review/assets/textbook/coa-signed-multiply-datapath.png" href="/408-review/assets/textbook/coa-signed-multiply-datapath.png">
@@ -37,6 +43,14 @@
 </a>
 <figcaption><strong>有符号乘法（Booth）。</strong>控制器读 Y 的最低位和右侧黄色附加位：01 加 X，10 减 X，00 或 11 保持 P。随后 P、Y、附加位联合算术右移。</figcaption>
 </figure>
+<h4>沿图走四轮：(+3) × (−2)，初始 P:Y:b＝0000:1110:0</h4>
+<div class="article-table"><table><thead><tr><th>轮</th><th>旧位对</th><th>加减后 P</th><th>右移后 P:Y:b</th></tr></thead><tbody>
+<tr><td>1</td><td>00</td><td>0000（保持）</td><td>0000:0111:0</td></tr>
+<tr><td>2</td><td>10</td><td>1101（减 3）</td><td>1110:1011:1</td></tr>
+<tr><td>3</td><td>11</td><td>1110（保持）</td><td>1111:0101:1</td></tr>
+<tr><td>4</td><td>11</td><td>1111（保持）</td><td>1111:1010:1</td></tr>
+</tbody></table></div>
+<p>本例 ±3 均可用 4 位表示。去掉 b，积为 11111010₂＝−6。</p>
 <h3 id="booth-count">Booth 一位乘法到底数几次？</h3>
 <p><mark>判位次数＝乘数总位数（含符号位，不含附加位）。</mark>题目写“n 位补码”就判 n 次；写“1 位符号＋n 位数值”就判 n＋1 次。00、11 虽然不加减，也各占一次判位。</p>
 <div class="article-table"><table><thead><tr><th>以 4 位补码为例（1 位符号＋3 位数值）</th><th>判位</th><th>右移</th></tr></thead><tbody>
@@ -45,13 +59,13 @@
 </tbody></table></div>
 <p>同一乘数，两种写法都处理其全部 4 位。看题目给出的寄存器布局、末步规则和积的取位方式；不要把一种写法的移位次数套到另一种的结果布局上。</p>
 <hr/>
-<p><strong>原码除法。</strong></p>
+<h3 id="unsigned-div">③ 无符号除法：带下一位、试减、写商</h3>
+<p>先看同宽无符号整数除法。图中 Y 固定保存除数，R 是部分余数，Q 初存被除数，末存商。原码整数对绝对值走这条通路，商符单独异或。</p>
 <ol>
-<li>符号位单独处理：商符 $=x_s\oplus y_s$；</li>
-<li>被除数和除数取绝对值，余数 $R=|x|$，除数 $M=|y|$；</li>
-<li>余数左移一位，减除数：$R=R-M$；</li>
-<li>若 $R\ge0$，商 1；若 $R&lt;0$，商 0，并恢复余数 $R=R+M$；</li>
-<li>重复 $n$ 次，最后补上商符。</li>
+<li><strong>装入。</strong>先排除除零。R＝0，Q＝被除数，Y＝除数，计数＝n。双字被除数则将高、低半分别装 R、Q，先按下文判商溢出。</li>
+<li><strong>联合左移。</strong>将 R:Q 左移一位，原 Q 最高位进入 R 最低位，Q 最低位空出。相当于把被除数的下一位带下来。</li>
+<li><strong>试减与上商。</strong>算 T＝R−Y，保留借位或用扩展位宽判定。若够减（T ≥ 0），写 R＝T、Q 最低位＝1；若不够减，商位写 0，R 保留试减前的值。若 T 已写回 R，则加回 Y，这就是“恢复”。</li>
+<li><strong>取商余。</strong>共做 n 轮。Q 是商，R 是余数，满足 被除数＝Q × Y＋R、0 ≤ R &lt; Y。</li>
 </ol>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="无符号除法数据通路" data-src="/408-review/assets/textbook/coa-unsigned-divide-datapath.png" href="/408-review/assets/textbook/coa-unsigned-divide-datapath.png">
@@ -59,14 +73,23 @@
 </a>
 <figcaption><strong>无符号除法。</strong>除数保存在 Y。R、Q 联合左移，ALU 对部分余数试减除数，新商位写入 Q 的最低位；采用恢复余数法时，试减为负就加回除数。</figcaption>
 </figure>
-<p>恢复余数法每步都可能多做一次加法；实际更常用加减交替法：先做一次 $R-M$，之后根据上一次余数的符号决定加还是减——余数为正，商 1，下一步左移后减除数；余数为负，商 0，下一步左移后加除数。重复 $n$ 次，若最后余数为负，再加一次除数恢复。</p>
-<p><strong>补码除法（加减交替法）。</strong></p>
+<h4>沿图走四轮：7 ÷ 2，初始 R:Q＝0000:0111</h4>
+<div class="article-table"><table><thead><tr><th>轮</th><th>左移后 R:Q</th><th>试减与商位</th><th>本轮结束 R:Q</th></tr></thead><tbody>
+<tr><td>1</td><td>0000:1110</td><td>0−2＜0，写 0</td><td>0000:1110</td></tr>
+<tr><td>2</td><td>0001:1100</td><td>1−2＜0，写 0</td><td>0001:1100</td></tr>
+<tr><td>3</td><td>0011:1000</td><td>3−2＝1，写 1</td><td>0001:1001</td></tr>
+<tr><td>4</td><td>0011:0010</td><td>3−2＝1，写 1</td><td>0001:0011</td></tr>
+</tbody></table></div>
+<p>末态 Q＝3，R＝1；7＝3 × 2＋1。此例用十进制写试减，便于看清借位。</p>
+<p><strong>改用不恢复余数法时：</strong>保留负的部分余数。每轮先记住<strong>旧 R</strong> 的符号，再联合左移：旧 R ≥ 0 则减 Y，旧 R &lt; 0 则加 Y。根据<strong>新 R</strong> 上商，非负写 1、负写 0。n 轮后若 R &lt; 0，加回一次 Y，Q 保持。这样把本轮恢复与下轮试减合并了。</p>
+<p><strong>改求纯小数商时：</strong>对绝对值且 |X| &lt; |Y|，从 R＝|X| 开始，小数点已确定。每求一位小数商，先将 R 加倍，再试减 |Y|、按结果上商；整数长除法从 Q 带下被除数位的初值不能照搬。</p>
+<h3 id="signed-div">④ 有符号除法：补码小数的加减交替法</h3>
+<p>这里采用教材的<strong>纯小数商、末位恒置 1</strong>写法。设商有 f 位小数，先看除数非零、0 &lt; |X| &lt; |Y| 的一般情形。X、Y、R 按同一小数点对齐；手算用扩展符号位保留左移、加减的中间值。</p>
 <ol>
-<li>符号位参加运算，商符自然形成；</li>
-<li>被除数与除数同号，先减除数；异号，先加除数；</li>
-<li>若余数与除数同号，商 1，余数左移一位后减除数；若异号，商 0，余数左移一位后加除数；</li>
-<li>重复 $n$ 次（求出 $n$ 位数值位）；</li>
-<li>末位商恒置 1（校正），余数与被除数同号。</li>
+<li><strong>第一次不移位。</strong>R 初值为被除数 X。X、Y 同号就做 R＝X−Y，异号就做 R＝X＋Y。用运算后的 R 与 Y 比符号：同号写 1，异号写 0。这第一位是<strong>商符</strong>。</li>
+<li><strong>用本次判定选择下一轮运算。</strong>本次 R 与 Y 同号，下轮 R ← 2R−Y；异号，下轮 R ← 2R＋Y。2R 就是余数左移一位。再用更新后的 R 与 Y 比符号，写入下一位商，商位从高到低排列。</li>
+<li><strong>收尾。</strong>本写法首轮得商符，再判 f−1 次得前 f−1 位小数，最后一位小数按约定写 1。可用 X−商×Y 核对该近似商留下的真实余量；中途为判商而加减过的 R 不能直接当作最终余数。</li>
+<li><strong>若题目求截向零的整数商：</strong>一种实现是先用足够宽的数值通路对绝对值做整数长除，再依符号异或给商定符号，非零余数取被除数的符号。例如 −7 ÷ 2 得商 −3、余数 −1；整数商的最低位由除法决定。</li>
 </ol>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="有符号除法（补码加减交替法）数据通路" data-src="/408-review/assets/textbook/coa-signed-divide-datapath.png" href="/408-review/assets/textbook/coa-signed-divide-datapath.png">
@@ -74,6 +97,15 @@
 </a>
 <figcaption><strong>有符号除法（补码加减交替法）。</strong>R、Q 联合左移，Y 保存除数。上商时比较部分余数与除数的符号：同号商 1、下一步减 Y，异号商 0、下一步加 Y。</figcaption>
 </figure>
+<h4>跟一次符号判断：−1/4 ÷ (+3/4)，商留 4 位小数</h4>
+<div class="article-table"><table><thead><tr><th>步骤</th><th>本次运算 → 新 R</th><th>与 Y 比较</th><th>已写的商</th></tr></thead><tbody>
+<tr><td>首轮</td><td>−1/4＋3/4＝1/2</td><td>同号，写 1</td><td>1.</td></tr>
+<tr><td>第 2 轮</td><td>2 × (1/2)−3/4＝1/4</td><td>同号，写 1</td><td>1.1</td></tr>
+<tr><td>第 3 轮</td><td>2 × (1/4)−3/4＝−1/4</td><td>异号，写 0</td><td>1.10</td></tr>
+<tr><td>第 4 轮</td><td>2 × (−1/4)＋3/4＝1/4</td><td>同号，写 1</td><td>1.101</td></tr>
+<tr><td>收尾</td><td>按题设置末位</td><td>写 1</td><td>1.1011</td></tr>
+</tbody></table></div>
+<p>表内分数是寄存器的真值；商栏是补码。1.1011₂＝−5/16，接近精确商 −1/3。</p>
 <blockquote>
 <p>原码除法符号位单独算，补码除法符号位参与；原码看“余数够不够减”，补码看“余数与除数是否同号”。两种除法都是余数左移。</p>
 </blockquote>
@@ -88,34 +120,5 @@
 </tbody></table></div>
 <p><strong>4 位补码举例：</strong>3 × 3＝9，完整积为 <code>0000 1001</code>。高半虽全 0，低半符号位却是 1，写回 4 位会溢出。−8 ÷ (−1)＝8 也超出 4 位范围 [−8, 7]。试除中间出现负余数只是上商依据，不能据此判商溢出。</p>
 <p><strong>若题目是纯小数：</strong>设有 f 位小数，原码范围为 ±(1−2<sup>−f</sup>)，补码范围为 [−1, 1−2<sup>−f</sup>]。乘积先按小数点对齐，再按题设截断或舍入、检查目标范围。典型边界是补码 (−1) × (−1)＝＋1，原纯小数格式装不下。除法先看商的绝对值：|X|＞|Y| 时真商越界；|X|＝|Y| 时商为 ±1，只有补码的 −1 可表示；|X|＜|Y| 时按题设精度取商并检查舍入进位。</p>
-<h3>算例一：原码一位乘法 1101 × 1011</h3>
-<p>符号位单独处理：$x_s=0,y_s=0$，积符为 0。数值部分 4 位，部分积 $P$ 取 5 位（含进位），乘数从低位到高位：1、1、0、1。</p>
-<div class="article-table"><table>
-<thead><tr><th>步骤</th><th>乘数当前位</th><th>操作</th><th>部分积 P（示意）</th></tr></thead>
-<tbody>
-<tr><td>初值</td><td>—</td><td>P=00000</td><td>00000</td></tr>
-<tr><td>1</td><td>1</td><td>P=P+1101，右移</td><td>01101 → 00110</td></tr>
-<tr><td>2</td><td>1</td><td>P=P+1101，右移</td><td>10011 → 01001</td></tr>
-<tr><td>3</td><td>0</td><td>P+0，右移</td><td>01001 → 00100</td></tr>
-<tr><td>4</td><td>1</td><td>P=P+1101，右移</td><td>10001 → 01000</td></tr>
-</tbody>
-</table></div>
-<p>最后拼接部分积与乘数余位，得到数值部分 <code>10001111</code>，即十进制 143；加上符号位 0，乘积为 <code>010001111</code>（9 位，含符号）。</p>
-
-<h3>算例二：Booth 补码乘法 +3 × −2</h3>
-<p>用 4 位补码：$[+3]_{补}=0011$，$[-2]_{补}=1110$。Booth 看乘数最低位 $y_n$ 与附加位 $y_{n+1}$：</p>
-<ul>
-<li>01：部分积加 $[x]_{补}=0011$；</li>
-<li>10：部分积加 $[-x]_{补}=1101$；</li>
-<li>00/11：加 0；然后算术右移。</li>
-</ul>
-<p>对乘数 <code>1110</code>（附加位初值 0），逐对看最低两位：00 → 加 0；10 → 加 1101；11 → 加 0；11 → 加 0。执行 4 次“加 + 算术右移”后，得到 8 位乘积 <code>11111010</code>，即 −6。Booth 的优点是把“符号位”一起纳入运算，不需要单独取绝对值。</p>
-
-<h3>算例三：原码恢复余数除法 7 ÷ 2</h3>
-<p>数值部分 4 位：被除数 0111，除数 0010。符号位单独处理，商符为 0。按“余数左移、减除数、看符号决定商位、负则恢复余数”重复 4 次，得到：</p>
-<pre><code class="language-text">商 Q = 0011  （十进制 3）
-余数 R = 0001（十进制 1）
-验证：7 = 2 × 3 + 1</code></pre>
-<p>恢复余数法的“恢复”发生在余数为负时：减多了要把除数加回去；实际硬件更常用加减交替法减少这次额外加法。这里不必手算每一步的中间余数，关键是记住“负→商 0→恢复”这一分支。</p>
 </div>
 <p class="article-source">内容整理自站内 408 笔记；例题、真题与解析已归入「真题」板块，正文只保留概念、推导、表格和图解。</p>

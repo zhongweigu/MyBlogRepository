@@ -9,21 +9,22 @@
     <rect x="55" y="95" width="150" height="54" fill="#f7ecd9" stroke="#a8782c"/><text x="130" y="118" text-anchor="middle">A：部分积</text><text x="130" y="138" text-anchor="middle" font-size="12">初值 0</text>
     <rect x="225" y="95" width="150" height="54" fill="#e9f2f6" stroke="#4d7f95"/><text x="300" y="118" text-anchor="middle">Q：乘数</text><text x="300" y="138" text-anchor="middle" font-size="12">从最低位看</text>
     <rect x="395" y="95" width="150" height="54" fill="#eef3e4" stroke="#6f8f45"/><text x="470" y="118" text-anchor="middle">M：被乘数</text><text x="470" y="138" text-anchor="middle" font-size="12">绝对值</text>
-    <rect x="565" y="95" width="150" height="54" fill="#f3e6e6" stroke="#a85a5a"/><text x="640" y="118" text-anchor="middle">C：计数器</text><text x="640" y="138" text-anchor="middle" font-size="12">n 次</text>
+    <rect x="565" y="95" width="150" height="54" fill="#f3e6e6" stroke="#a85a5a"/><text x="640" y="118" text-anchor="middle">Cn：计数器</text><text x="640" y="138" text-anchor="middle" font-size="12">n 次</text>
 
+    <rect x="735" y="95" width="150" height="54" fill="#f7ecd9" stroke="#a8782c"/><text x="810" y="118" text-anchor="middle">C：加法进位</text><text x="810" y="138" text-anchor="middle" font-size="12">随部分积右移</text>
     <rect x="55" y="190" width="930" height="105" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
     <text x="75" y="216" font-weight="700">每一轮</text>
-    <text x="75" y="240">① 看 Q 的最低位：1 → A = A + M；0 → A 不变。</text>
-    <text x="75" y="264">② 把 A、Q 作为一个整体逻辑右移一位（A 的最高位补 0）。</text>
+    <text x="75" y="240">① 看 Q 的最低位：1 → C:A = A + M；0 → C 清零，A 不变。</text>
+    <text x="75" y="264">② C:A:Q 联合逻辑右移：进位 C 进入 A 最高位，A 最低位进入 Q。</text>
     <text x="75" y="288">③ 计数器减 1，直到 0；最后 A 是高半部分，Q 是低半部分，拼接为积。</text>
     <text x="470" y="216" font-size="12">符号位单独：积符 = x_s ⊕ y_s</text>
-    <text x="470" y="240" font-size="12">Booth 用 Q0Q−1 决定 +M/−M，再算术右移</text>
+    <text x="640" y="240" font-size="12">Booth 用 Q0Q−1 决定 +M/−M，再算术右移</text>
 
     <text x="45" y="350" font-weight="700">B. 恢复余数除法（n 位，重复 n 次）</text>
     <rect x="55" y="370" width="170" height="54" fill="#f7ecd9" stroke="#a8782c"/><text x="140" y="393" text-anchor="middle">R：余数</text><text x="140" y="413" text-anchor="middle" font-size="12">初值 0</text>
     <rect x="245" y="370" width="170" height="54" fill="#e9f2f6" stroke="#4d7f95"/><text x="330" y="393" text-anchor="middle">Q：被除数/商</text><text x="330" y="413" text-anchor="middle" font-size="12">左移，低位补商位</text>
     <rect x="435" y="370" width="170" height="54" fill="#eef3e4" stroke="#6f8f45"/><text x="520" y="393" text-anchor="middle">M：除数</text><text x="520" y="413" text-anchor="middle" font-size="12">绝对值</text>
-    <rect x="625" y="370" width="170" height="54" fill="#f3e6e6" stroke="#a85a5a"/><text x="710" y="393" text-anchor="middle">C：计数器</text><text x="710" y="413" text-anchor="middle" font-size="12">n 次</text>
+    <rect x="625" y="370" width="170" height="54" fill="#f3e6e6" stroke="#a85a5a"/><text x="710" y="393" text-anchor="middle">Cn：计数器</text><text x="710" y="413" text-anchor="middle" font-size="12">n 次</text>
 
     <rect x="55" y="465" width="930" height="105" rx="4" fill="#f7f5ee" stroke="#c9c0ae"/>
     <text x="75" y="491" font-weight="700">每一轮</text>
