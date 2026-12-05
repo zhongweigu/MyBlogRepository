@@ -1,0 +1,8 @@
+.one-page { max-width: 52rem; margin-inline: auto; }
+.one-page-card { border: 1px solid var(--line); border-top: 3px solid var(--red); background: var(--paper); padding: clamp(1rem, 3vw, 2rem); line-height: 1.75; }
+.one-page-card h2 { margin-top: 0; font-family: var(--serif); }
+.one-page-card h3 { margin: 1.3em 0 .35em; color: var(--red); }
+.one-page-card p { margin: .4em 0; }
+.one-page-card table { width: 100%; border-collapse: collapse; }
+.one-page-card th, .one-page-card td { text-align: left; vertical-align: top; padding: .35em .55em; border: 1px solid var(--line); }
+.one-page-card a { display: inline-block; margin-top: 1em; }

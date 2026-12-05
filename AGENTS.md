@@ -14,6 +14,7 @@
 
 | 任务 | 必须先读 | 不要做什么 |
 | --- | --- | --- |
+| 对话复习、续接进度、整理一页纸 | [408 对话复习与一页纸](docs/408-chat-review.md) | 一次只问一题；完整卡稿经用户确认后入库 |
 | 用户提供图片/文字/文件/教材/课件/笔记/真题，要求更新知识库 | [`docs/rules/408-knowledge-update.md`](docs/rules/408-knowledge-update.md) + [`docs/rules/408-visualization.md`](docs/rules/408-visualization.md) + [`docs/rules/408-knowledge-base.md`](docs/rules/408-knowledge-base.md) | 不要跳过资料识别/查重/冲突判断；改完必须检查图示与卡片同步 |
 | 新增/修改/删除知识库章节、讲解、图示、例题说明 | [`docs/rules/408-visualization.md`](docs/rules/408-visualization.md) + [`docs/rules/408-knowledge-base.md`](docs/rules/408-knowledge-base.md) | 不要只改正文就结束；改完必须判断可视化需求并检查卡片同步 |
 | 每日复习、抽卡、改卡、卡片库同步 | [`docs/rules/408-review-cards.md`](docs/rules/408-review-cards.md) | 不要在每日复习里重写知识库或重新做知识库重构 |

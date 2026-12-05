@@ -6,6 +6,7 @@ import { chapterView } from './views/chapter.js';
 import { topicView, hydrateTopicArticle } from './views/topic.js';
 import { renderMath } from './article.js';
 import { glossaryView, filterGlossary } from './views/glossary.js';
+import { onePageView } from './views/one-page.js?v=2';
 import { diagramsView } from './views/diagrams.js';
 import { questionsView } from './views/questions.js';
 import { codeView, filterCode } from './views/code.js';
@@ -99,6 +100,10 @@ function render({ scroll = true } = {}) {
       html = todayView(store);
       nav = 'today';
       title = '今日';
+    } else if (name === 'yizhi') {
+      html = onePageView();
+      nav = 'yizhi';
+      title = '一页纸';
     } else if (name === 'map') {
       const subject = SUBJECT_LIST.find((s) => s.id === query.subject)
         || SUBJECT_LIST.find((s) => s.id === 'ds')
