@@ -311,7 +311,7 @@ export async function hydrateTopicArticle(topicId, sectionId) {
   if (!topic) return;
 
   try {
-    const res = await fetch(`/408-review/assets/content/${topicId}.html?v=20261202-4`, { cache: 'no-cache' });
+    const res = await fetch(`/408-review/assets/content/${topicId}.html?v=${topicId === 'coa-2-7' ? '20261205-1' : '20261202-4'}`, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`article ${res.status}`);
     const html = await res.text();
     if (host.dataset.topicId !== topicId) return;

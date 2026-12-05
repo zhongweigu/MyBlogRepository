@@ -29,7 +29,7 @@
    - 01：部分积加 $[x]_{\text{补}}$；
    - 10：部分积加 $[-x]_{\text{补}}$；</li>
 <li>部分积、乘数、附加位一起算术右移一位；</li>
-<li>乘数连同符号位共 $n+1$ 位，重复 $n+1$ 次，得到 $2n+1$ 位补码乘积（含符号位）。</li>
+<li>本图采用等宽寄存器的整数 Booth 写法：令 $w=n+1$ 为乘数总位宽，每轮处理一个乘数位（含符号位），共判位 $w$ 次、联合算术右移 $w$ 次。附加位只保存上一位，不多算一轮。完整整数积用 $2w$ 位表示。若被乘数可能是最小负数，先将被乘数和部分积运算通路加宽一位，以容纳取负的中间值。</li>
 </ol>
 <figure class="article-figure">
 <a class="figure-link" data-action="zoom-image" data-caption="有符号乘法（Booth）数据通路" data-src="/408-review/assets/textbook/coa-signed-multiply-datapath.png" href="/408-review/assets/textbook/coa-signed-multiply-datapath.png">
@@ -37,6 +37,13 @@
 </a>
 <figcaption><strong>有符号乘法（Booth）。</strong>控制器读 Y 的最低位和右侧黄色附加位：01 加 X，10 减 X，00 或 11 保持 P。随后 P、Y、附加位联合算术右移。</figcaption>
 </figure>
+<h3 id="booth-count">Booth 一位乘法到底数几次？</h3>
+<p><mark>判位次数＝乘数总位数（含符号位，不含附加位）。</mark>题目写“n 位补码”就判 n 次；写“1 位符号＋n 位数值”就判 n＋1 次。00、11 虽然不加减，也各占一次判位。</p>
+<div class="article-table"><table><thead><tr><th>以 4 位补码为例（1 位符号＋3 位数值）</th><th>判位</th><th>右移</th></tr></thead><tbody>
+<tr><td>本页整数寄存器算法：每次判位后都移位，包括最后一次</td><td>4 次</td><td>4 次</td></tr>
+<tr><td>教材常见的双符号位手算法：最后一次只按符号位校正，不再移位</td><td>4 次</td><td>3 次</td></tr>
+</tbody></table></div>
+<p>同一乘数，两种写法都处理其全部 4 位。看题目给出的寄存器布局、末步规则和积的取位方式；不要把一种写法的移位次数套到另一种的结果布局上。</p>
 <hr/>
 <p><strong>原码除法。</strong></p>
 <ol>
@@ -71,6 +78,16 @@
 <p>原码除法符号位单独算，补码除法符号位参与；原码看“余数够不够减”，补码看“余数与除数是否同号”。两种除法都是余数左移。</p>
 </blockquote>
 
+<h3 id="overflow">乘除法怎样判溢出？</h3>
+<p>先看题目指定的<strong>结果格式和位宽</strong>。整数乘法先形成完整积，再判断写回单字是否丢失有效高位；整数除法看截向零的商能否装入商寄存器。<mark>除数为 0 单独判为除零。</mark></p>
+<div class="article-table"><table><thead><tr><th>整数运算</th><th>目标为 w 位时的判据</th></tr></thead><tbody>
+<tr><td>无符号乘法</td><td>两个 w 位数的完整积用 2w 位。仅保留低 w 位时，<strong>高 w 位非零</strong>即溢出。</td></tr>
+<tr><td>有符号乘法</td><td>补码：<strong>高 w 位必须全等于低 w 位的符号位</strong>，否则溢出。原码：单独定符号，积的绝对值超过 2<sup>w−1</sup>−1 即溢出。</td></tr>
+<tr><td>无符号除法</td><td>同宽数相除、除数非零，商一定装得下。双字除单字时，设被除数为 H:L，H、L、除数 D 各 w 位：<strong>H ≥ D 即商溢出</strong>。因为此时被除数至少为 D × 2<sup>w</sup>。</td></tr>
+<tr><td>有符号除法</td><td>同宽补码整数、除数非零：唯一溢出是<strong>最小负数 ÷ (−1)</strong>。同宽原码整数的正负范围对称，无此特例。若被除数更宽，须检查实际商是否落在目标编码范围内。</td></tr>
+</tbody></table></div>
+<p><strong>4 位补码举例：</strong>3 × 3＝9，完整积为 <code>0000 1001</code>。高半虽全 0，低半符号位却是 1，写回 4 位会溢出。−8 ÷ (−1)＝8 也超出 4 位范围 [−8, 7]。试除中间出现负余数只是上商依据，不能据此判商溢出。</p>
+<p><strong>若题目是纯小数：</strong>设有 f 位小数，原码范围为 ±(1−2<sup>−f</sup>)，补码范围为 [−1, 1−2<sup>−f</sup>]。乘积先按小数点对齐，再按题设截断或舍入、检查目标范围。典型边界是补码 (−1) × (−1)＝＋1，原纯小数格式装不下。除法先看商的绝对值：|X|＞|Y| 时真商越界；|X|＝|Y| 时商为 ±1，只有补码的 −1 可表示；|X|＜|Y| 时按题设精度取商并检查舍入进位。</p>
 <h3>算例一：原码一位乘法 1101 × 1011</h3>
 <p>符号位单独处理：$x_s=0,y_s=0$，积符为 0。数值部分 4 位，部分积 $P$ 取 5 位（含进位），乘数从低位到高位：1、1、0、1。</p>
 <div class="article-table"><table>
