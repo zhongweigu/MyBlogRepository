@@ -62,7 +62,8 @@
 <h3 id="unsigned-div">③ 无符号除法：带下一位、试减、写商</h3>
 <p>先看同宽无符号整数除法。图中 Y 固定保存除数，R 是部分余数，Q 初存被除数，末存商。原码整数对绝对值走这条通路，商符单独异或。</p>
 <ol>
-<li><strong>装入。</strong>先排除除零。R＝0，Q＝被除数，Y＝除数，计数＝n。双字被除数则将高、低半分别装 R、Q，先按下文判商溢出。</li>
+<li><strong>装入。</strong>先排除除零。R＝0，Q＝被除数，Y＝除数，计数＝n。若被除数小于除数，可直接返回商 0、余数为被除数。双字被除数 H:L 则装 R＝H、Q＝L。</li>
+<li><strong>双字除单字先做一次特殊试减。</strong><mark>不左移</mark>，直接试 R−Y。无借位（H ≥ Y）则试商 1，商至少为 2<sup>n</sup>，立即报溢出；有借位（H &lt; Y）则试商 0，若已写回差就恢复 R＝H。<strong>不写商位，不动 Q，不扣轮数</strong>，然后开始下面的 n 轮。同宽无符号除法初值 H＝0，非零除数必通过，可略去预检。</li>
 <li><strong>联合左移。</strong>将 R:Q 左移一位，原 Q 最高位进入 R 最低位，Q 最低位空出。相当于把被除数的下一位带下来。</li>
 <li><strong>试减与上商。</strong>算 T＝R−Y，保留借位或用扩展位宽判定。若够减（T ≥ 0），写 R＝T、Q 最低位＝1；若不够减，商位写 0，R 保留试减前的值。若 T 已写回 R，则加回 Y，这就是“恢复”。</li>
 <li><strong>取商余。</strong>共做 n 轮。Q 是商，R 是余数，满足 被除数＝Q × Y＋R、0 ≤ R &lt; Y。</li>
@@ -83,33 +84,29 @@
 <p>末态 Q＝3，R＝1；7＝3 × 2＋1。此例用十进制写试减，便于看清借位。</p>
 <p><strong>改用不恢复余数法时：</strong>保留负的部分余数。每轮先记住<strong>旧 R</strong> 的符号，再联合左移：旧 R ≥ 0 则减 Y，旧 R &lt; 0 则加 Y。根据<strong>新 R</strong> 上商，非负写 1、负写 0。n 轮后若 R &lt; 0，加回一次 Y，Q 保持。这样把本轮恢复与下轮试减合并了。</p>
 <p><strong>改求纯小数商时：</strong>对绝对值且 |X| &lt; |Y|，从 R＝|X| 开始，小数点已确定。每求一位小数商，先将 R 加倍，再试减 |Y|、按结果上商；整数长除法从 Q 带下被除数位的初值不能照搬。</p>
-<h3 id="signed-div">④ 有符号除法：补码小数的加减交替法</h3>
-<p>这里采用教材的<strong>纯小数商、末位恒置 1</strong>写法。设商有 f 位小数，先看除数非零、0 &lt; |X| &lt; |Y| 的一般情形。X、Y、R 按同一小数点对齐；手算用扩展符号位保留左移、加减的中间值。</p>
+<h3 id="signed-div">④ 有符号整数除法：补码恢复余数法</h3>
+<p>设 X、Y 和商均为 n 位补码整数，商向零截断。Q 起初装被除数，各轮腾出的低位用来写<strong>商的绝对值</strong>。余数通路需保留左移和试算的扩展位，避免用截断后的符号误判。</p>
 <ol>
-<li><strong>第一次不移位。</strong>R 初值为被除数 X。X、Y 同号就做 R＝X−Y，异号就做 R＝X＋Y。用运算后的 R 与 Y 比符号：同号写 1，异号写 0。这第一位是<strong>商符</strong>。</li>
-<li><strong>用本次判定选择下一轮运算。</strong>本次 R 与 Y 同号，下轮 R ← 2R−Y；异号，下轮 R ← 2R＋Y。2R 就是余数左移一位。再用更新后的 R 与 Y 比符号，写入下一位商，商位从高到低排列。</li>
-<li><strong>收尾。</strong>本写法首轮得商符，再判 f−1 次得前 f−1 位小数，最后一位小数按约定写 1。可用 X−商×Y 核对该近似商留下的真实余量；中途为判商而加减过的 R 不能直接当作最终余数。</li>
-<li><strong>若题目求截向零的整数商：</strong>一种实现是先用足够宽的数值通路对绝对值做整数长除，再依符号异或给商定符号，非零余数取被除数的符号。例如 −7 ÷ 2 得商 −3、余数 −1；整数商的最低位由除法决定。</li>
+<li><strong>先查边界。</strong>Y＝0 为除零；最小负数 ÷（−1）为同宽补码唯一的商溢出。若 |X| &lt; |Y|，直接返回商 0、余数 X。比较幅值时要能容纳最小负数的绝对值。</li>
+<li><strong>装入并左移。</strong>Q＝X 的位串，R 填满 X 的符号位。每轮先将 R:Q 联合左移一位，将 Q 最高位带入 R。记住此时的 R，供试算失败时恢复。</li>
+<li><strong>同号减、异号加。</strong>左移后的 R 与 Y 同号，试算 T＝R−Y；异号则 T＝R＋Y。若 T 非零且符号未变，保留 T、上商 1；若变号，<mark>上商 0，恢复到刚左移后、试算前的 R</mark>。商位写在 Q 最低位。</li>
+<li><strong>T 恰为零时单判。</strong>X 非负可上 1。X 为负时，若尚未带下的被除数位含 1，试算会使完整余量越过零，须恢复并上 0；只检查尚未带下的位，已写的商位不参与判断。若 T＝0 且剩余被除数位全 0（含已移完），可上 1 后补齐剩余商位为 0，余数为 0。</li>
+<li><strong>取结果。</strong>通常做 n 轮。X、Y 异号就将商的绝对值取补码负值，同号直接取商。R 为余数，非零时与 X 同号；用 X＝商 × Y＋R 和 |R| &lt; |Y| 核对。</li>
 </ol>
 <figure class="article-figure">
-<a class="figure-link" data-action="zoom-image" data-caption="有符号除法（补码加减交替法）数据通路" data-src="/408-review/assets/textbook/coa-signed-divide-datapath.png" href="/408-review/assets/textbook/coa-signed-divide-datapath.png">
-<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-signed-divide-datapath.png" alt="有符号除法（补码加减交替法）数据通路：R、Q 联合左移，Y 保存除数。上商时比较部分余数与除数的符号：同号商 1、下一步减 Y，异号商 0、下一步加 Y。"/>
+<a class="figure-link" data-action="zoom-image" data-caption="有符号除法（补码整数恢复余数法）数据通路" data-src="/408-review/assets/textbook/coa-signed-divide-datapath.png" href="/408-review/assets/textbook/coa-signed-divide-datapath.png">
+<img class="article-img" loading="lazy" decoding="async" src="/408-review/assets/textbook/coa-signed-divide-datapath.png" alt="有符号除法（补码整数恢复余数法）数据通路：R、Q 联合左移，Y 保存除数。同号试减、异号试加；试算越过零则恢复本轮左移后的余数，商位写入 Q 最低位。"/>
 </a>
-<figcaption><strong>有符号除法（补码加减交替法）。</strong>R、Q 联合左移，Y 保存除数。上商时比较部分余数与除数的符号：同号商 1、下一步减 Y，异号商 0、下一步加 Y。</figcaption>
+<figcaption><strong>有符号除法（补码整数恢复余数法）。</strong>R、Q 联合左移，Y 保存除数。同号试减、异号试加；试算越过零则恢复本轮左移后的余数，商位写入 Q 最低位。</figcaption>
 </figure>
-<h4>跟一次符号判断：−1/4 ÷ (+3/4)，商留 4 位小数</h4>
-<div class="article-table"><table><thead><tr><th>步骤</th><th>本次运算 → 新 R</th><th>与 Y 比较</th><th>已写的商</th></tr></thead><tbody>
-<tr><td>首轮</td><td>−1/4＋3/4＝1/2</td><td>同号，写 1</td><td>1.</td></tr>
-<tr><td>第 2 轮</td><td>2 × (1/2)−3/4＝1/4</td><td>同号，写 1</td><td>1.1</td></tr>
-<tr><td>第 3 轮</td><td>2 × (1/4)−3/4＝−1/4</td><td>异号，写 0</td><td>1.10</td></tr>
-<tr><td>第 4 轮</td><td>2 × (−1/4)＋3/4＝1/4</td><td>同号，写 1</td><td>1.101</td></tr>
-<tr><td>收尾</td><td>按题设置末位</td><td>写 1</td><td>1.1011</td></tr>
+<h4>4 位补码：−7 ÷ 2，初始 R:Q＝1111:1001，Y＝0010</h4>
+<div class="article-table"><table><thead><tr><th>轮</th><th>左移后 R</th><th>试算与上商</th><th>轮末 R:Q</th></tr></thead><tbody>
+<tr><td>1</td><td>−1</td><td>−1＋2＝1，变号，恢复、上 0</td><td>1111:0010</td></tr>
+<tr><td>2</td><td>−2</td><td>−2＋2＝0，尚有被除数位 01，恢复、上 0</td><td>1110:0100</td></tr>
+<tr><td>3</td><td>−4</td><td>−4＋2＝−2，留结果、上 1</td><td>1110:1001</td></tr>
+<tr><td>4</td><td>−3</td><td>−3＋2＝−1，留结果、上 1</td><td>1111:0011</td></tr>
 </tbody></table></div>
-<p>表内分数是寄存器的真值；商栏是补码。1.1011₂＝−5/16，接近精确商 −1/3。</p>
-<blockquote>
-<p>原码除法符号位单独算，补码除法符号位参与；原码看“余数够不够减”，补码看“余数与除数是否同号”。两种除法都是余数左移。</p>
-</blockquote>
-
+<p>Q＝0011 表示商的绝对值 3，异号取负得 1101（−3）；R＝1111（−1）。核对：−7＝(−3) × 2＋(−1)。</p>
 <h3 id="overflow">乘除法怎样判溢出？</h3>
 <p>先看题目指定的<strong>结果格式和位宽</strong>。整数乘法先形成完整积，再判断写回单字是否丢失有效高位；整数除法看截向零的商能否装入商寄存器。<mark>除数为 0 单独判为除零。</mark></p>
 <div class="article-table"><table><thead><tr><th>整数运算</th><th>目标为 w 位时的判据</th></tr></thead><tbody>
