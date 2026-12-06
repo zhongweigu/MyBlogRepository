@@ -1,4 +1,6 @@
 // 稳定编号、独立题面、揭晓答案。新增单元使用本卡未用过的编号。
+import { supplementUnits } from './keywords.js';
+
 export const units = [
   ["001-01", "<span class=\"yz-a\">马克思和恩格斯建立的</span><span class=\"yz-o\">第一个无产阶级政党</span>是？", "<span class=\"yz-b\">共产主义者同盟</span>。"],
   ["002-01", "马克思主义的<span class=\"yz-b\">本质</span>属性是什么？", "<span class=\"yz-r\">人民性</span>。"],
@@ -405,4 +407,4 @@ export const units = [
   ["100-02", "所有人、所有机构、所有组织都必须遵守<span class=\"yz-o\">法律</span>，体现什么特性？", "<span class=\"yz-b\">普遍</span><span class=\"yz-r\">适</span><span class=\"yz-b\">用性</span>。"],
   ["100-03", "多种规范发生冲突时<span class=\"yz-o\">优先</span>适用<span class=\"yz-o\">法律规范</span>，体现什么特性？", "<span class=\"yz-b\">优先</span><span class=\"yz-r\">适</span><span class=\"yz-b\">用性</span>。"],
   ["100-04", "无论权力大小、职位高低，违法都要受<span class=\"yz-o\">法律制裁</span>，体现什么特性？", "<span class=\"yz-b\">不可</span><span class=\"yz-r\">违</span><span class=\"yz-b\">反性</span>。"]
-].map(([id, question, answer]) => ({ id, card: id.slice(0, 3), question, answer }));
+].map(([id, question, answer]) => ({ id, card: id.slice(0, 3), question, answer })).concat(supplementUnits);

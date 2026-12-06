@@ -7,6 +7,7 @@ for (const unit of units) {
   if (!cards.has(unit.card)) cards.set(unit.card, []);
   cards.get(unit.card).push(unit);
 }
+const cardName = n => Number(n) > 100 ? `附加卡片 ${n}` : `原卡 ${n}`;
 const resultName = value => value === 'known' ? '熟悉' : '待巩固';
 const button = (action, label, primary = false) =>
   `<button type="button" class="btn ${primary ? 'btn-primary' : ''}" data-memory="${action}">${label}</button>`;
@@ -20,7 +21,7 @@ function progress(state) {
   const seen = units.filter(unit => state.records[unit.id]).length;
   const chapter = units.find(unit => !state.records[unit.id])?.card;
   const group = cards.get(chapter) || [];
-  const cursor = chapter ? `一页纸 ${chapter} / 100 · 本卡已练 ${group.filter(u => state.records[u.id]).length}/${group.length}` : '全部记忆单元已练过';
+  const cursor = chapter ? `${cardName(chapter)} / ${cards.size} · 本卡已练 ${group.filter(u => state.records[u.id]).length}/${group.length}` : '全部记忆单元已练过';
   return `<div class="memory-progress"><div><strong>${cursor}</strong><span>已练 ${seen} / ${units.length} 单元</span></div>
     <progress value="${seen}" max="${units.length}" aria-label="新题学习进度"></progress></div>`;
 }
@@ -30,7 +31,7 @@ function practice(state) {
   const unit = unitById.get(id);
   const pos = state.group.length + 1;
   return `<article class="memory-card yz-body">
-    <header class="memory-meta"><span>本组 ${pos} / ${groupSize}</span><span>${review ? '复习' : '新题'} · 原卡 ${unit.card}</span></header>
+    <header class="memory-meta"><span>本组 ${pos} / ${groupSize}</span><span>${review ? '复习' : '新题'} · ${cardName(unit.card)}</span></header>
     <h2 tabindex="-1" class="memory-question">${unit.question}</h2>
     ${result ? `<div class="memory-answer" tabindex="-1"><small>参考答案 · 本次${resultName(result)}</small><div>${unit.answer}</div></div>` :
       '<button class="memory-blank" type="button" data-memory="weak" aria-label="显示答案并记为待巩固">点击查看答案</button>'}
@@ -42,7 +43,7 @@ function practice(state) {
 
 function itemRow(state, item, index, bank) {
   const unit = unitById.get(item.id);
-  return `<li><details><summary><span class="memory-meta">${bank ? '' : (index + 1) + ' · '}原卡 ${unit.card}${item.result ? ' · ' + resultName(item.result) : ''}</span>
+  return `<li><details><summary><span class="memory-meta">${bank ? '' : (index + 1) + ' · '}${cardName(unit.card)}${item.result ? ' · ' + resultName(item.result) : ''}</span>
     <span>${unit.question}</span></summary><div class="memory-row-answer">${unit.answer}</div></details>
     ${pinButton(state, item.id)}</li>`;
 }
