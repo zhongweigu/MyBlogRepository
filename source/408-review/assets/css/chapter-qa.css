@@ -1,0 +1,17 @@
+.chapter-qa { max-width: 54rem; margin-inline: auto; }
+.chapter-qa .lib-tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qa-chapter, .qa-current, .qa-list { margin-top: 1rem; padding: clamp(.9rem, 3vw, 1.6rem); border: 1px solid var(--line); background: var(--paper); }
+.qa-chapter h2, .qa-current h2 { font-family: var(--serif); margin: 0 0 .8rem; }
+.qa-chapter ul, .qa-list ol { padding-inline-start: 1.6rem; }
+.qa-list ol { list-style: decimal; }
+.qa-chapter li, .qa-list li { margin-block: .45em; }
+.qa-links { display: flex; justify-content: space-between; gap: 1rem; margin-block: 1rem; }
+.qa-links a, .qa-chapter a:hover, .qa-list [aria-current] { color: var(--red); }
+.qa-count { margin-bottom: .6rem; color: var(--ink-3); }
+.chapter-qa summary { cursor: pointer; font-weight: 650; }
+.qa-current { border-top: 3px solid var(--red); }
+.qa-current h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.55; }
+.qa-answer { line-height: 1.8; margin-top: .8rem; overflow-x: auto; }
+.qa-answer ol, .qa-answer ul { padding-inline-start: 1.5rem; }
+.qa-answer ol { list-style-type: decimal; }
+.qa-answer p + p { margin-top: .5rem; }

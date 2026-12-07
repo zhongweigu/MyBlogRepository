@@ -6,7 +6,8 @@ import { chapterView } from './views/chapter.js';
 import { topicView, hydrateTopicArticle } from './views/topic.js';
 import { renderMath } from './article.js';
 import { glossaryView, filterGlossary } from './views/glossary.js';
-import { onePageView } from './views/one-page.js?v=8';
+import { onePageView } from './views/one-page.js?v=16';
+import { chapterQaView } from './views/chapter-qa.js?v=3';
 import { diagramsView } from './views/diagrams.js';
 import { questionsView } from './views/questions.js';
 import { codeView, filterCode } from './views/code.js';
@@ -100,6 +101,10 @@ function render({ scroll = true } = {}) {
       html = todayView(store);
       nav = 'today';
       title = '今日';
+    } else if (name === 'qa') {
+      html = chapterQaView(parts, query);
+      nav = 'qa';
+      title = '章节问答';
     } else if (name === 'yizhi') {
       html = onePageView();
       nav = 'yizhi';
@@ -178,6 +183,7 @@ function render({ scroll = true } = {}) {
 
 function afterRender(route) {
   const [name, param] = route.parts;
+  if (name === 'qa') renderMath(app.querySelector('.qa-current'));
   if (name === 'questions' && route.query.q) {
     requestAnimationFrame(() => {
       const el = document.getElementById(route.query.q);
