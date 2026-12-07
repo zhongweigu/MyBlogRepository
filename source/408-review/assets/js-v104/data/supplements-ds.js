@@ -87,9 +87,9 @@ export const DS_SUPPLEMENTS = {
     points: [
       {
         t: '九条计数结论与三条推导主线',
-        lead: '结点数 = 度之和 + 1，是所有树计数题的根。',
-        body: `<p>① 结点总数 = 所有结点的度之和 + 1；② 非空二叉树 <span class="fx">n<sub>0</sub>=n<sub>2</sub>+1</span>；③ 第 i 层最多 <span class="fx">m<sup>i−1</sup></span> 个；④ 高度 h 的 m 叉树最多 <span class="fx">(m<sup>h</sup>−1)/(m−1)</span> 个；⑤ n 个结点的完全二叉树高度 <span class="fx">⌈log₂(n+1)⌉</span>。</p>
-        <p>①推②：<span class="fx">n<sub>0</sub>+n<sub>1</sub>+n<sub>2</sub> = n<sub>1</sub>+2n<sub>2</sub>+1</span>，移项即 <span class="fx">n<sub>0</sub>=n<sub>2</sub>+1</span>。③推④：等比数列求和。④推⑤：由 <span class="fx">2<sup>h−1</sup>−1 &lt; n ≤ 2<sup>h</sup>−1</span> 解出 h。</p>`,
+        lead: '为什么“结点数 = 度之和 + 1”能推出 n₀=n₂+1？',
+        body: `<p>除根外每个结点恰有一条父边，所以边数 = 结点数−1；边数又等于所有结点的度之和，因此结点总数 = 度之和 + 1。</p>
+        <p>二叉树只有度 0、1、2：<span class="fx">n<sub>0</sub>+n<sub>1</sub>+n<sub>2</sub> = n<sub>1</sub>+2n<sub>2</sub>+1</span>，两边消去 n<sub>1</sub>、移项得 <span class="fx">n<sub>0</sub>=n<sub>2</sub>+1</span>。这条是九条计数结论的根；另外两条主线是“每层上限→满 m 叉树总数”和“完全二叉树高度”。</p>`,
         figures: [
           fig('tree-count-formulas.webp', '树与二叉树的九条计数结论：结点数与度数的关系、n₀=n₂+1、每层上限、满 m 叉树、完全二叉树高度与编号。'),
         ],

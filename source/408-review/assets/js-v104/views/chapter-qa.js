@@ -2,7 +2,7 @@ import { SUBJECT_LIST, chapterById, topicById } from '../data/index.js';
 import { REVIEW_CARDS } from '../data/review-cards.js';
 import { pointPrompts } from '../data/chapter-qa-prompts.js';
 import { dialogue } from '../data/chapter-qa-dialogue.js';
-import { extraQa } from '../data/chapter-qa-extra.js?v=3';
+import { extraQa, qaHidden } from '../data/chapter-qa-extra.js?v=30';
 import { cardAnswer } from '../study.js';
 import { escapeHtml } from '../ui.js';
 
@@ -34,6 +34,7 @@ const plain = (html) => String(html || '').replace(/<[^>]+>/g, '').trim();
 export function questionsFor(topic) {
   const questions = [];
   const byKey = new Map();
+  const hidden = new Set(qaHidden[topic.id] || []);
   function add(question, answer, kind) {
     const text = String(question || '').trim();
     if (!text) return;
@@ -52,9 +53,11 @@ export function questionsFor(topic) {
     questions.push(item);
   }
   for (const [question, answer, kind] of dialogue[topic.id] || []) {
+    if (hidden.has(question)) continue;
     add(question, '<p>' + escapeHtml(answer) + '</p>', kind);
   }
   for (const [question, answer, kind] of extraQa[topic.id] || []) {
+    if (hidden.has(question)) continue;
     add(question, '<p>' + escapeHtml(answer) + '</p>', kind);
   }
   for (const point of topic.points) {
@@ -67,10 +70,17 @@ export function questionsFor(topic) {
     add(question, answer, '知识点');
   }
   for (const card of cardsByTopic.get(topic.id) || []) {
+    if (hidden.has(card.question)) continue;
     add(card.question, cardAnswer(card), card.taskType || '自测');
   }
   for (const trap of topic.pitfalls || []) {
-    const question = trap.t.endsWith('？') ? trap.t : '怎样辨析「' + trap.t.replace(/^“|”$/g, '') + '」？';
+    const title = String(trap.t || '');
+    // 只剥掉“整句被引号包住”的外层引号；不能剥掉句末属于术语的右引号。
+    const cleanTitle = title.startsWith('“') && title.endsWith('”')
+      ? title.slice(1, -1)
+      : title;
+    const question = title.endsWith('？') ? title : '怎样辨析「' + cleanTitle + '」？';
+    if (hidden.has(question)) continue;
     add(question, '<p>' + trap.b + '</p>', '易混辨析');
   }
   return questions;

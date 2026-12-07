@@ -7,7 +7,7 @@ import { topicView, hydrateTopicArticle } from './views/topic.js';
 import { renderMath } from './article.js';
 import { glossaryView, filterGlossary } from './views/glossary.js';
 import { onePageView } from './views/one-page.js?v=16';
-import { chapterQaView } from './views/chapter-qa.js?v=3';
+import { chapterQaView } from './views/chapter-qa.js?v=29';
 import { diagramsView } from './views/diagrams.js';
 import { questionsView } from './views/questions.js';
 import { codeView, filterCode } from './views/code.js';
