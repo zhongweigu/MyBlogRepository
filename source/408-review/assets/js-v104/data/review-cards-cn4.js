@@ -119,7 +119,7 @@ export const CN4_CARDS = [
     "taskType": "概念",
     "title": "TCP 服务特点",
     "question": "TCP 提供什么服务？",
-    "answer": "面向连接、点对点、可靠、全双工、面向字节流。",
+    "answer": "TCP 提供面向连接、点对点、可靠、全双工和面向字节流的服务；数据按字节编号，不保留报文边界。",
     "goal": "能准确判读TCP 服务特点。",
     "checkpoints": [
       "说明建立连接、交付保证、收发方向与数据边界"

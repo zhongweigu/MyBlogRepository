@@ -1,8 +1,8 @@
-import { DS_QA_EXTRA } from './chapter-qa-extra-ds.js?v=30';
-import { COA_QA_EXTRA } from './chapter-qa-extra-coa.js?v=30';
-import { OS_QA_EXTRA } from './chapter-qa-extra-os.js?v=30';
-import { CN_QA_EXTRA } from './chapter-qa-extra-cn.js?v=30';
-import { CN_QA_EXTRA2 } from './chapter-qa-extra-cn2.js?v=30';
+import { DS_QA_EXTRA } from './chapter-qa-extra-ds.js?v=33';
+import { COA_QA_EXTRA } from './chapter-qa-extra-coa.js?v=33';
+import { OS_QA_EXTRA } from './chapter-qa-extra-os.js?v=33';
+import { CN_QA_EXTRA } from './chapter-qa-extra-cn.js?v=33';
+import { CN_QA_EXTRA2 } from './chapter-qa-extra-cn2.js?v=33';
 
 // 练习题按考点 id 合并；同一考点可分批追加，不覆盖已有题目。
 function mergeQa(...groups) {

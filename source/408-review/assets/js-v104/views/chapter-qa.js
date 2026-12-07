@@ -1,8 +1,8 @@
 import { SUBJECT_LIST, chapterById, topicById } from '../data/index.js';
-import { REVIEW_CARDS } from '../data/review-cards.js';
-import { pointPrompts } from '../data/chapter-qa-prompts.js';
-import { dialogue } from '../data/chapter-qa-dialogue.js';
-import { extraQa, qaHidden } from '../data/chapter-qa-extra.js?v=30';
+import { REVIEW_CARDS } from '../data/review-cards.js?v=33';
+import { pointPrompts } from '../data/chapter-qa-prompts.js?v=33';
+import { dialogue } from '../data/chapter-qa-dialogue.js?v=33';
+import { extraQa, qaHidden } from '../data/chapter-qa-extra.js?v=33';
 import { cardAnswer } from '../study.js';
 import { escapeHtml } from '../ui.js';
 
@@ -79,9 +79,23 @@ export function questionsFor(topic) {
     const cleanTitle = title.startsWith('“') && title.endsWith('”')
       ? title.slice(1, -1)
       : title;
-    const question = title.endsWith('？') ? title : '怎样辨析「' + cleanTitle + '」？';
-    if (hidden.has(question)) continue;
-    add(question, '<p>' + trap.b + '</p>', '易混辨析');
+    // 把“辨析标题”展开成完整判断句：先明确要判断的说法，再问为什么不准确。
+    // qaHidden 里仍保留旧题面，因此同时检查旧题面，避免已隐藏的重复项重新出现。
+    const label = cleanTitle.replace(/[“”]/g, '');
+    // 有些标题是“A 与 B”这类比较项，不是一句错误判断；用“关于……”提问，避免出现“A 与 B 是常见错误”的病句。
+    const isComparison = (/与|和/.test(label)
+      && !/[是把当看算用只直接一定都就等=<>≤≥忽略混错漏可以有关无关相加无法]/.test(label)
+      && !label.includes('参与'))
+      || /(判断|关系|区别|比较|用法|计算|选择|理解|区分)$/.test(label);
+    const question = isComparison
+      ? '关于“' + label + '”，常见的错误理解是什么？请说明正确结论。'
+      : '“' + label + '”是常见错误。它具体错在哪里？请说明正确结论。';
+    const legacyQuestion = '怎样辨析「' + cleanTitle + '」？';
+    if (hidden.has(question) || hidden.has(legacyQuestion)) continue;
+    const answer = isComparison
+      ? '<p>关于“' + escapeHtml(label) + '”，正确的理解是：' + trap.b + '</p>'
+      : '<p>“' + escapeHtml(label) + '”是常见错误。正确的理解是：' + trap.b + '</p>';
+    add(question, answer, '易混辨析');
   }
   return questions;
 }
