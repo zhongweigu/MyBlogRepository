@@ -4,6 +4,7 @@ import { LETTERS } from "../data/letters.js";
 import { EXAMS } from "../data/exams.js";
 import { CARDS } from "../data/cards.js";
 import { DICTATION_ITEMS } from "../data/dictation.js";
+import { units as RECITATION_UNITS } from "../data/recitation.js";
 import { footer, pageHead, escapeHtml } from "../ui.js";
 
 const COVERAGE = [
@@ -18,6 +19,7 @@ const COVERAGE = [
   ["小作文 13 场景与可背模板", "PDF 未涉及，依据大纲扩充", "#/recite?g=letters", "C"],
   ["模板句扩写（323 句）", "以 PDF 例句为骨架仿写", "#/recite", "C"],
   ["默写题库（背诵 + 语料）", "从现有模板与语料自动派生", "#/dictation", "B"],
+  ["卡片背诵题库（中文题 / 英文答案 + 错题库 / 忽略库）", "从模板、应用文、语料自动派生", "#/memory", "B"],
 ];
 
 export function sourcesView() {
@@ -55,7 +57,7 @@ export function sourcesView() {
     <h2 style="font-family:var(--serif);font-size:19px;margin:28px 0 8px">数量</h2>
     <p class="small" style="line-height:2">
       PDF 4 份 / 151 页；语料 ${corpusCount} 条；真题 ${EXAMS.length} 年 × 4 版（页面只展示 5 篇主范文）；
-      小作文 ${LETTERS.length} 类；每日卡 ${CARDS.length} 张；默写题库 ${DICTATION_ITEMS.length} 条；策略 ${STRATEGY.length} 篇。
+      小作文 ${LETTERS.length} 类；每日卡 ${CARDS.length} 张；默写题库 ${DICTATION_ITEMS.length} 条；卡片背诵 ${RECITATION_UNITS.length} 条；策略 ${STRATEGY.length} 篇。
     </p>
 
     <h2 style="font-family:var(--serif);font-size:19px;margin:28px 0 8px">尚未完成</h2>

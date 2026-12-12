@@ -76,6 +76,7 @@ export function dictationView(query = {}) {
     <div class="mode-tabs">
       <a href="#/recite">背诵模板</a>
       <a class="is-active" href="#/dictation">默写自测</a>
+      <a href="#/memory">卡片背诵</a>
     </div>
 
     <div class="quiz-toolbar">

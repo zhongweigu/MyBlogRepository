@@ -419,6 +419,8 @@
 
 **2026-11-24 追加：默写自测。** `#/dictation` 从 `g1-start`～`g4-analysis`、`letter-templates`、`corpus` 自动派生 **708 条**题库；卡片显示中文、英文答案折叠，不检查对错；范围可选六类背诵、应用文、七类语料、选背。入口在背诵页的「默写自测」标签与今日链接，主导航仍保持 5 项。
 
+**2026-12-07 追加：卡片背诵。** `#/memory` 从同一套模板、应用文、语料派生 **708 条**卡片：中文是题面、英文是答案（`[[...]]` 继续高亮），沿用政治台的 10 次一组、间隔复习、组末复盘与进度设计。每张卡可「加入错题库」定期回来，也可「忽略这道」不再考察；「已忽略」库可逐条恢复。错题库与忽略库互斥；忽略不增加作答次数，也不计入覆盖率。浏览器存储键 `english.recitation.v1`；入口在背诵页的「卡片背诵」标签与今日链接，主导航仍保持 5 项。
+
 ### 24.1 三条底线
 
 1. **来源可追。** 每段内容都要能回答“这是原文、整理，还是扩充”。页面用 `srcMark()` 渲染 `A / B / C`：A = PDF/官方原文，B = 多知识点重组，C = Agent 扩充。C 不得伪装成 A。
@@ -427,7 +429,7 @@
 
 ### 24.2 目录与数据归属
 
-下表 `data/` 指 `assets/js-v3/data/`，`views/` 指 `assets/js-v3/views/`，`content/` 指 `assets/content/`。
+下表 `data/` 指 `assets/js-v4/data/`，`views/` 指 `assets/js-v4/views/`，`content/` 指 `assets/content/`。
 
 | 要改什么 | 改哪里 | 约束 |
 | --- | --- | --- |
@@ -436,6 +438,7 @@
 | 小作文 13 场景与可背模板 | `data/letters.js`、`data/letter-templates.js` | `letters.js` 保留范文/任务；模板放 `letter-templates.js`（开头/主体/结尾） |
 | 模板聚合与渲染顺序 | `data/recite-groups.js` | 六类分组；描述内容合并图画与图表；不要改分组顺序 |
 | 默写题库（背诵 + 语料） | `data/dictation.js` | 只读派生，不手工抄一份；范围选项由 `DICTATION_SCOPES` 生成 |
+| 卡片背诵题库（中文题 / 英文答） | `data/recitation.js`、`recitation-store.js` | 只读派生；卡片 = 模板 section、应用文段落或语料槽位；进度存 `english.recitation.v1` |
 | 段落功能、图画、图表（旧） | `data/library.js` | A 级归档，不再作为主数据 |
 | 表达、搭配、连接、句型、中式对照 | `data/expressions.js` | 不确定表达标“待核验”，不进核心背诵 |
 | 真题元数据（主题、官方定性、槽位、提醒） | `data/exams.js` | `slots` 为 `[槽位, 英文, 中文, 出处]`；`versions` 顺序固定为满分 / 简化 / 速通标准 / 速通无脑 |
@@ -444,7 +447,7 @@
 | 策略目录 | `data/meta.js` 的 `STRATEGY` | 新增文章先加目录项，再建 `content/<id>.html` |
 | 策略长文 | `assets/content/str-XX.html` | 首段 `.article-lead`，`h2` 分节，来源标记用 `src-mark` |
 | 样式 | `assets/css/english.css` | 不改 `app.css`（408/政治共用） |
-| 路由、渲染、交互 | `assets/js-v3/app.js`、`views/*.js` | 改路由必须同步导航与深链 |
+| 路由、渲染、交互 | `assets/js-v4/app.js`、`views/*.js` | 改路由必须同步导航与深链 |
 | 真题题目图 | `assets/img/exam-<年份>.png` | 只放本地图，不用外链 |
 
 **稳定 ID（不要改名）**：语料 `harmony / prosperity / civilization / dedication / kindness / patriotism / integrity`；小作文 `invite / suggest / thanks / apology / apply / notice / recommend / introduce / complain / inquire / congratulate / decline / minutes`；策略 `str-01…str-04`；真题用年份。改名会断卡片、断深链。
@@ -490,6 +493,7 @@
 - **改小作文**：改 `letters.js` 的范文/任务，改 `letter-templates.js` 的开头/主体/结尾；检查 `#/recite?open=<id>` 深链。
 - **加策略长文**：`meta.js` 加 `str-05` 目录项 → 新建 `content/str-05.html` → 正文首段 `.article-lead`、`h2` 分节 → 构建后目录自动生成。
 - **改默写题库**：内容自动来自 `g1-start`～`g4-analysis`、`letter-templates`、`corpus`；增删原数据后题库自动变化，不另存副本；范围选项在 `data/dictation.js` 的 `DICTATION_SCOPES`。
+- **改卡片背诵**：题库自动来自同一套模板、应用文与语料，改原数据后 `#/memory` 自动变化；卡片按模板 section、应用文段落、语料槽位分组；错题库/忽略库存单元 ID（错题库另存重考到期位置），存储键 `english.recitation.v1`；不要手抄一份题库；新增句追加到 section/槽位末尾，插到中间会顺移后续 ID。
 - **改官方定性**：找到原文 → 引用（标 A）→ 同步 `exams.js` 的 official/officialNote 与 `sources.js` 的未完成清单；两者不能互相矛盾。
 - **修渲染错误**：先看控制台与路由；常见原因是可选字段未判空、`corpus` 的 strategy 写成数组、`exam-texts` 与 `versions` 下标不匹配、图片路径写错。
 
@@ -502,9 +506,9 @@ python -m http.server --directory public
 
 改 `_config`、路由、schema、批量图片才 `npx hexo clean`；日常只 generate。
 
-**必查路由**：`#/today`、`#/recite`、`#/recite?g=letters`、`#/recite?open=invite`、`#/dictation`、`#/dictation?scope=corpus%3Aharmony`、`#/corpus`、`#/exams?year=2024`、`#/strategy/str-01`、`#/sources`。改哪页查哪页，另加一个入口。
+**必查路由**：`#/today`、`#/recite`、`#/recite?g=letters`、`#/recite?open=invite`、`#/dictation`、`#/dictation?scope=corpus%3Aharmony`、`#/memory`、`#/memory/bank`、`#/memory/ignored`、`#/corpus`、`#/exams?year=2024`、`#/strategy/str-01`、`#/sources`。改哪页查哪页，另加一个入口。
 
-**通过标准**：无“页面渲染失败 / 正文读取失败 / 正在铺开复习台 / undefined”；六类模板与 13 类应用文可见；默写卡能换题、答案折叠、范围切换正常；策略长文能 fetch 且图片可见；语料搜索与槽位筛选正常；真题只显示 1 篇主范文、无四版切换；桌面 1440 与移动 520 无横向溢出（headless 的 390 实际视口约 518，截图右侧会被裁，不是布局问题）。
+**通过标准**：无“页面渲染失败 / 正文读取失败 / 正在铺开复习台 / undefined”；六类模板与 13 类应用文可见；默写卡能换题、答案折叠、范围切换正常；卡片背诵能揭晓、自评、加入错题/忽略、组末复盘、刷新恢复；策略长文能 fetch 且图片可见；语料搜索与槽位筛选正常；真题只显示 1 篇主范文、无四版切换；桌面 1440 与移动 520 无横向溢出（headless 的 390 实际视口约 518，截图右侧会被裁，不是布局问题）。
 
 **缓存**：改 JS/CSS 时递增 `assets/js-vN` 或 `english.css?v=...`；只改数据文件通常不用 bump，但线上强缓存时也要改查询参数。
 
@@ -526,6 +530,7 @@ python -m http.server --directory public
 - 小作文 13 类是扩充（C），尚未按 2010–2026 英语一 A 节真题逐年对齐“年份—场景—任务点”。
 - 2020–2022 官方《试题分析》未收录；2026 官方《考试分析》未出版。这四年只有题目与作者审题，`sources` 页已注明。
 - 真题页只展示 2021 / 2023 / 2024 / 2025 / 2026 五篇代表；2020 / 2022 数据仍保留在 `exam-texts.js`，未展示。
+- 卡片背诵 708 条为只读派生，随模板/应用文/语料变化；进度、错题库与忽略库存当前浏览器（`english.recitation.v1`），设备间不互通。
 - 《模版使用说明》第 16–29 页为官方文件截图，摘录可能存在识读误差；关键引用已用上下文校对。
 - 语料库第 10–13 页为分栏排版，文本层顺序错位，已按语义复原；若有出入以原 PDF 为准。
 - 以上在 `views/sources.js` 的“尚未完成 / 需要人工确认”中同步维护。

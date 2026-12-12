@@ -74,6 +74,7 @@ export function reciteView(query = {}) {
     <div class="mode-tabs">
       <a class="is-active" href="#/recite">背诵模板</a>
       <a href="#/dictation">默写自测</a>
+      <a href="#/memory">卡片背诵</a>
     </div>
 
     <nav class="recite-index" aria-label="背诵分组">

@@ -1,5 +1,7 @@
 import { todayView } from "./views/today.js";
 import { reciteView } from "./views/recite.js";
+import { recitationAction, recitationView } from "./views/recitation.js";
+import { storageKey as recitationKey } from "./recitation-store.js";
 import { dictationView, initDictation } from "./views/dictation.js";
 import { corpusView, filterCorpus } from "./views/corpus.js";
 import { examsView } from "./views/exams.js";
@@ -75,6 +77,11 @@ function render({ scroll = true } = {}) {
       html = dictationView(route.query);
       nav = "recite";
       title = "默写";
+    } else if (name === "memory") {
+      const bank = parts[1] === "bank" ? "pinned" : parts[1] === "ignored" ? "ignored" : false;
+      html = recitationView(bank);
+      nav = "recite";
+      title = bank === "ignored" ? "已忽略" : bank === "pinned" ? "错题库" : "卡片背诵";
     } else if (name === "corpus") {
       html = corpusView(route.query);
       nav = "corpus";
@@ -179,6 +186,11 @@ function handleAction(actionEl, e) {
 }
 
 document.addEventListener("click", (e) => {
+  const memoryButton = e.target.closest("[data-memory]");
+  if (memoryButton) {
+    recitationAction(memoryButton, () => render({ scroll: false }));
+    return;
+  }
   const actionEl = e.target.closest("[data-action]");
   if (actionEl) {
     handleAction(actionEl, e);
@@ -201,6 +213,9 @@ document.addEventListener("change", (e) => {
 });
 
 window.addEventListener("hashchange", () => render());
+window.addEventListener("storage", (e) => {
+  if (e.key === recitationKey && parseHash().parts[0] === "memory") render({ scroll: false });
+});
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && isOverlayOpen()) closeOverlay();
 });
