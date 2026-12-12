@@ -7,6 +7,7 @@ import { RECITE_GROUPS } from "./recite-groups.js";
 import { LETTER_TPL } from "./letter-templates.js";
 import { LETTERS } from "./letters.js";
 import { CORPUS, EXTRA_CORPUS } from "./corpus.js";
+import { UNIVERSAL_GROUPS } from "./universal.js";
 
 const SLOT_NAME = {
   behavior: "个人行为",
@@ -47,6 +48,7 @@ for (const group of RECITE_GROUPS) {
       list.push({
         id: `${id}:${i}`,
         card: id,
+        scope: `tpl:${group.id}`,
         question: item.zh || "",
         answer: item.en || "",
         note: item.use || "",
@@ -70,6 +72,7 @@ for (const letter of LETTERS) {
       list.push({
         id: `${id}:${i}`,
         card: id,
+        scope: "letters",
         question: item.zh || "",
         answer: item.en || "",
         note: item.use || letter.use || "",
@@ -92,6 +95,7 @@ for (const value of CORPUS) {
         bucket.push({
           id: `${id}:${i}`,
           card: id,
+          scope: `corpus:${value.id}`,
           question: entry.zh || "",
           answer: entry.en || "",
           note: value.themes || "",
@@ -102,6 +106,7 @@ for (const value of CORPUS) {
           bucket.push({
             id: `${id}:${i}:sub${j}`,
             card: id,
+            scope: `corpus:${value.id}`,
             question: zh || "",
             answer: en || "",
             note: entry.zh || "",
@@ -113,6 +118,7 @@ for (const value of CORPUS) {
         bucket.push({
           id: `${id}:${i}`,
           card: id,
+          scope: `corpus:${value.id}`,
           question: entry[1] || "",
           answer: entry[0] || "",
           note: value.themes || "",
@@ -132,6 +138,7 @@ for (const value of CORPUS) {
     list.push({
       id: `${id}:${i}`,
       card: id,
+      scope: "corpus:extra",
       question: zh || "",
       answer: en || "",
       note: "原 PDF 末尾单列",
@@ -141,7 +148,86 @@ for (const value of CORPUS) {
   });
 }
 
+// 五、通用模板：议论文、主题句、表达、论述、图表、图画、书信
+for (const group of UNIVERSAL_GROUPS) {
+  for (const section of group.sections) {
+    const id = `uni:${group.id}:${section.id}`;
+    const list = card(id, `${group.no}、${group.name} · ${section.name}`);
+    section.items.forEach((item, i) => {
+      list.push({
+        id: `${id}:${i}`,
+        card: id,
+        scope: `uni:${group.id}`,
+        question: item.zh || "",
+        answer: item.en || "",
+        note: item.use || "",
+        noteLabel: "用在哪",
+        source: item.src || "C",
+      });
+    });
+  }
+}
+
 export const cardOrder = [...cards.keys()];
 export const units = cardOrder.flatMap((id) => cards.get(id));
 export const unitById = new Map(units.map((unit) => [unit.id, unit]));
 export const cardName = (id) => cardNames.get(id) || id;
+
+export const DEFAULT_SCOPE = "all";
+
+const scopeUnits = (scope) => units.filter((unit) => unit.scope === scope);
+
+export const SCOPES = [
+  { value: "all", label: `全部（${units.length} 条）` },
+  {
+    label: "通用模板",
+    options: UNIVERSAL_GROUPS.map((group) => ({
+      value: `uni:${group.id}`,
+      label: `${group.no}、${group.name}（${scopeUnits(`uni:${group.id}`).length} 条）`,
+    })),
+  },
+  {
+    label: "背诵 · 六类",
+    options: RECITE_GROUPS.map((group) => ({
+      value: `tpl:${group.id}`,
+      label: `${group.no}、${group.name}（${scopeUnits(`tpl:${group.id}`).length} 条）`,
+    })),
+  },
+  { value: "letters", label: `应用文（${LETTERS.length} 类，${scopeUnits("letters").length} 条）` },
+  {
+    label: "语料 · 七类",
+    options: CORPUS.map((value) => ({
+      value: `corpus:${value.id}`,
+      label: `语料 · ${value.name}（${scopeUnits(`corpus:${value.id}`).length} 条）`,
+    })),
+  },
+  { value: "corpus:extra", label: `语料 · 选背（${scopeUnits("corpus:extra").length} 条）` },
+];
+
+const VALID_SCOPES = new Set([
+  "all",
+  "letters",
+  "corpus:extra",
+  ...UNIVERSAL_GROUPS.map((group) => `uni:${group.id}`),
+  ...RECITE_GROUPS.map((group) => `tpl:${group.id}`),
+  ...CORPUS.map((value) => `corpus:${value.id}`),
+]);
+
+export function normalizeScope(scope) {
+  return VALID_SCOPES.has(scope) ? scope : DEFAULT_SCOPE;
+}
+
+export function unitsForScope(scope) {
+  const value = normalizeScope(scope);
+  return value === "all" ? units.slice() : units.filter((unit) => unit.scope === value);
+}
+
+export function scopeLabel(scope) {
+  const value = normalizeScope(scope);
+  for (const group of SCOPES) {
+    if (group.value === value) return group.label;
+    const hit = (group.options || []).find((option) => option.value === value);
+    if (hit) return hit.label;
+  }
+  return "全部";
+}

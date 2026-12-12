@@ -67,7 +67,8 @@
 /* ---------- 背诵 / 默写切换 ---------- */
 .mode-tabs {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
   margin: 0 0 20px;
   border-bottom: 1px solid var(--line-soft);
 }
@@ -365,6 +366,13 @@ mark.hl-strong {
   border-bottom: 2px solid var(--indigo);
   padding: 0 1px;
 }
+/* 【可替换项】用虚线下划线，和黄色重点高亮区分 */
+.slot {
+  color: var(--ink-2);
+  border-bottom: 1px dashed var(--line);
+  padding: 0 1px;
+}
+[data-theme="dark"] .slot { border-bottom-color: var(--line); }
 
 /* ---------- 应用文 ---------- */
 .letter-card {
@@ -550,6 +558,29 @@ mark.hl-strong {
 .memory-progress { font-size: 13px; color: var(--ink-2); margin-bottom: 18px; }
 .memory-progress > div { flex-wrap: wrap; gap: 4px 12px; }
 .memory-progress progress { display: block; width: 100%; height: 7px; margin-top: 10px; accent-color: var(--indigo); }
+.memory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 6px;
+  padding: 9px 0 10px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.memory-toolbar label { display: flex; align-items: center; gap: 6px; }
+.memory-toolbar select {
+  max-width: 300px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+.memory-scope-note { margin: 7px 0 16px; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
 .memory-card {
   padding: clamp(18px, 4vw, 38px);
   border: 1px solid var(--line);
@@ -639,6 +670,100 @@ mark.hl-strong {
 .memory-row-actions { flex: none; display: flex; gap: 4px; }
 .memory-row-actions .memory-pin { font-size: 12px; }
 
+/* ---------- 通用模板 ---------- */
+.view-universal { max-width: 900px; }
+.uni-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.uni-tabs a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.uni-tabs a b { font-family: var(--mono); font-size: 10px; color: var(--indigo); }
+.uni-tabs a small { font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); }
+.uni-tabs a:hover { border-color: var(--line); }
+.uni-tabs a.is-active { border-color: var(--indigo); background: var(--indigo); color: #fff; }
+.uni-tabs a.is-active b, .uni-tabs a.is-active small { color: #fff; opacity: 0.8; }
+.uni-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: start;
+  padding: 6px 0 16px;
+  border-bottom: 2px solid var(--ink);
+}
+.uni-summary .eyebrow { margin: 0 0 4px; font-size: 10px; letter-spacing: 0.14em; color: var(--ink-3); }
+.uni-summary h2 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(22px, 3vw, 28px); }
+.uni-summary p:not(.eyebrow) { margin: 0; max-width: 56em; font-size: 12px; line-height: 1.8; color: var(--ink-2); }
+.uni-summary-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.uni-total { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.uni-legend { margin: 12px 0 0; font-size: 11.5px; line-height: 1.8; color: var(--ink-3); }
+.uni-section-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+}
+.uni-section-index a {
+  padding: 2px 7px;
+  border: 1px solid var(--line-soft);
+  color: var(--ink-3);
+}
+.uni-section-index a:hover { border-color: var(--indigo); color: var(--indigo-deep); }
+.uni-section {
+  margin-top: 20px;
+  padding: 14px 16px 6px;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  scroll-margin-top: 80px;
+}
+.uni-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.uni-section-head h3 { margin: 0; font-family: var(--serif); font-size: 17px; }
+.uni-count { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.uni-hint { margin: 7px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+.uni-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.uni-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.uni-row:last-child { border-bottom: 0; }
+.uni-num { font-family: var(--mono); font-size: 10px; line-height: 2.05; color: var(--ink-3); text-align: right; }
+.uni-en {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 17.5px;
+  line-height: 1.75;
+  color: var(--en-ink);
+  overflow-wrap: anywhere;
+}
+.uni-zh { margin: 3px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+.uni-use { margin-left: 8px; font-size: 10.5px; color: var(--ink-3); opacity: 0.85; }
+.uni-reuse { margin-top: 30px; padding: 16px 18px; border: 1px dashed var(--line); }
+.uni-reuse h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 16px; }
+.uni-reuse p { margin: 0 0 8px; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+.uni-reuse-links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
+
 @media (max-width: 860px) {
   .view { padding: 22px 16px 80px; }
   .exam-head { grid-template-columns: 1fr; }
@@ -659,6 +784,14 @@ mark.hl-strong {
   .memory-answer-en { font-size: 19px; }
   .memory-list li { display: block; }
   .memory-row-actions { justify-content: flex-end; margin-top: 2px; }
+  .memory-toolbar { align-items: stretch; }
+  .memory-toolbar label { width: 100%; justify-content: space-between; }
+  .memory-toolbar select { flex: 1; max-width: none; }
+  .uni-summary { grid-template-columns: 1fr; gap: 10px; }
+  .uni-summary-side { flex-direction: row; align-items: center; justify-content: space-between; }
+  .uni-section { padding: 12px 12px 4px; }
+  .uni-en { font-size: 17px; }
+  .uni-tabs a { flex: 1 1 45%; justify-content: space-between; }
 }
 
 @media (max-width: 560px) {
@@ -667,6 +800,9 @@ mark.hl-strong {
   .memory-foot { justify-content: space-between; }
   .memory-row-answer .memory-answer-en { font-size: 17px; }
   .memory-meta-card { display: none; }
+  .uni-en { font-size: 16.5px; }
+  .uni-row { grid-template-columns: 20px minmax(0, 1fr); }
+  .uni-reuse { padding: 12px; }
 }
 
 @media print {

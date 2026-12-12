@@ -1,14 +1,30 @@
 // 卡片背诵状态：与政治复习台共用同一套作答、间隔与分组规则。
-// 额外维护 ignored（忽略库）：被忽略的单元不再进入新题/复习队列，也不计入覆盖率。
-import { units, unitById } from "./data/recitation.js";
+// 额外维护 ignored（忽略库）与 scope/size（本轮范围、本组题数）。
+import { unitById, unitsForScope, normalizeScope } from "./data/recitation.js";
 
 export { unitById };
 export const storageKey = "english.recitation.v1";
-export const groupSize = 10;
+export const GROUP_SIZES = [10, 20, 30];
+export const DEFAULT_GROUP_SIZE = 10;
+export const DEFAULT_SCOPE = "all";
 
 const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const choose = (items) => items[randomInt(0, items.length - 1)];
-const empty = () => ({ count: 0, records: {}, pinned: {}, ignored: {}, group: [], current: null });
+const empty = () => ({
+  count: 0,
+  records: {},
+  pinned: {},
+  ignored: {},
+  group: [],
+  current: null,
+  scope: DEFAULT_SCOPE,
+  size: DEFAULT_GROUP_SIZE,
+});
+
+export const sizeOf = (state) => {
+  const value = Number(state.size);
+  return GROUP_SIZES.includes(value) ? value : DEFAULT_GROUP_SIZE;
+};
 
 let memory = empty();
 let localOnly = false;
@@ -26,6 +42,8 @@ export function readSession() {
           pinned: parsed.pinned || {},
           ignored: parsed.ignored || {},
           group: Array.isArray(parsed.group) ? parsed.group : [],
+          scope: normalizeScope(parsed.scope),
+          size: sizeOf(parsed),
         };
         // 题库删改后，旧记录里的陌生 ID 不应让页面崩溃。
         for (const field of ["records", "pinned", "ignored"]) {
@@ -59,11 +77,23 @@ export function saveSession(state) {
 
 export const temporarySession = () => localOnly;
 
+export function applyScope(state, scope, size) {
+  const nextScope = normalizeScope(scope);
+  const nextSize = GROUP_SIZES.includes(Number(size)) ? Number(size) : DEFAULT_GROUP_SIZE;
+  if (state.scope === nextScope && state.size === nextSize) return false;
+  state.scope = nextScope;
+  state.size = nextSize;
+  state.current = null;
+  state.group = [];
+  return true;
+}
+
 const active = (state, unit) => !Object.hasOwn(state.ignored, unit.id);
 
 function selectUnit(state) {
-  const fresh = units.filter((unit) => active(state, unit) && !state.records[unit.id]);
-  const reviewed = units.filter((unit) => active(state, unit) && state.records[unit.id]);
+  const pool = unitsForScope(state.scope);
+  const fresh = pool.filter((unit) => active(state, unit) && !state.records[unit.id]);
+  const reviewed = pool.filter((unit) => active(state, unit) && state.records[unit.id]);
   if (!fresh.length && !reviewed.length) return null;
 
   const deadline = (unit) => Math.min(state.records[unit.id].due, state.pinned[unit.id] ?? Infinity);
@@ -80,15 +110,16 @@ function selectUnit(state) {
   // 手动错题、待巩固题、普通逾期题轮流获得机会。
   const pinned = due.filter((unit) => state.pinned[unit.id] <= state.count);
   const weak = due.filter((unit) => !state.records[unit.id].streak);
-  let pool = due.length ? due : reviewed;
-  if (pinned.length && state.count % 3 === 1) pool = pinned;
-  else if (weak.length && state.count % 3 !== 0) pool = weak;
-  const firstDue = Math.min(...pool.map(deadline));
-  return choose(pool.filter((unit) => deadline(unit) === firstDue));
+  let poolDue = due.length ? due : reviewed;
+  if (pinned.length && state.count % 3 === 1) poolDue = pinned;
+  else if (weak.length && state.count % 3 !== 0) poolDue = weak;
+  const firstDue = Math.min(...poolDue.map(deadline));
+  return choose(poolDue.filter((unit) => deadline(unit) === firstDue));
 }
 
 export function startQuestion(state) {
-  if (state.current || state.group.length === groupSize) return false;
+  const size = sizeOf(state);
+  if (state.current || state.group.length === size) return false;
   const unit = selectUnit(state);
   if (!unit) return false;
   state.current = { id: unit.id, result: null, review: !!state.records[unit.id] };
@@ -143,11 +174,12 @@ export function toggleIgnore(state, id) {
   delete state.pinned[id];
 
   // 忽略当前题：未揭晓的不计作答；已揭晓的保留本次结果并进入本组复盘。
+  const size = sizeOf(state);
   if (state.current?.id === id) {
-    if (state.current.result && state.group.length < groupSize) {
+    if (state.current.result && state.group.length < size) {
       state.group.push({ id, result: state.current.result, ignored: true });
     }
     state.current = null;
-    if (state.group.length < groupSize) startQuestion(state);
+    if (state.group.length < size) startQuestion(state);
   }
 }

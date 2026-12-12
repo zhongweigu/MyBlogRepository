@@ -1,6 +1,6 @@
-import { units, unitById, cardOrder, cardName } from "../data/recitation.js";
+import { units, unitById, cardOrder, cardName, SCOPES, unitsForScope } from "../data/recitation.js";
 import {
-  groupSize, storageKey, readSession, saveSession, temporarySession,
+  GROUP_SIZES, sizeOf, applyScope, storageKey, readSession, saveSession, temporarySession,
   startQuestion, reveal, correctResult, advance, togglePin, toggleIgnore,
 } from "../recitation-store.js";
 import { escapeHtml, renderEn, srcMark } from "../ui.js";
@@ -11,7 +11,6 @@ for (const unit of units) {
   cards.get(unit.card).push(unit);
 }
 const order = new Map(units.map((unit, i) => [unit.id, i]));
-const cardIndex = new Map(cardOrder.map((id, i) => [id, i + 1]));
 
 const resultName = (value) => (value === "known" ? "熟悉" : "待巩固");
 const button = (action, label, primary = false) =>
@@ -37,18 +36,49 @@ function ignoreButton(state, id) {
   return `<button type="button" class="memory-pin" data-memory="ignore" data-unit="${id}" aria-pressed="${ignored}">${ignored ? "取消忽略" : "忽略这道"}</button>`;
 }
 
+function scopeSelect(state) {
+  return `<select id="memory-scope" aria-label="选择背诵范围">
+    ${SCOPES.map((group) => {
+      if (group.options) {
+        return `<optgroup label="${escapeHtml(group.label)}">
+          ${group.options.map((option) => `<option value="${escapeHtml(option.value)}"${option.value === state.scope ? " selected" : ""}>${escapeHtml(option.label)}</option>`).join("")}
+        </optgroup>`;
+      }
+      return `<option value="${escapeHtml(group.value)}"${group.value === state.scope ? " selected" : ""}>${escapeHtml(group.label)}</option>`;
+    }).join("")}
+  </select>`;
+}
+
+function sizeSelect(state) {
+  return `<select id="memory-size" aria-label="选择本组题数">
+    ${GROUP_SIZES.map((size) => `<option value="${size}"${size === sizeOf(state) ? " selected" : ""}>${size} 题</option>`).join("")}
+  </select>`;
+}
+
+function toolbar(state) {
+  const active = unitsForScope(state.scope).filter((unit) => !Object.hasOwn(state.ignored, unit.id));
+  return `<div class="memory-toolbar">
+    <label>范围 ${scopeSelect(state)}</label>
+    <label>本组 ${sizeSelect(state)}</label>
+    <span class="small muted">范围内 ${active.length} 条可背</span>
+  </div>
+  <p class="memory-scope-note">切换范围或题数会重开本组；已学记录、错题库与忽略库保留。</p>`;
+}
+
 function progress(state) {
-  const active = units.filter((unit) => !Object.hasOwn(state.ignored, unit.id));
+  const scoped = unitsForScope(state.scope);
+  const active = scoped.filter((unit) => !Object.hasOwn(state.ignored, unit.id));
   const seen = active.filter((unit) => state.records[unit.id]).length;
-  const ignored = units.length - active.length;
+  const ignored = scoped.length - active.length;
   const next = active.find((unit) => !state.records[unit.id]);
-  let cursor = active.length ? "全部卡片已练过" : "全部卡片已忽略";
+  let cursor = active.length ? "全部卡片已练过" : "范围内卡片已忽略";
   if (next) {
+    const scopedCards = cardOrder.filter((id) => scoped.some((unit) => unit.card === id));
     const group = (cards.get(next.card) || []).filter((unit) => !Object.hasOwn(state.ignored, unit.id));
     const done = group.filter((unit) => state.records[unit.id]).length;
-    cursor = `${cardName(next.card)} · 来源 ${String(cardIndex.get(next.card)).padStart(3, "0")}/${cardOrder.length} · 本组已练 ${done}/${group.length}`;
+    cursor = `${cardName(next.card)} · 来源 ${String(scopedCards.indexOf(next.card) + 1).padStart(3, "0")}/${scopedCards.length} · 本组已练 ${done}/${group.length}`;
   }
-  const coverage = active.length ? `已练 ${seen} / ${active.length} 条` : "暂无可背卡片";
+  const coverage = active.length ? `已练 ${seen} / ${active.length} 条` : "范围内暂无可背卡片";
   return `<div class="memory-progress"><div><strong>${escapeHtml(cursor)}</strong>
     <span>${coverage}${ignored ? ` · 已忽略 ${ignored}` : ""}</span></div>
     <progress value="${seen}" max="${Math.max(1, active.length)}" aria-label="整体覆盖"></progress></div>`;
@@ -57,9 +87,10 @@ function progress(state) {
 function practice(state) {
   const { id, result, review } = state.current;
   const unit = unitById.get(id);
+  const size = sizeOf(state);
   const pos = state.group.length + 1;
   return `<article class="memory-card yz-body">
-    <header class="memory-meta"><span>本组 ${pos} / ${groupSize}</span><span>${review ? "复习" : "新题"}<span class="memory-meta-card"> · ${escapeHtml(cardName(unit.card))}</span></span></header>
+    <header class="memory-meta"><span>本组 ${pos} / ${size}</span><span>${review ? "复习" : "新题"}<span class="memory-meta-card"> · ${escapeHtml(cardName(unit.card))}</span></span></header>
     <p class="memory-instruction">看中文，背英文</p>
     <h2 tabindex="-1" class="memory-question">${escapeHtml(unit.question)}</h2>
     ${result ? `<div class="memory-answer" tabindex="-1">
@@ -69,7 +100,7 @@ function practice(state) {
       <p class="memory-source">来源 ${srcMark(unit.source)} · ${escapeHtml(cardName(unit.card))}</p>
     </div>` : '<button class="memory-blank" type="button" data-memory="weak" aria-label="显示英文答案并记为待巩固">点击查看英文答案</button>'}
     <div class="memory-actions">${result
-      ? (result === "known" ? button("correct", "记错了") : "") + button("next", pos === groupSize ? "查看本组" : "下一条", true)
+      ? (result === "known" ? button("correct", "记错了") : "") + button("next", pos === size ? "查看本组" : "下一条", true)
       : button("weak", "不知道") + button("known", "已掌握", true)}</div>
     <footer class="memory-foot">${pinButton(state, id)}${ignoreButton(state, id)}</footer>
   </article>`;
@@ -107,18 +138,21 @@ function bankBody(state, bank, pins, ignored) {
   </section>`;
 }
 
-export function recitationView(bank = false) {
+export function recitationView(bank = false, query = {}) {
   const state = readSession();
+  const scopeChanged = applyScope(state, query.scope || state.scope, query.size || state.size);
   const pins = pinnedIds(state);
   const ignored = ignoredIds(state);
-  const activeCount = units.length - ignored.length;
+  const scoped = unitsForScope(state.scope);
+  const activeCount = scoped.filter((unit) => !Object.hasOwn(state.ignored, unit.id)).length;
+  const size = sizeOf(state);
 
-  if (!bank && !state.current && state.group.length < groupSize && activeCount) {
-    startQuestion(state);
-    saveSession(state);
-  }
+  const started = !bank && !state.current && state.group.length < size && activeCount
+    ? startQuestion(state)
+    : false;
+  if (scopeChanged || started) saveSession(state);
 
-  const summary = !state.current && state.group.length === groupSize;
+  const summary = !state.current && state.group.length === size;
   const isBank = bank === "pinned" || bank === "ignored";
   let content;
   if (isBank) {
@@ -126,12 +160,12 @@ export function recitationView(bank = false) {
   } else if (summary) {
     const known = state.group.filter((item) => item.result === "known").length;
     content = `<section class="memory-card yz-body"><h2 tabindex="-1">本组复盘</h2>
-      <p>本组 10 次作答 · 熟悉 ${known} 次。按发生顺序列出，点题目核对答案；展开不计分。</p>
+      <p>本组 ${size} 次作答 · 熟悉 ${known} 次。按发生顺序列出，点题目核对答案；展开不计分。</p>
       <ol class="memory-list">${state.group.map((item, i) => itemRow(state, item, i, false)).join("")}</ol>
       <div class="memory-actions">${button("group", "开始下一组", true)}</div></section>`;
   } else if (!state.current) {
-    content = `<section class="memory-card yz-body"><h2 tabindex="-1">暂无可背的卡片</h2>
-      <p>所有卡片都已移入忽略库。需要时到「已忽略」里恢复，恢复后接着原来的记录继续。</p>
+    content = `<section class="memory-card yz-body"><h2 tabindex="-1">范围内暂无可背卡片</h2>
+      <p>当前范围可能已全部移入忽略库。可以到「已忽略」恢复，或在上方切换范围。</p>
       <div class="memory-actions"><a class="btn" href="#/memory/ignored">打开已忽略</a></div></section>`;
   } else {
     content = practice(state);
@@ -145,15 +179,17 @@ export function recitationView(bank = false) {
     : `<a class="btn" href="#/memory/bank">错题库 · ${pins.length}</a><a class="btn" href="#/memory/ignored">已忽略 · ${ignored.length}</a>`;
 
   const token = [state.count, state.group.length, state.current?.id, state.current?.result,
-    Object.keys(state.pinned).length, Object.keys(state.ignored).length, bank || ""].join("/");
+    Object.keys(state.pinned).length, Object.keys(state.ignored).length, state.scope, size, bank || ""].join("/");
 
   return `<section class="view memory-view" data-session="${token}" data-bank="${bank || ""}">
     <header class="memory-head"><h1>${title}</h1><div class="memory-head-links">${headLinks}</div></header>
     <div class="mode-tabs">
       <a href="#/recite">背诵模板</a>
+      <a href="#/universal">通用模板</a>
       <a href="#/dictation">默写自测</a>
       <a class="is-active" href="#/memory">卡片背诵</a>
     </div>
+    ${isBank ? "" : toolbar(state)}
     ${progress(state)}${content}
     ${temporarySession() ? '<p role="status" class="small muted">浏览器存储不可用，本次进度仅在当前页面保留。</p>' : ""}
   </section>`;
@@ -169,12 +205,12 @@ export async function recitationAction(el, redraw) {
   const change = () => {
     const state = readSession();
     const token = [state.count, state.group.length, state.current?.id, state.current?.result,
-      Object.keys(state.pinned).length, Object.keys(state.ignored).length, bank].join("/");
+      Object.keys(state.pinned).length, Object.keys(state.ignored).length, state.scope, sizeOf(state), bank].join("/");
     if (root.isConnected && root.dataset.session === token) {
       if (act === "known" || act === "weak") reveal(state, act);
       else if (act === "correct") correctResult(state);
       else if (act === "next") advance(state);
-      else if (act === "group" && !state.current && state.group.length === groupSize) {
+      else if (act === "group" && !state.current && state.group.length === sizeOf(state)) {
         state.group = [];
         startQuestion(state);
       } else if (act === "pin") togglePin(state, unitId);

@@ -1,5 +1,6 @@
 import { todayView } from "./views/today.js";
 import { reciteView } from "./views/recite.js";
+import { universalView } from "./views/universal.js";
 import { recitationAction, recitationView } from "./views/recitation.js";
 import { storageKey as recitationKey } from "./recitation-store.js";
 import { dictationView, initDictation } from "./views/dictation.js";
@@ -77,9 +78,13 @@ function render({ scroll = true } = {}) {
       html = dictationView(route.query);
       nav = "recite";
       title = "默写";
+    } else if (name === "universal") {
+      html = universalView(route.query);
+      nav = "recite";
+      title = "通用模板";
     } else if (name === "memory") {
       const bank = parts[1] === "bank" ? "pinned" : parts[1] === "ignored" ? "ignored" : false;
-      html = recitationView(bank);
+      html = recitationView(bank, route.query);
       nav = "recite";
       title = bank === "ignored" ? "已忽略" : bank === "pinned" ? "错题库" : "卡片背诵";
     } else if (name === "corpus") {
@@ -132,6 +137,7 @@ function afterRender(route) {
   const [name, param] = route.parts;
   if (name === "strategy" && param) hydrateStrategy(param);
   if (name === "dictation") initDictation();
+  if (name === "memory") initMemory();
   if (name === "recite" && route.query.g) {
     const target = document.getElementById(`g-${route.query.g}`);
     if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 60);
@@ -140,6 +146,21 @@ function afterRender(route) {
     const target = document.querySelector(`[data-letter="${route.query.open}"]`);
     if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 60);
   }
+}
+
+function initMemory() {
+  const scope = document.getElementById("memory-scope");
+  const size = document.getElementById("memory-size");
+  if (!scope || !size) return;
+  const go = () => {
+    const params = new URLSearchParams();
+    params.set("scope", scope.value);
+    params.set("size", size.value);
+    location.hash = `#/memory?${params.toString()}`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  scope.addEventListener("change", go);
+  size.addEventListener("change", go);
 }
 
 function handleAction(actionEl, e) {

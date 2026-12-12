@@ -119,9 +119,11 @@ export function footer() {
   </footer>`;
 }
 
-// 把 [[核心搭配]] 渲染成高亮；其余内容先转义。
+// 把 [[核心搭配]] 渲染成高亮，把【可替换项】渲染成虚线下划线；其余内容先转义。
 export function renderEn(str = "") {
-  return escapeHtml(str).replace(/\[\[(.+?)\]\]/g, '<mark class="hl">$1</mark>');
+  return escapeHtml(str)
+    .replace(/\[\[(.+?)\]\]/g, '<mark class="hl">$1</mark>')
+    .replace(/【(.+?)】/g, '<span class="slot">【$1】</span>');
 }
 
 export function pageHead({ eyebrow = "", title = "", desc = "" } = {}) {
