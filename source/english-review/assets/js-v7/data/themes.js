@@ -1,6 +1,7 @@
-// 主题库：一套可切换的模块化作文模板 + 各主题的固定短语。
-// 模板里的【topic】等占位符替换成主题短语；主题短语在页面中高亮，且不随模板切换改变。
-// 所有模板与主题短语均为 C 级仿写/归纳，不冒充真题原文。
+// 主题库：43 个主题、类别、核心短语与题面提示。
+// 主题页现在只使用 data/essay-templates.js 的第二、三段 + data/theme-compose.js 的主题组合。
+// THEME_TEMPLATE_SETS 是历史数据，页面不再使用；不要据此改主题页。
+// 所有主题内容均为 C 级仿写/归纳，不冒充真题原文。
 
 export const THEME_CATEGORIES = [
   { id: "economy", name: "经济与消费", en: "ECONOMY" },

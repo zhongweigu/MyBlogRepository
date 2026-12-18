@@ -1,6 +1,7 @@
 import { todayView } from "./views/today.js";
 import { reciteView } from "./views/recite.js";
 import { universalView } from "./views/universal.js";
+import { essayTemplateView } from "./views/essay-template.js";
 import { themeView, themeAction, initThemeBank } from "./views/themes.js";
 import { recitationAction, recitationView } from "./views/recitation.js";
 import { storageKey as recitationKey } from "./recitation-store.js";
@@ -87,6 +88,10 @@ function render({ scroll = true } = {}) {
       html = themeView(route.query);
       nav = "recite";
       title = "主题库";
+    } else if (name === "templates") {
+      html = essayTemplateView();
+      nav = "recite";
+      title = "作文模板";
     } else if (name === "memory") {
       const bank = parts[1] === "bank" ? "pinned" : parts[1] === "ignored" ? "ignored" : false;
       html = recitationView(bank, route.query);

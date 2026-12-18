@@ -423,7 +423,7 @@
 
 **2026-12-12 追加：通用模板与范围选择。** `#/universal` 新增七类通用骨架（议论文、主题句、万能表达、论述方法、图表、图画、书信），共 **233 句**，全部为 C 级改写；`【】` 标可替换项，`[[...]]` 标高价值搭配，`renderEn()` 同时渲染两种标记。页面按七类切换，带小节索引与「背这一组」入口。卡片背诵题库因此扩到 **941 条**，并新增「范围」与「本组题数」两个选项：范围覆盖七类通用模板、六类背诵、应用文、七类语料与选背；题数可选 10 / 20 / 30，切换时重开本组但保留已学记录、错题库与忽略库。
 
-**2026-12-18 追加：主题库与生活常用名词。** `#/themes` 新增主题库：**43 个主题 / 7 类**，每主题配 8 个固定短语（主题、现象、原因、积极因素、个人、社会、国家、愿景）和 6 个核心短语；两套模板风格（稳健分析型、思辨递进型）各有 8 个模块、每模块 2 种写法，共 **32 个模板变体**。页面左侧主题目录、右侧正文；每个模块可单独切换写法或随机组合，黄色 `[[...]]` 是模板高级搭配，青绿色高亮是主题固定内容，不随模板更换。语料库新增 **14 类 / 112 条生活常用名词**，并进入默写与卡片背诵（新增范围 `corpus:life`）；默写 **820 条**、卡片背诵 **1053 条 / 218 张来源卡**。主题库本身不进入卡片背诵，它是组装工具。
+**2026-12-18 追加：作文模板与主题库改版。** `#/templates` 新增 **52 句**作文模板：图画 8 句（5 描述 + 3 寓意）、图表只选 8 句代表句、第二段开头 4 / 归因 11 / 重要性 8 / 影响 4、第三段总结 4 / 行动 3 / 结尾 2；按第一段、第二段、第三段分组，图表具体描述法不铺开。`#/themes` 的 43 个主题改为只能使用模板页的 **第二、三段**句子，第一段图画/图表留在模板页；主题数据集中到 `data/theme-compose.js`，每主题配置 `specificAction`、原因/影响/总结句、单数主语 `THEME_SUBJECTS`，以及必要的原因名词、国家方向、负面能力、平衡两端。主题页保留换写法/随机组合，但旧的两套模板风格已停用。语料库生活常用名词仍为 14 类 / 112 条，默写 820 条、卡片背诵 1053 条 / 218 张来源卡。
 
 ### 24.1 三条底线
 
@@ -433,7 +433,7 @@
 
 ### 24.2 目录与数据归属
 
-下表 `data/` 指 `assets/js-v6/data/`，`views/` 指 `assets/js-v6/views/`，`content/` 指 `assets/content/`。
+下表 `data/` 指 `assets/js-v7/data/`，`views/` 指 `assets/js-v7/views/`，`content/` 指 `assets/content/`。
 
 | 要改什么 | 改哪里 | 约束 |
 | --- | --- | --- |
@@ -444,7 +444,9 @@
 | 默写题库（背诵 + 语料） | `data/dictation.js` | 只读派生，不手工抄一份；范围选项由 `DICTATION_SCOPES` 生成；生活名词来自 `data/life-corpus.js` |
 | 卡片背诵题库（中文题 / 英文答） | `data/recitation.js`、`recitation-store.js` | 只读派生；卡片 = 模板 section、应用文段落、语料槽位、通用小节或生活场景；进度存 `english.recitation.v1`；范围/题数选择在卡片页 |
 | 通用模板（议论文 / 主题 / 表达 / 论述 / 图表 / 图画 / 书信） | `data/universal.js`、`views/universal.js` | 七类骨架；`【】` 可替换、`[[...]]` 高亮；全部 C 级，不冒充 A；按类切换，不一次铺满 |
-| 主题库（43 主题 × 两套模块化模板） | `data/themes.js`、`views/themes.js` | 一主题八个模块；固定短语只替换占位符并高亮；两套风格各 8 模块 × 2 写法；全部 C 级 |
+| 作文模板（图画 / 图表 / 第二段 / 第三段） | `data/essay-templates.js`、`views/essay-template.js` | 主题库唯一句式来源；共 52 句；图画 8、图表代表句 8、第二段 4+11+8+4、第三段 4+3+2；图表只保留代表句；全部 C 级 |
+| 主题库组合（43 主题，只用作文模板页第二、三段） | `data/theme-compose.js`、`views/themes.js` | 每主题配 `specificAction`、原因/影响/总结句、单数主语 `THEME_SUBJECTS`；必要时加 `causeNoun`、`direction`、`negativeVerb`、`balanceA/B`；中性/负面主题的 importance/actions 用 NEUTRAL 覆盖；第一段在模板页 |
+| 主题库原始主题内容（类别、主题、核心短语、题面提示） | `data/themes.js`、`views/themes.js` | 类别 7、主题 43；每主题 6 个核心短语；旧的 `THEME_TEMPLATE_SETS` 不再被页面使用 |
 | 生活常用名词（14 类） | `data/life-corpus.js`、`views/corpus.js` | 每类 8 个中英成对词；`corpus:life` 范围同时供默写与卡片背诵；C 级扩充 |
 | 段落功能、图画、图表（旧） | `data/library.js` | A 级归档，不再作为主数据 |
 | 表达、搭配、连接、句型、中式对照 | `data/expressions.js` | 不确定表达标“待核验”，不进核心背诵 |
@@ -454,7 +456,7 @@
 | 策略目录 | `data/meta.js` 的 `STRATEGY` | 新增文章先加目录项，再建 `content/<id>.html` |
 | 策略长文 | `assets/content/str-XX.html` | 首段 `.article-lead`，`h2` 分节，来源标记用 `src-mark` |
 | 样式 | `assets/css/english.css` | 不改 `app.css`（408/政治共用） |
-| 路由、渲染、交互 | `assets/js-v6/app.js`、`views/*.js` | 改路由必须同步导航与深链 |
+| 路由、渲染、交互 | `assets/js-v7/app.js`、`views/*.js` | 改路由必须同步导航与深链 |
 | 真题题目图 | `assets/img/exam-<年份>.png` | 只放本地图，不用外链 |
 
 **稳定 ID（不要改名）**：语料 `harmony / prosperity / civilization / dedication / kindness / patriotism / integrity`；小作文 `invite / suggest / thanks / apology / apply / notice / recommend / introduce / complain / inquire / congratulate / decline / minutes`；策略 `str-01…str-04`；真题用年份。改名会断卡片、断深链。
@@ -502,7 +504,8 @@
 - **改默写题库**：内容自动来自 `g1-start`～`g4-analysis`、`letter-templates`、`corpus`、`life-corpus`；增删原数据后题库自动变化，不另存副本；范围选项在 `data/dictation.js` 的 `DICTATION_SCOPES`。
 - **改卡片背诵**：题库自动来自同一套模板、应用文、语料、通用模板与生活名词，改原数据后 `#/memory` 自动变化；卡片按模板 section、应用文段落、语料槽位、通用小节或生活场景分组；错题库/忽略库存单元 ID（错题库另存重考到期位置），存储键 `english.recitation.v1`；范围与题数由 `recitation-store.js` 的 `applyScope` / `GROUP_SIZES` 控制；不要手抄一份题库；新增句追加到 section/槽位末尾，插到中间会顺移后续 ID。
 - **改通用模板**：内容在 `data/universal.js`，七类分组；每句必须有 `en`、`zh`、`use`，`【】` 可替换项、`[[...]]` 重难点搭配；改完检查 `#/universal` 的中英对应、`#/memory?scope=uni:...` 是否自动带入。新写句标 C，不冒充 A。
-- **改主题库**：主题与固定短语在 `data/themes.js`，模板在 `THEME_TEMPLATE_SETS`；一个主题必须给全 8 个短语（topic / phenomenon / reason / positive / individual / society / nation / vision），否则模板拼接会出现空洞；`positive` 用第三人称单数动词短语，`individual`/`society` 用动词原形短语，`nation`/`vision` 用名词短语。改模板时保留 8 个模块与每模块 2 种写法；`【...】` 只引用上述 8 个键。页面切换写法只改模板，不改主题短语；检查 `#/themes?t=<id>&set=analytical|reflective`。
+- **改作文模板**：内容在 `data/essay-templates.js`，页面 `views/essay-template.js`；共 52 句：图画 8、图表 8、第二段 4+11+8+4、第三段 4+3+2。主题库只用第二、三段；改句子 ID 必须同步 `theme-compose.js` 的引用；图表只保留 8 句代表句，具体数据描述法回 `universal.js` / `g3-chart.js`。
+- **改主题库**：主题词、类别、核心短语、题面提示在 `data/themes.js`；组合配置在 `data/theme-compose.js`。每主题必须有 `specificAction`、`THEME_SUBJECTS`、`compose.causes/impact/conclusion`；用到 `cause-4`/`cause-9`/`impact-1`/`conclusion-4` 时补 `causeNoun`/`direction`/`negativeVerb`/`balanceA/B`。中性/负面主题用 `NEUTRAL` 覆盖 importance/actions，不要硬用 “主题词 plays a crucial role / is valued”。页面只用 `essay-templates.js` 第二、三段；检查 `#/themes?t=<id>` 无 `【】` 残留。
 - **改生活名词**：在 `data/life-corpus.js` 对应场景追加 `[en, zh]`；卡片 ID 与数组下标绑定，只在末尾追加；改完检查 `#/corpus`、`#/dictation` 的 `corpus:life` 范围与 `#/memory?scope=corpus%3Alife`。
 - **改官方定性**：找到原文 → 引用（标 A）→ 同步 `exams.js` 的 official/officialNote 与 `sources.js` 的未完成清单；两者不能互相矛盾。
 - **修渲染错误**：先看控制台与路由；常见原因是可选字段未判空、`corpus` 的 strategy 写成数组、`exam-texts` 与 `versions` 下标不匹配、图片路径写错。
@@ -516,9 +519,9 @@ python -m http.server --directory public
 
 改 `_config`、路由、schema、批量图片才 `npx hexo clean`；日常只 generate。
 
-**必查路由**：`#/today`、`#/recite`、`#/recite?g=letters`、`#/recite?open=invite`、`#/universal`、`#/universal?g=chart`、`#/universal?g=letter`、`#/themes`、`#/themes?t=fuel-ev&set=reflective`、`#/dictation`、`#/dictation?scope=corpus%3Aharmony`、`#/dictation?scope=corpus%3Alife`、`#/memory`、`#/memory?scope=uni%3Aargument&size=20`、`#/memory?scope=corpus%3Alife`、`#/memory/bank`、`#/memory/ignored`、`#/corpus`、`#/corpus#corpus-life`、`#/exams?year=2024`、`#/strategy/str-01`、`#/sources`。改哪页查哪页，另加一个入口。
+**必查路由**：`#/today`、`#/recite`、`#/recite?g=letters`、`#/recite?open=invite`、`#/universal`、`#/universal?g=chart`、`#/universal?g=letter`、`#/templates`、`#/themes`、`#/themes?t=fuel-ev`、`#/dictation`、`#/dictation?scope=corpus%3Aharmony`、`#/dictation?scope=corpus%3Alife`、`#/memory`、`#/memory?scope=uni%3Aargument&size=20`、`#/memory?scope=corpus%3Alife`、`#/memory/bank`、`#/memory/ignored`、`#/corpus`、`#/corpus#corpus-life`、`#/exams?year=2024`、`#/strategy/str-01`、`#/sources`。改哪页查哪页，另加一个入口。
 
-**通过标准**：无“页面渲染失败 / 正文读取失败 / 正在铺开复习台 / undefined”；六类模板与 13 类应用文可见；通用模板七类可切换、每个小节有中文与 `【】/[[...]]` 标记；主题库 43 个主题左右切换、8 个模块各有两种写法、切换/随机组合后主题短语不变、核心短语可读；默写卡能换题、答案折叠、范围切换正常；卡片背诵能揭晓、自评、加入错题/忽略、组末复盘、刷新恢复，范围/题数切换后重开本组且进度保留；策略长文能 fetch 且图片可见；语料搜索与槽位筛选正常；真题只显示 1 篇主范文、无四版切换；桌面 1440 与移动 520 无横向溢出（headless 的 390 实际视口约 518，截图右侧会被裁，不是布局问题）。
+**通过标准**：无“页面渲染失败 / 正文读取失败 / 正在铺开复习台 / undefined”；六类模板与 13 类应用文可见；通用模板七类可切换、每个小节有中文与 `【】/[[...]]` 标记；作文模板页 3 段、10 组、52 句（图表 8 句），图画/图表/第二段/第三段齐全；主题库 43 个主题左右切换、每主题 7 个模块（第二、三段）、无 `【】` 残留，切换/随机组合后主题短语不变；默写卡能换题、答案折叠、范围切换正常；卡片背诵能揭晓、自评、加入错题/忽略、组末复盘、刷新恢复，范围/题数切换后重开本组且进度保留；策略长文能 fetch 且图片可见；语料搜索与槽位筛选正常；真题只显示 1 篇主范文、无四版切换；桌面 1440 与移动 520 无横向溢出（headless 的 390 实际视口约 518，截图右侧会被裁，不是布局问题）。
 
 **缓存**：改 JS/CSS 时递增 `assets/js-vN` 或 `english.css?v=...`；只改数据文件通常不用 bump，但线上强缓存时也要改查询参数。
 
@@ -542,7 +545,8 @@ python -m http.server --directory public
 - 真题页只展示 2021 / 2023 / 2024 / 2025 / 2026 五篇代表；2020 / 2022 数据仍保留在 `exam-texts.js`，未展示。
 - 卡片背诵 1053 条为只读派生（708 条原有 + 233 条通用模板 + 112 条生活名词），随模板/应用文/语料/通用模板/生活名词变化；进度、错题库与忽略库存当前浏览器（`english.recitation.v1`），设备间不互通。
 - 通用模板 233 句均为 C 级改写；「主题句库」按 11 个主题各 2 句，仍需按真题主题逐条打磨，不能当作官方范文。
-- 主题库 43 个主题、2 套风格、32 个模板变体和 258 个核心短语均为 C 级仿写；按具体真题材料仍需核对短语是否准确、语气是否合适；主题库不进入卡片背诵。
+- 作文模板 52 句与主题库 43 个主题均为 C 级仿写；主题库只用模板页第二、三段，第一段图画/图表要按具体题目再选句；主题库 258 个核心短语仍需按具体真题核对；主题库不进入卡片背诵。
+- 旧的 `THEME_TEMPLATE_SETS` 两套风格已停用，保留在 `data/themes.js` 仅作历史数据；页面以 `data/essay-templates.js` + `data/theme-compose.js` 为准。
 - 生活常用名词 14 类 / 112 条为 C 级场景扩充；默写 820 条、卡片背诵 1053 条 / 218 张来源卡。
 - 《模版使用说明》第 16–29 页为官方文件截图，摘录可能存在识读误差；关键引用已用上下文校对。
 - 语料库第 10–13 页为分栏排版，文本层顺序错位，已按语义复原；若有出入以原 PDF 为准。

@@ -1081,3 +1081,99 @@ mark.hl-strong {
 @media (max-width: 700px) {
   .corpus-life-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   作文模板页
+   ============================================================ */
+.view-essay-template { max-width: 1060px; }
+.tpl-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.tpl-index a { display: inline-flex; align-items: baseline; gap: 6px; color: var(--ink-2); }
+.tpl-index a b { font-family: var(--mono); font-size: 10px; color: var(--indigo); }
+.tpl-index a:hover { color: var(--ink); }
+.tpl-guide {
+  margin: 0 0 22px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--indigo);
+  background: color-mix(in srgb, var(--indigo-soft) 55%, transparent);
+}
+.tpl-guide p { margin: 4px 0; font-size: 11.5px; line-height: 1.8; color: var(--ink-2); }
+.tpl-guide b { color: var(--ink); }
+.tpl-section { margin-top: 30px; scroll-margin-top: 80px; }
+.tpl-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.tpl-section-head h2 { margin: 0; font-family: var(--serif); font-size: 24px; }
+.tpl-section-head > span:last-child { font-size: 11.5px; color: var(--ink-3); }
+.tpl-section-no { font-family: var(--mono); font-size: 11px; color: var(--indigo); }
+.tpl-group { margin-top: 18px; }
+.tpl-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tpl-group-head h3 { margin: 0; font-family: var(--serif); font-size: 16px; }
+.tpl-group-head span { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.tpl-note { margin: 4px 0 6px; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+.tpl-list { margin: 0; padding: 0; list-style: none; }
+.tpl-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.tpl-row:last-child { border-bottom: 0; }
+.tpl-no { font-family: var(--mono); font-size: 10px; line-height: 2.1; color: var(--ink-3); text-align: right; }
+.tpl-en {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 17.5px;
+  line-height: 1.75;
+  color: var(--en-ink);
+  overflow-wrap: anywhere;
+}
+.tpl-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.tpl-footnote { margin: 28px 0 0; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+
+/* 主题库里的第二、三段标题 */
+.theme-para { margin-top: 20px; }
+.theme-para-head {
+  margin: 0 0 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.theme-set-tabs a { text-decoration: none; }
+.theme-set-tabs a:hover { border-color: var(--indigo); color: var(--ink); }
+
+@media (max-width: 560px) {
+  .tpl-section-head h2 { font-size: 21px; }
+  .tpl-en { font-size: 16.5px; }
+  .tpl-row { grid-template-columns: 20px minmax(0, 1fr); }
+  .tpl-tag { grid-column: 2; justify-self: start; }
+}
+
+@media (max-width: 560px) {
+  .mode-tabs { gap: 4px 12px; }
+  .mode-tabs a { font-size: 12px; }
+}
+
+@media (max-width: 560px) {
+  .mode-tabs { gap: 4px 10px; }
+}

@@ -8,6 +8,7 @@ import { DICTATION_ITEMS } from "../data/dictation.js";
 import { units as RECITATION_UNITS } from "../data/recitation.js";
 import { UNIVERSAL_GROUPS } from "../data/universal.js";
 import { THEMES } from "../data/themes.js";
+import { ESSAY_TEMPLATE_COUNT } from "../data/essay-templates.js";
 import { footer, pageHead, escapeHtml } from "../ui.js";
 
 const COVERAGE = [
@@ -25,7 +26,8 @@ const COVERAGE = [
   ["卡片背诵题库（中文题 / 英文答案 + 错题库 / 忽略库）", "从模板、应用文、语料自动派生", "#/memory", "B"],
   ["通用模板（议论文 / 主题 / 表达 / 论述 / 图表 / 图画 / 书信）", "参考真题套路与现有模板重写", "#/universal", "C"],
   ["生活常用名词（14 类生活场景）", "按生活场景补充的词表", "#/corpus", "C"],
-  ["主题库（43 个主题 × 两套模块化模板）", "按真题常见结构重写，主题短语固定高亮", "#/themes", "C"],
+  ["主题库（43 个主题，使用作文模板页第二、三段）", "主题短语与组合按模板槽位更新", "#/themes", "C"],
+  ["作文模板（图画 / 图表 / 第二段 / 第三段）", "按考研英语一作文常见结构整理，图表选 8 句代表句", "#/templates", "C"],
 ];
 
 export function sourcesView() {
@@ -68,7 +70,7 @@ export function sourcesView() {
     <h2 style="font-family:var(--serif);font-size:19px;margin:28px 0 8px">数量</h2>
     <p class="small" style="line-height:2">
       PDF 4 份 / 151 页；语料 ${corpusCount} 条，生活名词 ${lifeCount} 条；真题 ${EXAMS.length} 年 × 4 版（页面只展示 5 篇主范文）；
-      小作文 ${LETTERS.length} 类；每日卡 ${CARDS.length} 张；默写题库 ${DICTATION_ITEMS.length} 条；通用模板 ${universalCount} 条；主题库 ${THEMES.length} 个主题；卡片背诵 ${RECITATION_UNITS.length} 条；策略 ${STRATEGY.length} 篇。
+      小作文 ${LETTERS.length} 类；每日卡 ${CARDS.length} 张；默写题库 ${DICTATION_ITEMS.length} 条；通用模板 ${universalCount} 条；作文模板 ${ESSAY_TEMPLATE_COUNT} 句；主题库 ${THEMES.length} 个主题；卡片背诵 ${RECITATION_UNITS.length} 条；策略 ${STRATEGY.length} 篇。
     </p>
 
     <h2 style="font-family:var(--serif);font-size:19px;margin:28px 0 8px">尚未完成</h2>
@@ -78,7 +80,7 @@ export function sourcesView() {
       <li>《模版使用说明》第 16–29 页为官方截图，摘录可能有识读误差；关键引用已上下文校对。</li>
       <li>语料库第 10–13 页为分栏排版，文本层错位，已按语义复原；如有出入以原 PDF 为准。</li>
       <li>模板句为仿写扩充（C），英文经过搭配与语域检查，但仍建议以老师/真题范文为准。</li>
-      <li>生活常见名词与主题库均为场景/主题扩充（C），主题库的模板需要按具体真题信息再核对。</li>
+      <li>作文模板与主题库均为 C 级仿写；主题库只用作文模板页第二、三段，第一段需按具体图画/图表选句，图表数据不要照抄占位符。</li>
     </ol>
 
     ${footer()}
