@@ -48,6 +48,7 @@ export function universalView(query = {}) {
     <div class="mode-tabs">
       <a href="#/recite">背诵模板</a>
       <a class="is-active" href="#/universal">通用模板</a>
+      <a href="#/themes">主题库</a>
       <a href="#/dictation">默写自测</a>
       <a href="#/memory">卡片背诵</a>
     </div>
@@ -84,6 +85,7 @@ export function universalView(query = {}) {
         <a href="#/recite?g=link">六、衔接</a>
         <a href="#/recite?g=letters">应用文模板</a>
         <a href="#/corpus">七类语料</a>
+        <a href="#/themes">主题库</a>
         <a href="#/exams">历年真题示例</a>
       </div>
     </div>

@@ -47,6 +47,7 @@ export function todayView() {
     <div class="today-links">
       <a href="#/recite">背诵模板</a>
       <a href="#/universal">通用模板</a>
+      <a href="#/themes">主题库</a>
       <a href="#/dictation">默写自测</a>
       <a href="#/memory">卡片背诵</a>
       <a href="#/recite?g=letters">应用文</a>

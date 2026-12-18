@@ -70,12 +70,13 @@ export function dictationView(query = {}) {
     ${pageHead({
       eyebrow: "DICTATION · 默写",
       title: "看中文，默写英文",
-      desc: "一张卡一条。写不出来就展开答案，不检查对错；点“换一张”继续。范围可以选背诵六类、应用文，或语料的某个主题。",
+      desc: "一张卡一条。写不出来就展开答案，不检查对错；点“换一张”继续。范围可以选背诵六类、应用文、语料某个主题，或生活常用名词。",
     })}
 
     <div class="mode-tabs">
       <a href="#/recite">背诵模板</a>
       <a href="#/universal">通用模板</a>
+      <a href="#/themes">主题库</a>
       <a class="is-active" href="#/dictation">默写自测</a>
       <a href="#/memory">卡片背诵</a>
     </div>

@@ -1,4 +1,5 @@
 import { CORPUS, EXTRA_CORPUS } from "../data/corpus.js";
+import { LIFE_CORPUS } from "../data/life-corpus.js";
 import { escapeHtml, footer, pageHead } from "../ui.js";
 
 const SLOTS = [
@@ -42,7 +43,7 @@ export function corpusView() {
     ${pageHead({
       eyebrow: "CORPUS · 语料",
       title: "主题词定了，来这里取词",
-      desc: "按七类价值观 × 七个槽位排列；英文是主体，下划线处是核心搭配。先记短句，再记长句。",
+      desc: "按七类价值观 × 七个槽位排列；英文是主体，下划线处是核心搭配。先记短句，再记长句。文末另有 14 类生活场景词，写图画/图表时可直接取用。",
     })}
 
     <div class="corpus-toolbar">
@@ -57,6 +58,7 @@ export function corpusView() {
     <nav class="recite-index" aria-label="价值观索引">
       ${CORPUS.map((v) => `<a href="#/corpus?v=${v.id}"><b>${v.no}</b>${v.name}</a>`).join("")}
       <a href="#/corpus?v=extra"><b>+</b>选背</a>
+      <a href="#corpus-life" data-local-anchor><b>+</b>生活名词</a>
     </nav>
 
     ${CORPUS.map((v) => `<section class="corpus-value" id="corpus-${v.id}" data-value="${v.id}">
@@ -77,6 +79,17 @@ export function corpusView() {
       <p class="meta">原 PDF 末尾单列，适合结尾升华或第二段收束用一句。</p>
       <div class="corpus-slot" data-slot="extra">
         ${EXTRA_CORPUS.map(([en, zh]) => row(en, zh)).join("")}
+      </div>
+    </section>
+
+    <section class="corpus-value corpus-life" id="corpus-life" data-value="life">
+      <h2>生活常用名词<span class="en">EVERYDAY LIFE · ${LIFE_CORPUS.length} 类</span></h2>
+      <p class="meta">按生活场景分组。写图画描述、图表举例、建议段时，直接用这些名词替换泛词。</p>
+      <div class="corpus-life-grid">
+        ${LIFE_CORPUS.map((category) => `<div class="corpus-slot" data-slot="life">
+          <h4>${escapeHtml(category.name)}<span class="en">${escapeHtml(category.en)}</span></h4>
+          ${category.items.map(([en, zh]) => row(en, zh)).join("")}
+        </div>`).join("")}
       </div>
     </section>
 

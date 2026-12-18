@@ -1,6 +1,7 @@
 import { todayView } from "./views/today.js";
 import { reciteView } from "./views/recite.js";
 import { universalView } from "./views/universal.js";
+import { themeView, themeAction, initThemeBank } from "./views/themes.js";
 import { recitationAction, recitationView } from "./views/recitation.js";
 import { storageKey as recitationKey } from "./recitation-store.js";
 import { dictationView, initDictation } from "./views/dictation.js";
@@ -82,6 +83,10 @@ function render({ scroll = true } = {}) {
       html = universalView(route.query);
       nav = "recite";
       title = "通用模板";
+    } else if (name === "themes") {
+      html = themeView(route.query);
+      nav = "recite";
+      title = "主题库";
     } else if (name === "memory") {
       const bank = parts[1] === "bank" ? "pinned" : parts[1] === "ignored" ? "ignored" : false;
       html = recitationView(bank, route.query);
@@ -146,6 +151,16 @@ function afterRender(route) {
     const target = document.querySelector(`[data-letter="${route.query.open}"]`);
     if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 60);
   }
+  if (name === "themes") {
+    initThemeBank();
+    if (route.query.t) {
+      const target = document.querySelector(".theme-article");
+      if (target) {
+        const top = target.getBoundingClientRect().top;
+        if (top < 0) setTimeout(() => target.scrollIntoView({ block: "start" }), 60);
+      }
+    }
+  }
 }
 
 function initMemory() {
@@ -207,6 +222,11 @@ function handleAction(actionEl, e) {
 }
 
 document.addEventListener("click", (e) => {
+  const themeButton = e.target.closest("[data-theme-action], [data-theme-variant]");
+  if (themeButton) {
+    themeAction(themeButton);
+    return;
+  }
   const memoryButton = e.target.closest("[data-memory]");
   if (memoryButton) {
     recitationAction(memoryButton, () => render({ scroll: false }));

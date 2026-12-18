@@ -7,6 +7,7 @@ import { RECITE_GROUPS } from "./recite-groups.js";
 import { LETTER_TPL } from "./letter-templates.js";
 import { LETTERS } from "./letters.js";
 import { CORPUS, EXTRA_CORPUS } from "./corpus.js";
+import { LIFE_CORPUS } from "./life-corpus.js";
 import { UNIVERSAL_GROUPS } from "./universal.js";
 
 const SLOT_NAME = {
@@ -168,6 +169,24 @@ for (const group of UNIVERSAL_GROUPS) {
   }
 }
 
+// 六、生活常用名词：一张卡 = 一个生活场景
+for (const category of LIFE_CORPUS) {
+  const id = `corpus:life:${category.id}`;
+  const list = card(id, `语料 · 生活名词 · ${category.name}`);
+  category.items.forEach(([en, zh], i) => {
+    list.push({
+      id: `${id}:${i}`,
+      card: id,
+      scope: "corpus:life",
+      question: zh || "",
+      answer: en || "",
+      note: category.name,
+      noteLabel: "场景",
+      source: "C",
+    });
+  });
+}
+
 export const cardOrder = [...cards.keys()];
 export const units = cardOrder.flatMap((id) => cards.get(id));
 export const unitById = new Map(units.map((unit) => [unit.id, unit]));
@@ -202,12 +221,14 @@ export const SCOPES = [
     })),
   },
   { value: "corpus:extra", label: `语料 · 选背（${scopeUnits("corpus:extra").length} 条）` },
+  { value: "corpus:life", label: `语料 · 生活名词（14 类，${scopeUnits("corpus:life").length} 条）` },
 ];
 
 const VALID_SCOPES = new Set([
   "all",
   "letters",
   "corpus:extra",
+  "corpus:life",
   ...UNIVERSAL_GROUPS.map((group) => `uni:${group.id}`),
   ...RECITE_GROUPS.map((group) => `tpl:${group.id}`),
   ...CORPUS.map((value) => `corpus:${value.id}`),

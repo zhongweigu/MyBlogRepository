@@ -3,6 +3,7 @@ import { RECITE_GROUPS } from "./recite-groups.js";
 import { LETTER_TPL } from "./letter-templates.js";
 import { LETTERS } from "./letters.js";
 import { CORPUS, EXTRA_CORPUS } from "./corpus.js";
+import { LIFE_CORPUS } from "./life-corpus.js";
 
 const SLOT_NAME = {
   behavior: "个人行为",
@@ -106,6 +107,20 @@ EXTRA_CORPUS.forEach(([en, zh], i) => {
   });
 });
 
+LIFE_CORPUS.forEach((category) => {
+  category.items.forEach(([en, zh], i) => {
+    push({
+      id: `corpus:life:${category.id}:${i}`,
+      scope: "corpus:life",
+      scopeName: "语料 · 生活名词",
+      label: `语料 · 生活名词 · ${category.name}`,
+      zh,
+      en,
+      note: category.name,
+    });
+  });
+});
+
 export const DICTATION_ITEMS = items;
 
 export const DICTATION_SCOPES = [
@@ -126,12 +141,14 @@ export const DICTATION_SCOPES = [
     })),
   },
   { value: "corpus:extra", label: "语料 · 选背" },
+  { value: "corpus:life", label: "语料 · 生活名词（14 类）" },
 ];
 
 const VALID = new Set([
   "all",
   "letters",
   "corpus:extra",
+  "corpus:life",
   ...RECITE_GROUPS.map((g) => `tpl:${g.id}`),
   ...CORPUS.map((v) => `corpus:${v.id}`),
 ]);
